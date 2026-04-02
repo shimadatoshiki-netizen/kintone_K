@@ -1,0 +1,282 @@
+{
+  "revision": "6",
+  "properties": {
+    "備考": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "備考",
+      "label": "備考",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "BtoC用単価": {
+      "type": "NUMBER",
+      "code": "BtoC用単価",
+      "label": "BtoC用単価",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "¥",
+      "unitPosition": "BEFORE"
+    },
+    "レコード番号": {
+      "type": "RECORD_NUMBER",
+      "code": "レコード番号",
+      "label": "レコード番号",
+      "noLabel": false
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "単価": {
+      "type": "NUMBER",
+      "code": "単価",
+      "label": "単価",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "¥",
+      "unitPosition": "BEFORE"
+    },
+    "BtoB用単価": {
+      "type": "NUMBER",
+      "code": "BtoB用単価",
+      "label": "BtoB用単価",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "¥",
+      "unitPosition": "BEFORE"
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "原価": {
+      "type": "NUMBER",
+      "code": "原価",
+      "label": "原価",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "¥",
+      "unitPosition": "BEFORE"
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "商品コード": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "商品コード",
+      "label": "商品コード",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "諸雑費等分類": {
+      "type": "DROP_DOWN",
+      "code": "諸雑費等分類",
+      "label": "諸雑費等分類",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "保険代": {
+          "label": "保険代",
+          "index": "3"
+        },
+        "車代": {
+          "label": "車代",
+          "index": "4"
+        },
+        "ベイトシステム代計算": {
+          "label": "ベイトシステム代計算",
+          "index": "5"
+        },
+        "薬剤代": {
+          "label": "薬剤代",
+          "index": "2"
+        },
+        "諸雑費": {
+          "label": "諸雑費",
+          "index": "0"
+        },
+        "人件費": {
+          "label": "人件費",
+          "index": "1"
+        }
+      },
+      "defaultValue": ""
+    },
+    "説明文": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "説明文",
+      "label": "説明文",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "分類": {
+      "type": "DROP_DOWN",
+      "code": "分類",
+      "label": "分類",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "防水": {
+          "label": "防水",
+          "index": "2"
+        },
+        "害虫": {
+          "label": "害虫",
+          "index": "3"
+        },
+        "断熱": {
+          "label": "断熱",
+          "index": "1"
+        },
+        "シロアリ": {
+          "label": "シロアリ",
+          "index": "0"
+        },
+        "駆除": {
+          "label": "駆除",
+          "index": "4"
+        }
+      },
+      "defaultValue": ""
+    },
+    "商品名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "商品名",
+      "label": "商品名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "64",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "条件": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "条件",
+      "label": "条件",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    },
+    "単位": {
+      "type": "DROP_DOWN",
+      "code": "単位",
+      "label": "単位",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "㎡": {
+          "label": "㎡",
+          "index": "2"
+        },
+        "ケース": {
+          "label": "ケース",
+          "index": "9"
+        },
+        "㎥": {
+          "label": "㎥",
+          "index": "1"
+        },
+        "箇所": {
+          "label": "箇所",
+          "index": "7"
+        },
+        "坪": {
+          "label": "坪",
+          "index": "4"
+        },
+        "枚": {
+          "label": "枚",
+          "index": "6"
+        },
+        "個": {
+          "label": "個",
+          "index": "5"
+        },
+        "ｍ": {
+          "label": "ｍ",
+          "index": "3"
+        },
+        "回": {
+          "label": "回",
+          "index": "8"
+        },
+        "式": {
+          "label": "式",
+          "index": "0"
+        }
+      },
+      "defaultValue": ""
+    }
+  }
+}

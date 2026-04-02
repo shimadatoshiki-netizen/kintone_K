@@ -1,0 +1,281 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><span style=\"color:rgb( 0 , 0 , 0 );font-family:&#39;arial&#39;\"><b><font size=\"4\">顧客管理アプリ</font></b></span></div>",
+          "elementId": "",
+          "size": {
+            "width": "176"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RECORD_NUMBER",
+          "code": "顧客ID",
+          "size": {
+            "width": "120"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><b>施主情報</b></div>",
+          "elementId": "",
+          "size": {
+            "width": "88"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "顧客名",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "フリガナ",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "郵便番号",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行__2",
+          "size": {
+            "width": "315",
+            "innerHeight": "91"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "電話番号",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "FAX番号",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><br /></div>←半角数字で入力してください(ハイフンあり)&#xff01;<div>例:「090-XXXX-YYYY 」,「0120-XX-YYYY」など</div>",
+          "elementId": "",
+          "size": {
+            "width": "355"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "メールアドレス",
+          "size": {
+            "width": "386"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "REFERENCE_TABLE",
+          "code": "工事情報_Ref"
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "REFERENCE_TABLE",
+          "code": "問合せ内容_Ref"
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "REFERENCE_TABLE",
+          "code": "点検・アフターフォロー情報_Ref"
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "建物区分",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "請求先ご氏名",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "請求先郵便番号",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "請求先住所",
+          "size": {
+            "width": "315",
+            "innerHeight": "125"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "郵送先住所",
+          "size": {
+            "width": "315",
+            "innerHeight": "125"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "請求先メールアドレス",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "請求締日",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "着日",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "請求書発行日",
+          "size": {
+            "width": "120"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>※締め日と異なる日に発行するなどの場合に利用</div>",
+          "elementId": "",
+          "size": {
+            "width": "340"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div>建設会社等</div>",
+          "elementId": "",
+          "size": {
+            "width": "102"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "建設会社担当者",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "6"
+}

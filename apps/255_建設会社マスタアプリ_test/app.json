@@ -1,0 +1,18 @@
+{
+  "appId": "255",
+  "code": "",
+  "name": "建設会社マスタアプリ_test",
+  "description": "",
+  "createdAt": "2025-12-01T05:51:05.000Z",
+  "creator": {
+    "code": "uroko_shimada",
+    "name": "島田"
+  },
+  "modifiedAt": "2026-02-02T01:47:25.000Z",
+  "modifier": {
+    "code": "uroko_shimada",
+    "name": "島田"
+  },
+  "spaceId": null,
+  "threadId": null
+}

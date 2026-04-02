@@ -1,0 +1,384 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__1",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DATE",
+          "code": "日付",
+          "size": {
+            "width": "129"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>←※必要な時だけ表記</div>",
+          "elementId": "",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "日付_0",
+          "size": {
+            "width": "117"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>←※工事がすべて完了した日にち</div>",
+          "elementId": "",
+          "size": {
+            "width": "242"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__0",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__2",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>※工事先(在住と異なる場合)</div>",
+          "elementId": "",
+          "size": {
+            "width": "212"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__4",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__3",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行_",
+          "size": {
+            "width": "315",
+            "innerHeight": "125"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_1",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_2",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_3",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_4",
+          "size": {
+            "width": "97"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_0",
+          "size": {
+            "width": "116"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_0",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_1",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_2",
+          "size": {
+            "width": "308"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_4",
+          "size": {
+            "width": "308"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_5",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_8",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_3",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_1",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "USER_SELECT",
+          "code": "ユーザー選択_0",
+          "size": {
+            "width": "344"
+          }
+        },
+        {
+          "type": "USER_SELECT",
+          "code": "ユーザー選択",
+          "size": {
+            "width": "344"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行__0",
+          "size": {
+            "width": "315",
+            "innerHeight": "125"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "UI",
+          "size": {
+            "width": "117",
+            "height": "66"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "テーブル_0",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_0",
+          "size": {
+            "width": "63"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "size": {
+            "width": "236"
+          }
+        },
+        {
+          "type": "FILE",
+          "code": "添付ファイル_0",
+          "size": {
+            "width": "207"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__5",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "MULTI_SELECT",
+          "code": "複数選択",
+          "size": {
+            "width": "418"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "8"
+}

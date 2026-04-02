@@ -1,0 +1,37 @@
+{
+  "views": {
+    "未対応の問い合わせ一覧": {
+      "type": "LIST",
+      "name": "未対応の問い合わせ一覧",
+      "id": "5519856",
+      "filterCond": "Status in (\"未対応\")",
+      "sort": "LimitDay asc, Status asc",
+      "index": "1",
+      "fields": [
+        "Customer",
+        "QType",
+        "Status",
+        "LimitDay",
+        "Person",
+        "Detail"
+      ]
+    },
+    "問い合わせ一覧": {
+      "type": "LIST",
+      "name": "問い合わせ一覧",
+      "id": "2114",
+      "filterCond": "",
+      "sort": "LimitDay asc, Status asc",
+      "index": "0",
+      "fields": [
+        "Customer",
+        "QType",
+        "Status",
+        "LimitDay",
+        "Person",
+        "Detail"
+      ]
+    }
+  },
+  "revision": "7"
+}

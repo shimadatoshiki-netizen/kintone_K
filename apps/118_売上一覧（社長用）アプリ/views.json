@@ -1,0 +1,27 @@
+{
+  "views": {
+    "社長用売上一覧表": {
+      "type": "CUSTOM",
+      "name": "社長用売上一覧表",
+      "id": "5523027",
+      "filterCond": "",
+      "sort": "レコード番号 desc",
+      "index": "1",
+      "html": "<iframe width=\"700\" height=\"600\" frameborder=\"0\" src=\"https://1pp21spr8qng.cybozu.com/k/46/report/portlet?report=5523030&amp;chartType=crosstable\"></iframe>\n<iframe width=\"800\" height=\"600\" frameborder=\"0\" src=\"https://1pp21spr8qng.cybozu.com/k/46/report/portlet?report=5523041&amp;chartType=crosstable\"></iframe>",
+      "pager": true,
+      "device": "ANY"
+    },
+    "社長用売上一覧グラフ": {
+      "type": "CUSTOM",
+      "name": "社長用売上一覧グラフ",
+      "id": "5523009",
+      "filterCond": "",
+      "sort": "レコード番号 desc",
+      "index": "0",
+      "html": "<iframe width=\"400\" height=\"300\" frameborder=\"0\" src=\"https://1pp21spr8qng.cybozu.com/k/46/report/portlet?report=5522878&amp;chartType=pie\"></iframe>\n\n<iframe width=\"400\" height=\"300\" frameborder=\"0\" src=\"https://1pp21spr8qng.cybozu.com/k/46/report/portlet?report=5522876&amp;chartType=bar&amp;stackType=clustered\"></iframe>",
+      "pager": true,
+      "device": "ANY"
+    }
+  },
+  "revision": "21"
+}

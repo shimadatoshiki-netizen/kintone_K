@@ -1,0 +1,56 @@
+{
+  "views": {
+    "月次売上ソート用": {
+      "type": "LIST",
+      "name": "月次売上ソート用",
+      "id": "5523068",
+      "filterCond": "ドロップダウン_1 in (\"受注\")",
+      "sort": "レコード番号 desc",
+      "index": "1",
+      "fields": [
+        "文字列__1行_",
+        "文字列__1行__1",
+        "ドロップダウン_1",
+        "ユーザー選択",
+        "計算_7",
+        "計算_0",
+        "計算_1",
+        "計算_10"
+      ]
+    },
+    "一覧2": {
+      "type": "CUSTOM",
+      "name": "一覧2",
+      "id": "5523100",
+      "filterCond": "",
+      "sort": "レコード番号 desc",
+      "index": "2",
+      "html": "<iframe width=\"800\" height=\"600\" frameborder=\"0\" src=\"https://1ths5hxscp8g.cybozu.com/k/97/report/portlet?report=5523094&amp;chartType=pie\"></iframe>",
+      "pager": true,
+      "device": "ANY"
+    },
+    "一覧1": {
+      "type": "LIST",
+      "name": "一覧1",
+      "id": "5522042",
+      "filterCond": "",
+      "sort": "レコード番号 desc",
+      "index": "0",
+      "fields": [
+        "レコード番号",
+        "数値_1",
+        "文字列__1行_",
+        "文字列__1行__1",
+        "ドロップダウン_1",
+        "文字列__1行__3",
+        "ユーザー選択",
+        "計算_10",
+        "計算_0",
+        "計算_1",
+        "添付ファイル",
+        "リンク"
+      ]
+    }
+  },
+  "revision": "8"
+}

@@ -1,0 +1,183 @@
+{
+  "revision": "5",
+  "properties": {
+    "通話日時": {
+      "type": "DATETIME",
+      "code": "通話日時",
+      "label": "通話日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": true
+    },
+    "電話メモID": {
+      "type": "RECORD_NUMBER",
+      "code": "電話メモID",
+      "label": "電話メモID",
+      "noLabel": false
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "フリガナ": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "フリガナ",
+      "label": "フリガナ",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "対応者",
+      "noLabel": false
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "担当者": {
+      "type": "USER_SELECT",
+      "code": "担当者",
+      "label": "担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "連絡者氏名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "連絡者氏名",
+      "label": "連絡者氏名",
+      "noLabel": false,
+      "required": true,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "通話内容": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "通話内容",
+      "label": "通話内容",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "住所": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "住所",
+      "label": "住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "通話項目": {
+      "type": "DROP_DOWN",
+      "code": "通話項目",
+      "label": "通話項目",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "見積": {
+          "label": "見積",
+          "index": "1"
+        },
+        "ハチ・樹木": {
+          "label": "ハチ・樹木",
+          "index": "3"
+        },
+        "害虫": {
+          "label": "害虫",
+          "index": "4"
+        },
+        "アフター": {
+          "label": "アフター",
+          "index": "0"
+        },
+        "工務店": {
+          "label": "工務店",
+          "index": "2"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "5"
+        }
+      },
+      "defaultValue": ""
+    },
+    "電話番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "電話番号",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": true,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "電話ステータス": {
+      "type": "DROP_DOWN",
+      "code": "電話ステータス",
+      "label": "電話ステータス",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "完了": {
+          "label": "完了",
+          "index": "2"
+        },
+        "未処理": {
+          "label": "未処理",
+          "index": "0"
+        },
+        "処理中": {
+          "label": "処理中",
+          "index": "1"
+        }
+      },
+      "defaultValue": "未処理"
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    }
+  }
+}

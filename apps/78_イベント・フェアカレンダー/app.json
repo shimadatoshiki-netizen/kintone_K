@@ -1,0 +1,18 @@
+{
+  "appId": "78",
+  "code": "",
+  "name": "イベント・フェアカレンダー",
+  "description": "<div>展示会や社内の重要イベントなどの日程を、カレンダー形式で共有できるアプリです。</div> <div>添付画像をカレンダーに表示できるので、作業等の進捗確認にも使えます。</div>",
+  "createdAt": "2025-06-24T06:15:38.000Z",
+  "creator": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "modifiedAt": "2025-06-24T06:15:38.000Z",
+  "modifier": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "spaceId": null,
+  "threadId": null
+}

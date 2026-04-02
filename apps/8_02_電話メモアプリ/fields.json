@@ -1,0 +1,362 @@
+{
+  "revision": "21",
+  "properties": {
+    "レコード番号": {
+      "type": "RECORD_NUMBER",
+      "code": "レコード番号",
+      "label": "レコード番号",
+      "noLabel": false
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "ドロップダウン": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン",
+      "label": "工事(契約)区分",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "セントリコン・システム": {
+          "label": "セントリコン・システム",
+          "index": "0"
+        },
+        "既設": {
+          "label": "既設",
+          "index": "2"
+        },
+        "薬剤併用": {
+          "label": "薬剤併用",
+          "index": "5"
+        },
+        "再施工": {
+          "label": "再施工",
+          "index": "6"
+        },
+        "駆除": {
+          "label": "駆除",
+          "index": "1"
+        },
+        "部分": {
+          "label": "部分",
+          "index": "4"
+        },
+        "防水": {
+          "label": "防水",
+          "index": "8"
+        },
+        "NEWセントシリコン": {
+          "label": "NEWセントシリコン",
+          "index": "10"
+        },
+        "アイシネン": {
+          "label": "アイシネン",
+          "index": "7"
+        },
+        "新築予防": {
+          "label": "新築予防",
+          "index": "11"
+        },
+        "増築": {
+          "label": "増築",
+          "index": "12"
+        },
+        "ヤマト駆除": {
+          "label": "ヤマト駆除",
+          "index": "9"
+        },
+        "改築": {
+          "label": "改築",
+          "index": "13"
+        },
+        "再契約": {
+          "label": "再契約",
+          "index": "3"
+        }
+      },
+      "defaultValue": ""
+    },
+    "文字列__1行__0": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__0",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ユーザー選択": {
+      "type": "USER_SELECT",
+      "code": "ユーザー選択",
+      "label": "担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "文字列__1行__1": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__1",
+      "label": "受付者氏名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "文字列__複数行__0": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行__0",
+      "label": "通話内容/対応内容",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "文字列__1行__2": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__2",
+      "label": "名前",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ドロップダウン_1": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_1",
+      "label": "建物区分",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "病院": {
+          "label": "病院",
+          "index": "6"
+        },
+        "アパート": {
+          "label": "アパート",
+          "index": "9"
+        },
+        "公共建物": {
+          "label": "公共建物",
+          "index": "4"
+        },
+        "工場": {
+          "label": "工場",
+          "index": "5"
+        },
+        "集合住宅": {
+          "label": "集合住宅",
+          "index": "10"
+        },
+        "社宅": {
+          "label": "社宅",
+          "index": "7"
+        },
+        "神社仏閣": {
+          "label": "神社仏閣",
+          "index": "8"
+        },
+        "店舗": {
+          "label": "店舗",
+          "index": "3"
+        },
+        "平屋建": {
+          "label": "平屋建",
+          "index": "0"
+        },
+        "2階建": {
+          "label": "2階建",
+          "index": "1"
+        },
+        "住宅": {
+          "label": "住宅",
+          "index": "2"
+        }
+      },
+      "defaultValue": ""
+    },
+    "ドロップダウン_0": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_0",
+      "label": "害虫",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "イエシロアリ": {
+          "label": "イエシロアリ",
+          "index": "1"
+        },
+        "ムカデ": {
+          "label": "ムカデ",
+          "index": "2"
+        },
+        "ミツバチ": {
+          "label": "ミツバチ",
+          "index": "6"
+        },
+        "スズメバチ": {
+          "label": "スズメバチ",
+          "index": "8"
+        },
+        "ヤマトシロアリ": {
+          "label": "ヤマトシロアリ",
+          "index": "0"
+        },
+        "ダニ": {
+          "label": "ダニ",
+          "index": "5"
+        },
+        "ゴキブリ": {
+          "label": "ゴキブリ",
+          "index": "9"
+        },
+        "ネズミ": {
+          "label": "ネズミ",
+          "index": "10"
+        },
+        "ノミ": {
+          "label": "ノミ",
+          "index": "4"
+        },
+        "クロアリ": {
+          "label": "クロアリ",
+          "index": "3"
+        },
+        "アシナガバチ": {
+          "label": "アシナガバチ",
+          "index": "7"
+        },
+        "毛虫": {
+          "label": "毛虫",
+          "index": "11"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "12"
+        }
+      },
+      "defaultValue": ""
+    },
+    "文字列__複数行_": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行_",
+      "label": "住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "数値": {
+      "type": "NUMBER",
+      "code": "数値",
+      "label": "面積",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "㎡",
+      "unitPosition": "AFTER"
+    },
+    "ドロップダウン_2": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_2",
+      "label": "建物の構造",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "その他()": {
+          "label": "その他()",
+          "index": "5"
+        },
+        "木造": {
+          "label": "木造",
+          "index": "0"
+        },
+        "鉄筋": {
+          "label": "鉄筋",
+          "index": "2"
+        },
+        "鉄骨": {
+          "label": "鉄骨",
+          "index": "4"
+        },
+        "()階建": {
+          "label": "()階建",
+          "index": "6"
+        },
+        "2x4": {
+          "label": "2x4",
+          "index": "1"
+        },
+        "計量鉄骨": {
+          "label": "計量鉄骨",
+          "index": "3"
+        }
+      },
+      "defaultValue": ""
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    },
+    "日時_0": {
+      "type": "DATETIME",
+      "code": "日時_0",
+      "label": "通話日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": true
+    }
+  }
+}

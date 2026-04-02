@@ -1,0 +1,18 @@
+{
+  "appId": "120",
+  "code": "",
+  "name": "カスタマイズ用アプリ_B",
+  "description": "<div><div style=\"font-size:16px;background-color:rgb( 245 , 245 , 245 )\"><span style=\"background-color:rgb( 0 , 0 , 255 )\"><font color=\"#ffffff\">このアプリはJavaScriptカスタマイズの動作を確認するものです。</font></span><span style=\"color:rgb( 255 , 255 , 255 );background-color:rgb( 0 , 0 , 255 )\">フィールド設定は、実際の業務とは関係なく設定してます。</span><span style=\"background-color:rgb( 0 , 0 , 255 );color:rgb( 255 , 255 , 255 )\">テーブルコピー機能は&#34;カスタマイズ用アプリ_A&#34;と連携してます。</span></div><div><span style=\"background-color:rgb( 0 , 0 , 255 );color:rgb( 255 , 255 , 255 )\"><br /></span></div></div>",
+  "createdAt": "2025-07-17T10:48:13.000Z",
+  "creator": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "modifiedAt": "2025-07-23T12:11:51.000Z",
+  "modifier": {
+    "code": "uroko_shimada",
+    "name": "島田"
+  },
+  "spaceId": null,
+  "threadId": null
+}

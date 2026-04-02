@@ -1,0 +1,18 @@
+{
+  "appId": "211",
+  "code": "",
+  "name": "jstest",
+  "description": "",
+  "createdAt": "2025-09-02T00:44:45.000Z",
+  "creator": {
+    "code": "uroko_shimada",
+    "name": "島田"
+  },
+  "modifiedAt": "2025-09-02T04:32:23.000Z",
+  "modifier": {
+    "code": "uroko_shimada",
+    "name": "島田"
+  },
+  "spaceId": null,
+  "threadId": null
+}

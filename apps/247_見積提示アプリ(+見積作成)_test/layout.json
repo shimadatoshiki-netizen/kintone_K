@@ -1,0 +1,1258 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "921",
+            "height": "35"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "日付_0",
+          "size": {
+            "width": "124"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "seal_button",
+          "size": {
+            "width": "117",
+            "height": "66"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "386",
+            "height": "35"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:center\"><span style=\"color:rgb( 0 , 0 , 0 );font-family:&#39;arial&#39;\"><b><font size=\"6\">御　見　積　書</font></b></span></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "256"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "395",
+            "height": "35"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__0",
+          "size": {
+            "width": "306"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_4",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "341",
+            "height": "35"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><span style=\"color:rgb( 0 , 0 , 0 );font-family:&#39;arial&#39;\"><font size=\"4\">国方防虫化学株式会社</font></span></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "291"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__7",
+          "size": {
+            "width": "306"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_2",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "341",
+            "height": "35"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">〒761-0313</font></div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">香川県高松市下田井町246-5</font></div></div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\"><br /></font></div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">TEL&#xff1a;087-802-5213</font></div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">FAX&#xff1a;087-802-5214</font></div>",
+          "elementId": "",
+          "size": {
+            "width": "208"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\"> 現 場 名 &#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "104"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "現場名",
+          "size": {
+            "width": "284"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">現場場所&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "102"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "現場場所",
+          "size": {
+            "width": "284"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "377",
+            "height": "30"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_0",
+          "size": {
+            "width": "277"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">支払条件&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "102"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "支払条件",
+          "size": {
+            "width": "284"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "377",
+            "height": "30"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_3",
+          "size": {
+            "width": "277"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">有効期限&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "102"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "有効期限",
+          "size": {
+            "width": "284"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "292",
+            "height": "35"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">代表取締役　<font size=\"4\">國方 浩二</font></font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "208"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">工　　期&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "102"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "工期",
+          "size": {
+            "width": "284"
+          }
+        },
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "292",
+            "height": "35"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:right\"><font color=\"#000000\" face=\"arial\">担当&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "USER_SELECT",
+          "code": "ユーザー選択",
+          "size": {
+            "width": "344"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">下記の通りお見積申し上げます。</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "241"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\" size=\"4\">御見積金額</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "183"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_3",
+          "size": {
+            "width": "398"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">&#xff08;税込み&#xff09;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "241"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "971",
+            "height": "30"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">単位&#xff1a;円</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "89"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_14",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "テーブル",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_1",
+          "size": {
+            "width": "68"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_0",
+          "size": {
+            "width": "534"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_0",
+          "size": {
+            "width": "68"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値",
+          "size": {
+            "width": "94"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算",
+          "size": {
+            "width": "154"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_3",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行__0",
+          "size": {
+            "width": "315",
+            "innerHeight": "125"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "単価_BtoB_hid",
+          "size": {
+            "width": "139"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "単価_BtoC_hid",
+          "size": {
+            "width": "139"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "769",
+            "height": "30"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:center\"><font color=\"#ff0000\">お値引き</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "121"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "値引き値_その他",
+          "size": {
+            "width": "154"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "769",
+            "height": "30"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:center\"><font color=\"#000000\" face=\"arial\">合計</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "109"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_0",
+          "size": {
+            "width": "166"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "769",
+            "height": "30"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:center\"><font color=\"#000000\" face=\"arial\">消費税(10%)</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "111"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_1",
+          "size": {
+            "width": "166"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "769",
+            "height": "32"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:center\"><font color=\"#000000\" face=\"arial\">税込み金額</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "111"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_2",
+          "size": {
+            "width": "166"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><div style=\"text-align:left\"><font color=\"#000000\" face=\"arial\">備考&#xff1a;</font></div></div>",
+          "elementId": "",
+          "size": {
+            "width": "74"
+          }
+        },
+        {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行_",
+          "size": {
+            "width": "363",
+            "innerHeight": "91"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "print_separator",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "printspace",
+          "size": {
+            "width": "1119",
+            "height": "101"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><font size=\"6\">※以降は印刷画面で非表示</font></div>",
+          "elementId": "",
+          "size": {
+            "width": "416"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><b><font size=\"4\">●販売価格算出</font></b></div>",
+          "elementId": "",
+          "size": {
+            "width": "158"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "テーブル_0",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_4",
+          "size": {
+            "width": "68"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_5",
+          "size": {
+            "width": "155"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_1",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_6",
+          "size": {
+            "width": "178"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_5",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_7",
+          "size": {
+            "width": "175"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SPACER",
+          "elementId": "",
+          "size": {
+            "width": "903",
+            "height": "28"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "お値引き_C",
+          "size": {
+            "width": "175"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_4",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_6",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_7",
+          "size": {
+            "width": "252"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_9",
+          "size": {
+            "width": "253"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><b><font size=\"4\">●諸雑費等 算出</font></b></div>",
+          "elementId": "",
+          "size": {
+            "width": "164"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "諸雑費計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "人件費計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js_0",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js_0",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js_0",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js_0",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT_0",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "薬剤代計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js_1",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js_1",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js_1",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js_1",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT_1",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "保険代計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js_2",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js_2",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js_2",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js_2",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT_2",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "車代計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js_3",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js_3",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js_3",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js_3",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT_3",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "ベイトシステム代計算_T",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "登録単価_inT_js_4",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "原価_inT_js_4",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数量_inT_js_4",
+          "size": {
+            "width": "134"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "単位_inT_js_4",
+          "size": {
+            "width": "116"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "小計_inT_4",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "紹介料",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "交通費",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_8",
+          "size": {
+            "width": "265"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "コミッション率_js",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "コミッション率_計算用_js",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算_16",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "コミッション_手入力",
+          "size": {
+            "width": "232"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_17",
+          "size": {
+            "width": "265"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "LABEL",
+          "label": "<div><span style=\"font-size:large\"><b>●粗利益/粗利益率 算出</b></span></div>",
+          "elementId": "",
+          "size": {
+            "width": "229"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>算出根拠&#xff1a;税抜きの売上&#xff0d;&#xff08;人件費&#43;紹介料&#43;薬剤費&#43;保険代&#43;車代&#43;ベイトシステム代&#43;交通費&#43;付属コミッション&#xff09;×4&#xff05;or10&#xff05;or15&#xff05;&#xff1d;粗利</div>",
+          "elementId": "",
+          "size": {
+            "width": "936"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_18",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>粗利&#xff08;円&#xff09; &#xff1d;C−E</div><div>&#xff08;コミッション無&#xff09;</div>",
+          "elementId": "",
+          "size": {
+            "width": "158"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_19",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>粗利&#xff08;円&#xff09; &#xff1d;C−F</div><div>&#xff08;コミッション有&#xff09;</div>",
+          "elementId": "",
+          "size": {
+            "width": "158"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "CALC",
+          "code": "計算_21",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "LABEL",
+          "label": "<div>粗利率&#xff08;%&#xff09; &#xff1d;&#xff08;C−E&#xff09; ÷ C × 100</div>",
+          "elementId": "",
+          "size": {
+            "width": "269"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "FILE",
+          "code": "添付ファイル_0",
+          "size": {
+            "width": "207"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "工事ID",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_26",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_13",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "日付_2",
+          "size": {
+            "width": "117"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__3",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_12",
+          "size": {
+            "width": "116"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__5",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__6",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "72"
+}

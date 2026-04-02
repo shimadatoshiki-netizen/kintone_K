@@ -1,0 +1,18 @@
+{
+  "appId": "19",
+  "code": "",
+  "name": "03_商品マスタアプリ",
+  "description": "",
+  "createdAt": "2025-05-01T00:24:44.000Z",
+  "creator": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "modifiedAt": "2025-06-18T05:02:23.000Z",
+  "modifier": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "spaceId": null,
+  "threadId": null
+}

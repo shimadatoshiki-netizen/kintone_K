@@ -1,0 +1,5494 @@
+{
+  "revision": "26",
+  "properties": {
+    "入金合計_未確": {
+      "type": "NUMBER",
+      "code": "入金合計_未確",
+      "label": "入金合計（未確認）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "入金差額": {
+      "type": "NUMBER",
+      "code": "入金差額",
+      "label": "差額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_8": {
+      "type": "CALC",
+      "code": "計算_8",
+      "label": "D: 販売価格（値引き後）（税込）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_7)*1.1",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_6": {
+      "type": "CALC",
+      "code": "計算_6",
+      "label": "値引き値合計・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(値引き値_予_inT)+数値_0",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": true
+    },
+    "計算_7": {
+      "type": "CALC",
+      "code": "計算_7",
+      "label": "C: 販売価格（値引き後）（税抜）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算-計算_6",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_5": {
+      "type": "CALC",
+      "code": "計算_5",
+      "label": "請求金額",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_25)*1.1",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "¥",
+      "unitPosition": "BEFORE"
+    },
+    "計算_3": {
+      "type": "CALC",
+      "code": "計算_3",
+      "label": "B: 販売価格（税込）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算)*1.1",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "契約総額": {
+      "type": "NUMBER",
+      "code": "契約総額",
+      "label": "契約総額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "現場場所": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "現場場所",
+      "label": "現場場所",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "_4_建物の構造": {
+      "type": "CHECK_BOX",
+      "code": "_4_建物の構造",
+      "label": "4.建物の構造",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "軽量鉄骨": {
+          "label": "軽量鉄骨",
+          "index": "3"
+        },
+        "木造": {
+          "label": "木造",
+          "index": "0"
+        },
+        "鉄筋": {
+          "label": "鉄筋",
+          "index": "2"
+        },
+        "鉄骨": {
+          "label": "鉄骨",
+          "index": "4"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "5"
+        },
+        "2×4": {
+          "label": "2×4",
+          "index": "1"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "顧客名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "顧客名",
+      "label": "顧客名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "施工担当者": {
+      "type": "USER_SELECT",
+      "code": "施工担当者",
+      "label": "施工担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "回収残額": {
+      "type": "NUMBER",
+      "code": "回収残額",
+      "label": "回収残額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "契約開始日": {
+      "type": "DATE",
+      "code": "契約開始日",
+      "label": "契約開始日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "工事終了日_js": {
+      "type": "DATE",
+      "code": "工事終了日_js",
+      "label": "工事終了日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "コミッション率_計算用_js": {
+      "type": "NUMBER",
+      "code": "コミッション率_計算用_js",
+      "label": "コミッション率（計算用）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "%",
+      "unitPosition": "AFTER"
+    },
+    "施工点検内訳_実績_T": {
+      "type": "SUBTABLE",
+      "code": "施工点検内訳_実績_T",
+      "noLabel": false,
+      "label": "施工/点検内訳（実績）",
+      "fields": {
+        "説明文_inT": {
+          "type": "MULTI_LINE_TEXT",
+          "code": "説明文_inT",
+          "label": "説明文",
+          "noLabel": false,
+          "required": false,
+          "defaultValue": ""
+        },
+        "保証_inT": {
+          "type": "DROP_DOWN",
+          "code": "保証_inT",
+          "label": "保証",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "4年": {
+              "label": "4年",
+              "index": "4"
+            },
+            "3年": {
+              "label": "3年",
+              "index": "3"
+            },
+            "2年": {
+              "label": "2年",
+              "index": "2"
+            },
+            "1年": {
+              "label": "1年",
+              "index": "1"
+            },
+            "10年": {
+              "label": "10年",
+              "index": "10"
+            },
+            "なし": {
+              "label": "なし",
+              "index": "0"
+            },
+            "9年": {
+              "label": "9年",
+              "index": "9"
+            },
+            "8年": {
+              "label": "8年",
+              "index": "8"
+            },
+            "生涯保証": {
+              "label": "生涯保証",
+              "index": "11"
+            },
+            "7年": {
+              "label": "7年",
+              "index": "7"
+            },
+            "6年": {
+              "label": "6年",
+              "index": "6"
+            },
+            "5年": {
+              "label": "5年",
+              "index": "5"
+            }
+          },
+          "defaultValue": ""
+        },
+        "小計_inT": {
+          "type": "CALC",
+          "code": "小計_inT",
+          "label": "小計（単価x数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "単価_inT*数量_inT",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "￥",
+          "unitPosition": "BEFORE"
+        },
+        "商品名_inT": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "商品名_inT",
+          "label": "商品名",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "単価_inT",
+                "relatedField": "単価"
+              },
+              {
+                "field": "単位_inT",
+                "relatedField": "単位"
+              },
+              {
+                "field": "説明文_inT",
+                "relatedField": "説明文"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品名",
+              "単位",
+              "単価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "単位_inT": {
+          "type": "DROP_DOWN",
+          "code": "単位_inT",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数量_inT": {
+          "type": "NUMBER",
+          "code": "数量_inT",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "単価_inT": {
+          "type": "NUMBER",
+          "code": "単価_inT",
+          "label": "単価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "¥",
+          "unitPosition": "BEFORE"
+        },
+        "値引き後小計_inT": {
+          "type": "CALC",
+          "code": "値引き後小計_inT",
+          "label": "値引き後小計",
+          "noLabel": false,
+          "required": false,
+          "expression": "小計_inT-値引き値_inT",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "値引き値_inT": {
+          "type": "NUMBER",
+          "code": "値引き値_inT",
+          "label": "値引き値",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "¥",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "建設会社": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "建設会社",
+      "label": "建設会社",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "255",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行__0",
+        "fieldMappings": [
+          {
+            "field": "外部施工担当者",
+            "relatedField": "文字列__1行__3"
+          },
+          {
+            "field": "建設業者担当者",
+            "relatedField": "文字列__1行__1"
+          }
+        ],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "チェックボックス_2": {
+      "type": "CHECK_BOX",
+      "code": "チェックボックス_2",
+      "label": "請求書送付済チェック",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "請求書送付済": {
+          "label": "請求書送付済",
+          "index": "0"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "数値_0": {
+      "type": "NUMBER",
+      "code": "数値_0",
+      "label": "値引き値（その他）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "チェックボックス_3": {
+      "type": "CHECK_BOX",
+      "code": "チェックボックス_3",
+      "label": "保証書送付済チェック",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "保証書送付済": {
+          "label": "保証書送付済",
+          "index": "0"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "請求先ご氏名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "請求先ご氏名",
+      "label": "請求先ご氏名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "チェックボックス_0": {
+      "type": "CHECK_BOX",
+      "code": "チェックボックス_0",
+      "label": "定期請求",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "有効": {
+          "label": "有効",
+          "index": "0"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "その他の場合入力": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "その他の場合入力",
+      "label": "※その他の場合入力",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "請求済累計": {
+      "type": "NUMBER",
+      "code": "請求済累計",
+      "label": "請求済累計",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "_5_面積": {
+      "type": "NUMBER",
+      "code": "_5_面積",
+      "label": "5.面積",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "㎡",
+      "unitPosition": "AFTER"
+    },
+    "工事ID": {
+      "type": "RECORD_NUMBER",
+      "code": "工事ID",
+      "label": "工事ID",
+      "noLabel": false
+    },
+    "数値_44": {
+      "type": "NUMBER",
+      "code": "数値_44",
+      "label": "毎～集金",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "毎",
+      "unitPosition": "BEFORE"
+    },
+    "請求方式": {
+      "type": "DROP_DOWN",
+      "code": "請求方式",
+      "label": "請求方式",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "定額定期(年次)": {
+          "label": "定額定期(年次)",
+          "index": "1"
+        },
+        "分割(マイルストーン)": {
+          "label": "分割(マイルストーン)",
+          "index": "2"
+        },
+        "都度(手動)": {
+          "label": "都度(手動)",
+          "index": "3"
+        },
+        "定額定期(月次)": {
+          "label": "定額定期(月次)",
+          "index": "0"
+        }
+      },
+      "defaultValue": ""
+    },
+    "請求履歴T": {
+      "type": "SUBTABLE",
+      "code": "請求履歴T",
+      "noLabel": false,
+      "label": "請求履歴テーブル",
+      "fields": {
+        "対象月T": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "対象月T",
+          "label": "対象月",
+          "noLabel": false,
+          "required": false,
+          "minLength": "",
+          "maxLength": "",
+          "expression": "",
+          "hideExpression": false,
+          "unique": false,
+          "defaultValue": ""
+        },
+        "請求書送付日T": {
+          "type": "DATE",
+          "code": "請求書送付日T",
+          "label": "請求書送付日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "確定T": {
+          "type": "CHECK_BOX",
+          "code": "確定T",
+          "label": "確定",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "請求済": {
+              "label": "請求済",
+              "index": "0"
+            }
+          },
+          "defaultValue": [],
+          "align": "HORIZONTAL"
+        },
+        "請求T": {
+          "type": "DATE",
+          "code": "請求T",
+          "label": "請求日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "締日T": {
+          "type": "DATE",
+          "code": "締日T",
+          "label": "締日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "請求額T": {
+          "type": "NUMBER",
+          "code": "請求額T",
+          "label": "請求額",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "施工_点検区分": {
+      "type": "DROP_DOWN",
+      "code": "施工_点検区分",
+      "label": "施工/点検区分",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "施工": {
+          "label": "施工",
+          "index": "0"
+        },
+        "点検": {
+          "label": "点検",
+          "index": "1"
+        }
+      },
+      "defaultValue": ""
+    },
+    "遅延日数": {
+      "type": "NUMBER",
+      "code": "遅延日数",
+      "label": "遅延日数",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "日",
+      "unitPosition": "AFTER"
+    },
+    "_1_工事契約区分": {
+      "type": "CHECK_BOX",
+      "code": "_1_工事契約区分",
+      "label": "1.工事（契約）の区分",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "セントリコン・システム": {
+          "label": "セントリコン・システム",
+          "index": "0"
+        },
+        "既設": {
+          "label": "既設",
+          "index": "2"
+        },
+        "薬剤併用": {
+          "label": "薬剤併用",
+          "index": "5"
+        },
+        "増改": {
+          "label": "増改",
+          "index": "12"
+        },
+        "再施工": {
+          "label": "再施工",
+          "index": "6"
+        },
+        "駆除": {
+          "label": "駆除",
+          "index": "1"
+        },
+        "部分": {
+          "label": "部分",
+          "index": "4"
+        },
+        "防水": {
+          "label": "防水",
+          "index": "8"
+        },
+        "害虫": {
+          "label": "害虫",
+          "index": "14"
+        },
+        "NEWセントシリコン": {
+          "label": "NEWセントシリコン",
+          "index": "10"
+        },
+        "アイシネン": {
+          "label": "アイシネン",
+          "index": "7"
+        },
+        "新築予防": {
+          "label": "新築予防",
+          "index": "11"
+        },
+        "ヤマト駆除": {
+          "label": "ヤマト駆除",
+          "index": "9"
+        },
+        "改築": {
+          "label": "改築",
+          "index": "13"
+        },
+        "再契約": {
+          "label": "再契約",
+          "index": "3"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "計算_32": {
+      "type": "CALC",
+      "code": "計算_32",
+      "label": "粗利",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算_25-計算_30",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_31": {
+      "type": "CALC",
+      "code": "計算_31",
+      "label": "粗利（コミッション無）",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算_25-計算_28",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "_3_建物": {
+      "type": "CHECK_BOX",
+      "code": "_3_建物",
+      "label": "3.建物",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "病院": {
+          "label": "病院",
+          "index": "5"
+        },
+        "アパート": {
+          "label": "アパート",
+          "index": "9"
+        },
+        "公共建物": {
+          "label": "公共建物",
+          "index": "4"
+        },
+        "工場": {
+          "label": "工場",
+          "index": "6"
+        },
+        "集合住宅": {
+          "label": "集合住宅",
+          "index": "10"
+        },
+        "社宅": {
+          "label": "社宅",
+          "index": "7"
+        },
+        "神社仏閣": {
+          "label": "神社仏閣",
+          "index": "8"
+        },
+        "店舗": {
+          "label": "店舗",
+          "index": "3"
+        },
+        "平屋建": {
+          "label": "平屋建",
+          "index": "0"
+        },
+        "2階建": {
+          "label": "2階建",
+          "index": "1"
+        },
+        "住宅": {
+          "label": "住宅",
+          "index": "2"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "計算_30": {
+      "type": "CALC",
+      "code": "計算_30",
+      "label": "F: 諸雑費等合計（コミッション有）",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_34)+SUM(計算_35)+SUM(計算_36)+SUM(計算_37)+SUM(計算_38)+SUM(計算_39)+数値_28+数値_29+コミッション",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "文字列__1行_": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行_",
+      "label": "コメント（顧客）",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "顧客登録区分": {
+      "type": "DROP_DOWN",
+      "code": "顧客登録区分",
+      "label": "顧客登録区分（新規or既存）",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "新規": {
+          "label": "新規",
+          "index": "0"
+        },
+        "既存": {
+          "label": "既存",
+          "index": "1"
+        }
+      },
+      "defaultValue": ""
+    },
+    "物件区分": {
+      "type": "DROP_DOWN",
+      "code": "物件区分",
+      "label": "物件区分（新築/既存）",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "新築": {
+          "label": "新築",
+          "index": "0"
+        },
+        "既存": {
+          "label": "既存",
+          "index": "1"
+        }
+      },
+      "defaultValue": ""
+    },
+    "請求進捗pct": {
+      "type": "NUMBER",
+      "code": "請求進捗pct",
+      "label": "請求進捗%",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "％",
+      "unitPosition": "AFTER"
+    },
+    "保証テーブル_js": {
+      "type": "SUBTABLE",
+      "code": "保証テーブル_js",
+      "noLabel": false,
+      "label": "保証テーブル",
+      "fields": {
+        "ラジオボタン_2": {
+          "type": "RADIO_BUTTON",
+          "code": "ラジオボタン_2",
+          "label": "ラジオボタン",
+          "noLabel": false,
+          "required": true,
+          "options": {
+            "有効（生涯保証含む）": {
+              "label": "有効（生涯保証含む）",
+              "index": "0"
+            },
+            "期限切れ（保証なし含む）": {
+              "label": "期限切れ（保証なし含む）",
+              "index": "1"
+            }
+          },
+          "defaultValue": "有効（生涯保証含む）",
+          "align": "VERTICAL"
+        },
+        "文字列__1行__8": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__8",
+          "label": "点検予定日（自動計算）",
+          "noLabel": false,
+          "required": false,
+          "minLength": "",
+          "maxLength": "",
+          "expression": "DATE_FORMAT(日付_1+ (60 * 60 * 24 * 365 * 年数_js), \"YYYY-MM-dd\", \"Asia/Tokyo\")",
+          "hideExpression": false,
+          "unique": false,
+          "defaultValue": ""
+        },
+        "ルックアップ_11": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_11",
+          "label": "工事種別",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "249",
+              "code": ""
+            },
+            "relatedKeyField": "文字列__1行__0",
+            "fieldMappings": [],
+            "lookupPickerFields": [
+              "数値",
+              "文字列__1行__0"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_6": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_6",
+          "label": "保証",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "4年": {
+              "label": "4年",
+              "index": "4"
+            },
+            "3年": {
+              "label": "3年",
+              "index": "3"
+            },
+            "2年": {
+              "label": "2年",
+              "index": "2"
+            },
+            "1年": {
+              "label": "1年",
+              "index": "1"
+            },
+            "10年": {
+              "label": "10年",
+              "index": "10"
+            },
+            "なし": {
+              "label": "なし",
+              "index": "0"
+            },
+            "9年": {
+              "label": "9年",
+              "index": "9"
+            },
+            "8年": {
+              "label": "8年",
+              "index": "8"
+            },
+            "生涯保証": {
+              "label": "生涯保証",
+              "index": "11"
+            },
+            "7年": {
+              "label": "7年",
+              "index": "7"
+            },
+            "6年": {
+              "label": "6年",
+              "index": "6"
+            },
+            "5年": {
+              "label": "5年",
+              "index": "5"
+            }
+          },
+          "defaultValue": ""
+        },
+        "点検周期_年_js": {
+          "type": "DROP_DOWN",
+          "code": "点検周期_年_js",
+          "label": "点検周期（年）",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "0": {
+              "label": "0",
+              "index": "0"
+            },
+            "1": {
+              "label": "1",
+              "index": "1"
+            },
+            "2": {
+              "label": "2",
+              "index": "2"
+            },
+            "3": {
+              "label": "3",
+              "index": "3"
+            },
+            "4": {
+              "label": "4",
+              "index": "4"
+            },
+            "5": {
+              "label": "5",
+              "index": "5"
+            },
+            "6": {
+              "label": "6",
+              "index": "6"
+            },
+            "7": {
+              "label": "7",
+              "index": "7"
+            },
+            "8": {
+              "label": "8",
+              "index": "8"
+            },
+            "9": {
+              "label": "9",
+              "index": "9"
+            },
+            "10": {
+              "label": "10",
+              "index": "10"
+            }
+          },
+          "defaultValue": ""
+        },
+        "日付_1": {
+          "type": "DATE",
+          "code": "日付_1",
+          "label": "工事日（実績）",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "年数_js": {
+          "type": "NUMBER",
+          "code": "年数_js",
+          "label": "年数",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": false,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "AFTER"
+        },
+        "日付_2": {
+          "type": "DATE",
+          "code": "日付_2",
+          "label": "点検予定日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        }
+      }
+    },
+    "工事予定テーブル_js": {
+      "type": "SUBTABLE",
+      "code": "工事予定テーブル_js",
+      "noLabel": false,
+      "label": "工事予定テーブル",
+      "fields": {
+        "工事予定日_inT_js": {
+          "type": "DATETIME",
+          "code": "工事予定日_inT_js",
+          "label": "工事予定日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "工事予定区分_inT": {
+          "type": "DROP_DOWN",
+          "code": "工事予定区分_inT",
+          "label": "工事予定区分",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "AM": {
+              "label": "AM",
+              "index": "0"
+            },
+            "終日": {
+              "label": "終日",
+              "index": "2"
+            },
+            "PM": {
+              "label": "PM",
+              "index": "1"
+            }
+          },
+          "defaultValue": ""
+        }
+      }
+    },
+    "コミッション率_予_js": {
+      "type": "DROP_DOWN",
+      "code": "コミッション率_予_js",
+      "label": "コミッション率（％）",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "4": {
+          "label": "4",
+          "index": "0"
+        },
+        "10": {
+          "label": "10",
+          "index": "1"
+        },
+        "15": {
+          "label": "15",
+          "index": "2"
+        }
+      },
+      "defaultValue": ""
+    },
+    "計算_33": {
+      "type": "CALC",
+      "code": "計算_33",
+      "label": "粗利率",
+      "noLabel": false,
+      "required": false,
+      "expression": "(計算_25-計算_28)/計算_25*100",
+      "format": "NUMBER",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "%",
+      "unitPosition": "AFTER"
+    },
+    "受注状況確定日": {
+      "type": "DATE",
+      "code": "受注状況確定日",
+      "label": "受注状況確定日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "遅延判定基準": {
+      "type": "DROP_DOWN",
+      "code": "遅延判定基準",
+      "label": "遅延判定基準",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "入金確認日": {
+          "label": "入金確認日",
+          "index": "2"
+        },
+        "入金日": {
+          "label": "入金日",
+          "index": "0"
+        },
+        "着日": {
+          "label": "着日",
+          "index": "1"
+        }
+      },
+      "defaultValue": ""
+    },
+    "最終請求締日": {
+      "type": "DATE",
+      "code": "最終請求締日",
+      "label": "最終請求締日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "コミッション": {
+      "type": "CALC",
+      "code": "コミッション",
+      "label": "コミッション",
+      "noLabel": false,
+      "required": false,
+      "expression": "IF(コミッション_手入力=\"\",計算_28*コミッション率_計算用_js/100,コミッション_手入力)",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "数値_29": {
+      "type": "NUMBER",
+      "code": "数値_29",
+      "label": "交通費",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "数値_28": {
+      "type": "NUMBER",
+      "code": "数値_28",
+      "label": "紹介料",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "数値_27": {
+      "type": "NUMBER",
+      "code": "数値_27",
+      "label": "値引き値（その他）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "数値_24": {
+      "type": "NUMBER",
+      "code": "数値_24",
+      "label": "交通費",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "数値_23": {
+      "type": "NUMBER",
+      "code": "数値_23",
+      "label": "紹介料・予",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "請求金額": {
+      "type": "NUMBER",
+      "code": "請求金額",
+      "label": "請求金額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "文字列__1行__12": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__12",
+      "label": "請求先メールアドレス",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "薬剤代計算_T": {
+      "type": "SUBTABLE",
+      "code": "薬剤代計算_T",
+      "noLabel": false,
+      "label": "薬剤代計算",
+      "fields": {
+        "数値_37": {
+          "type": "NUMBER",
+          "code": "数値_37",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_36": {
+          "type": "NUMBER",
+          "code": "数値_36",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_13": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_13",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_36",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "計算_36": {
+          "type": "CALC",
+          "code": "計算_36",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_36*数値_37",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ドロップダウン_18": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_18",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        }
+      }
+    },
+    "コミッション率_js": {
+      "type": "DROP_DOWN",
+      "code": "コミッション率_js",
+      "label": "コミッション率（％）",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "4": {
+          "label": "4",
+          "index": "0"
+        },
+        "10": {
+          "label": "10",
+          "index": "1"
+        },
+        "15": {
+          "label": "15",
+          "index": "2"
+        }
+      },
+      "defaultValue": ""
+    },
+    "_2_害虫": {
+      "type": "CHECK_BOX",
+      "code": "_2_害虫",
+      "label": "2.害虫",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "イエシロアリ": {
+          "label": "イエシロアリ",
+          "index": "1"
+        },
+        "ムカデ": {
+          "label": "ムカデ",
+          "index": "2"
+        },
+        "ミツバチ": {
+          "label": "ミツバチ",
+          "index": "6"
+        },
+        "ノミ": {
+          "label": "ノミ",
+          "index": "4"
+        },
+        "クロアリ": {
+          "label": "クロアリ",
+          "index": "3"
+        },
+        "スズメバチ": {
+          "label": "スズメバチ",
+          "index": "8"
+        },
+        "ヤマトシロアリ": {
+          "label": "ヤマトシロアリ",
+          "index": "0"
+        },
+        "アシナガバチ": {
+          "label": "アシナガバチ",
+          "index": "7"
+        },
+        "ダニ": {
+          "label": "ダニ",
+          "index": "5"
+        },
+        "ゴキブリ": {
+          "label": "ゴキブリ",
+          "index": "9"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "11"
+        },
+        "ネズミ": {
+          "label": "ネズミ",
+          "index": "10"
+        }
+      },
+      "defaultValue": [],
+      "align": "HORIZONTAL"
+    },
+    "契約終了日": {
+      "type": "DATE",
+      "code": "契約終了日",
+      "label": "契約終了日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "コミッション_手入力_予": {
+      "type": "NUMBER",
+      "code": "コミッション_手入力_予",
+      "label": "コミッション（手入力の場合）・予",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "見積情報_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "見積情報_Ref",
+      "label": "見積情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "261",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "数値_1"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "文字列__1行_",
+          "日付",
+          "日付_0",
+          "計算_10",
+          "計算_0",
+          "計算_1",
+          "計算_7",
+          "計算_4",
+          "計算_8"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "請求残額": {
+      "type": "NUMBER",
+      "code": "請求残額",
+      "label": "請求残額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "顧客住所": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "顧客住所",
+      "label": "顧客住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "外部施工担当者": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "外部施工担当者",
+      "label": "外部施工担当者",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "予定入金日": {
+      "type": "DATE",
+      "code": "予定入金日",
+      "label": "予定入金日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "テーブル_3": {
+      "type": "SUBTABLE",
+      "code": "テーブル_3",
+      "noLabel": false,
+      "label": "人件費計算",
+      "fields": {
+        "数値_14": {
+          "type": "NUMBER",
+          "code": "数値_14",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_13": {
+          "type": "NUMBER",
+          "code": "数値_13",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_5": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_5",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_13",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "諸雑費等分類 in (\"人件費\")",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "計算_12": {
+          "type": "CALC",
+          "code": "計算_12",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_13*数値_14",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ドロップダウン_8": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_8",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        }
+      }
+    },
+    "テーブル_2": {
+      "type": "SUBTABLE",
+      "code": "テーブル_2",
+      "noLabel": false,
+      "label": "諸雑費計算",
+      "fields": {
+        "数値_12": {
+          "type": "NUMBER",
+          "code": "数値_12",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_11": {
+          "type": "NUMBER",
+          "code": "数値_11",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_4": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_4",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_11",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_7": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_7",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "計算_11": {
+          "type": "CALC",
+          "code": "計算_11",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_11*数値_12",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "入金ステータス": {
+      "type": "DROP_DOWN",
+      "code": "入金ステータス",
+      "label": "入金ステータス",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "完了": {
+          "label": "完了",
+          "index": "3"
+        },
+        "未確認あり": {
+          "label": "未確認あり",
+          "index": "1"
+        },
+        "未入金": {
+          "label": "未入金",
+          "index": "0"
+        },
+        "一部入金": {
+          "label": "一部入金",
+          "index": "2"
+        }
+      },
+      "defaultValue": ""
+    },
+    "計算_19": {
+      "type": "CALC",
+      "code": "計算_19",
+      "label": "F: 諸雑費等合計（コミッション有）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_11)+SUM(計算_12)+SUM(計算_13)+SUM(計算_14)+SUM(計算_15)+SUM(計算_16)+コミッション・予+数値_23+数値_24",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "分割T": {
+      "type": "SUBTABLE",
+      "code": "分割T",
+      "noLabel": false,
+      "label": "分割テーブル",
+      "fields": {
+        "分割額T": {
+          "type": "NUMBER",
+          "code": "分割額T",
+          "label": "請求額",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "分割ステータスT": {
+          "type": "DROP_DOWN",
+          "code": "分割ステータスT",
+          "label": "ステータス(未請求/請求済み)",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "未請求": {
+              "label": "未請求",
+              "index": "0"
+            },
+            "請求済み": {
+              "label": "請求済み",
+              "index": "1"
+            }
+          },
+          "defaultValue": ""
+        },
+        "分割名称T": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "分割名称T",
+          "label": "名称",
+          "noLabel": false,
+          "required": false,
+          "minLength": "",
+          "maxLength": "",
+          "expression": "",
+          "hideExpression": false,
+          "unique": false,
+          "defaultValue": ""
+        }
+      }
+    },
+    "工事種別": {
+      "type": "DROP_DOWN",
+      "code": "工事種別",
+      "label": "工事種別",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "サンガード": {
+          "label": "サンガード",
+          "index": "104"
+        },
+        "耐震工事": {
+          "label": "耐震工事",
+          "index": "42"
+        },
+        "新セントリコン (5)": {
+          "label": "新セントリコン (5)",
+          "index": "94"
+        },
+        "ヤマト（5）・換気扇": {
+          "label": "ヤマト（5）・換気扇",
+          "index": "7"
+        },
+        "セントリコン・換気扇": {
+          "label": "セントリコン・換気扇",
+          "index": "83"
+        },
+        "新築予防工事": {
+          "label": "新築予防工事",
+          "index": "107"
+        },
+        "ヤマト白蟻駆除工事（再施工）": {
+          "label": "ヤマト白蟻駆除工事（再施工）",
+          "index": "90"
+        },
+        "アイシネン": {
+          "label": "アイシネン",
+          "index": "85"
+        },
+        "GA防犯玉砂利": {
+          "label": "GA防犯玉砂利",
+          "index": "88"
+        },
+        "セントリコン（2）": {
+          "label": "セントリコン（2）",
+          "index": "25"
+        },
+        "増築予防": {
+          "label": "増築予防",
+          "index": "59"
+        },
+        "増改築駆除工事 (5)": {
+          "label": "増改築駆除工事 (5)",
+          "index": "95"
+        },
+        "改築予防 (10)": {
+          "label": "改築予防 (10)",
+          "index": "108"
+        },
+        "テクノガード (5)": {
+          "label": "テクノガード (5)",
+          "index": "112"
+        },
+        "エコボロン": {
+          "label": "エコボロン",
+          "index": "115"
+        },
+        "ヤマト･イエシロ駆除（5）": {
+          "label": "ヤマト･イエシロ駆除（5）",
+          "index": "16"
+        },
+        "エクステラ（5）": {
+          "label": "エクステラ（5）",
+          "index": "40"
+        },
+        "床下換気扇取付工事（5）": {
+          "label": "床下換気扇取付工事（5）",
+          "index": "5"
+        },
+        "イエシロアリ駆（5）・耐震工事": {
+          "label": "イエシロアリ駆（5）・耐震工事",
+          "index": "44"
+        },
+        "FRPベランダ防水工（10）": {
+          "label": "FRPベランダ防水工（10）",
+          "index": "18"
+        },
+        "ハウスガード（5）": {
+          "label": "ハウスガード（5）",
+          "index": "23"
+        },
+        "新築予防工事（木部のみ）（5）": {
+          "label": "新築予防工事（木部のみ）（5）",
+          "index": "32"
+        },
+        "エクステラ・換気扇（5）": {
+          "label": "エクステラ・換気扇（5）",
+          "index": "41"
+        },
+        "増築予防（5）": {
+          "label": "増築予防（5）",
+          "index": "54"
+        },
+        "新築予防工事（10）": {
+          "label": "新築予防工事（10）",
+          "index": "21"
+        },
+        "再施工": {
+          "label": "再施工",
+          "index": "67"
+        },
+        "ヤマト・イエシロ・換気扇（5）": {
+          "label": "ヤマト・イエシロ・換気扇（5）",
+          "index": "79"
+        },
+        "増改築予防": {
+          "label": "増改築予防",
+          "index": "74"
+        },
+        "アメリカカンザイ駆除工事": {
+          "label": "アメリカカンザイ駆除工事",
+          "index": "102"
+        },
+        "セントリコン（3）": {
+          "label": "セントリコン（3）",
+          "index": "22"
+        },
+        "FRP防水工事": {
+          "label": "FRP防水工事",
+          "index": "30"
+        },
+        "新セントリコン（10）": {
+          "label": "新セントリコン（10）",
+          "index": "120"
+        },
+        "エコボロン（5）": {
+          "label": "エコボロン（5）",
+          "index": "122"
+        },
+        "サンガード (2)": {
+          "label": "サンガード (2)",
+          "index": "109"
+        },
+        "白蟻駆除工事（5）": {
+          "label": "白蟻駆除工事（5）",
+          "index": "14"
+        },
+        "モクボープラグ": {
+          "label": "モクボープラグ",
+          "index": "19"
+        },
+        "新築予防工事（土壌のみ）": {
+          "label": "新築予防工事（土壌のみ）",
+          "index": "65"
+        },
+        "新築予防工事（土壌のみ）（5）": {
+          "label": "新築予防工事（土壌のみ）（5）",
+          "index": "31"
+        },
+        "既設白蟻予防工事（部分）": {
+          "label": "既設白蟻予防工事（部分）",
+          "index": "86"
+        },
+        "セントリコン（4）": {
+          "label": "セントリコン（4）",
+          "index": "57"
+        },
+        "テクノガード (6)": {
+          "label": "テクノガード (6)",
+          "index": "116"
+        },
+        "部分処理": {
+          "label": "部分処理",
+          "index": "66"
+        },
+        "ハローETD": {
+          "label": "ハローETD",
+          "index": "87"
+        },
+        "サンガード (3)": {
+          "label": "サンガード (3)",
+          "index": "105"
+        },
+        "改築駆除（5）": {
+          "label": "改築駆除（5）",
+          "index": "61"
+        },
+        "既設白蟻予防工事（10）": {
+          "label": "既設白蟻予防工事（10）",
+          "index": "38"
+        },
+        "イエ白蟻駆除工事（10）": {
+          "label": "イエ白蟻駆除工事（10）",
+          "index": "68"
+        },
+        "イエ白蟻駆除（部分）": {
+          "label": "イエ白蟻駆除（部分）",
+          "index": "34"
+        },
+        "エクステラ（3）": {
+          "label": "エクステラ（3）",
+          "index": "56"
+        },
+        "エクステラ": {
+          "label": "エクステラ",
+          "index": "63"
+        },
+        "天井裏換気扇取付工事": {
+          "label": "天井裏換気扇取付工事",
+          "index": "73"
+        },
+        "基礎補強工事": {
+          "label": "基礎補強工事",
+          "index": "50"
+        },
+        "再施工（5）": {
+          "label": "再施工（5）",
+          "index": "4"
+        },
+        "新築予防工事（柱のみ）(5)": {
+          "label": "新築予防工事（柱のみ）(5)",
+          "index": "71"
+        },
+        "ヤマト白蟻駆除工事（5）": {
+          "label": "ヤマト白蟻駆除工事（5）",
+          "index": "1"
+        },
+        "FRPベランダ防水工（5）": {
+          "label": "FRPベランダ防水工（5）",
+          "index": "118"
+        },
+        "セントリコン（5）": {
+          "label": "セントリコン（5）",
+          "index": "39"
+        },
+        "竹炭敷込み工事": {
+          "label": "竹炭敷込み工事",
+          "index": "12"
+        },
+        "セントリコン (10)": {
+          "label": "セントリコン (10)",
+          "index": "106"
+        },
+        "イエ白蟻駆除工事（2）": {
+          "label": "イエ白蟻駆除工事（2）",
+          "index": "37"
+        },
+        "改築予防（5）": {
+          "label": "改築予防（5）",
+          "index": "52"
+        },
+        "改築予防": {
+          "label": "改築予防",
+          "index": "60"
+        },
+        "新セントリコン (1)": {
+          "label": "新セントリコン (1)",
+          "index": "99"
+        },
+        "既設白蟻予防工事（5）": {
+          "label": "既設白蟻予防工事（5）",
+          "index": "3"
+        },
+        "耐震工事・換気扇": {
+          "label": "耐震工事・換気扇",
+          "index": "46"
+        },
+        "セントリコン（6）": {
+          "label": "セントリコン（6）",
+          "index": "51"
+        },
+        "ヤマト白蟻駆除（部分）": {
+          "label": "ヤマト白蟻駆除（部分）",
+          "index": "33"
+        },
+        "新セントリコン": {
+          "label": "新セントリコン",
+          "index": "96"
+        },
+        "ヤマト・イエシロ駆除工事（3）": {
+          "label": "ヤマト・イエシロ駆除工事（3）",
+          "index": "121"
+        },
+        "イエ白蟻駆除工事（3）": {
+          "label": "イエ白蟻駆除工事（3）",
+          "index": "27"
+        },
+        "ヤマト白蟻駆除工事": {
+          "label": "ヤマト白蟻駆除工事",
+          "index": "81"
+        },
+        "ウレタン防水工事": {
+          "label": "ウレタン防水工事",
+          "index": "93"
+        },
+        "セントリコン（3）・換気扇": {
+          "label": "セントリコン（3）・換気扇",
+          "index": "58"
+        },
+        "セントリコン（6）・換気扇": {
+          "label": "セントリコン（6）・換気扇",
+          "index": "36"
+        },
+        "新築予防工事（部分）": {
+          "label": "新築予防工事（部分）",
+          "index": "26"
+        },
+        "イエ白蟻駆除工事": {
+          "label": "イエ白蟻駆除工事",
+          "index": "82"
+        },
+        "AG設置": {
+          "label": "AG設置",
+          "index": "119"
+        },
+        "防腐・防カビ工事": {
+          "label": "防腐・防カビ工事",
+          "index": "84"
+        },
+        "サンガード (1)": {
+          "label": "サンガード (1)",
+          "index": "110"
+        },
+        "既設予防（5）・換気扇": {
+          "label": "既設予防（5）・換気扇",
+          "index": "10"
+        },
+        "改築駆除 (3)": {
+          "label": "改築駆除 (3)",
+          "index": "98"
+        },
+        "セントリコン": {
+          "label": "セントリコン",
+          "index": "24"
+        },
+        "既設予防（5）・耐震工事": {
+          "label": "既設予防（5）・耐震工事",
+          "index": "47"
+        },
+        "新築予防工事（5）": {
+          "label": "新築予防工事（5）",
+          "index": "0"
+        },
+        "再施工（5）・換気扇": {
+          "label": "再施工（5）・換気扇",
+          "index": "9"
+        },
+        "白蟻防除工事": {
+          "label": "白蟻防除工事",
+          "index": "76"
+        },
+        "ヤマト白蟻駆除工事（10）": {
+          "label": "ヤマト白蟻駆除工事（10）",
+          "index": "49"
+        },
+        "イエ白蟻駆除工事（再施工）": {
+          "label": "イエ白蟻駆除工事（再施工）",
+          "index": "91"
+        },
+        "白蟻防除工事（5）": {
+          "label": "白蟻防除工事（5）",
+          "index": "17"
+        },
+        "セントリコン（7）": {
+          "label": "セントリコン（7）",
+          "index": "89"
+        },
+        "ヤマト白蟻駆除工事（3）": {
+          "label": "ヤマト白蟻駆除工事（3）",
+          "index": "100"
+        },
+        "再施工・耐震工事": {
+          "label": "再施工・耐震工事",
+          "index": "64"
+        },
+        "改築予防（3）": {
+          "label": "改築予防（3）",
+          "index": "53"
+        },
+        "新セントリコン (3)": {
+          "label": "新セントリコン (3)",
+          "index": "101"
+        },
+        "サンガード (6)": {
+          "label": "サンガード (6)",
+          "index": "111"
+        },
+        "白蟻駆除（5）・換気扇": {
+          "label": "白蟻駆除（5）・換気扇",
+          "index": "15"
+        },
+        "再施工（10）": {
+          "label": "再施工（10）",
+          "index": "117"
+        },
+        "白蟻駆除（部分）": {
+          "label": "白蟻駆除（部分）",
+          "index": "35"
+        },
+        "シロアリテスター": {
+          "label": "シロアリテスター",
+          "index": "92"
+        },
+        "ヤマト駆（5）・耐震工事": {
+          "label": "ヤマト駆（5）・耐震工事",
+          "index": "43"
+        },
+        "サンガード（5）": {
+          "label": "サンガード（5）",
+          "index": "103"
+        },
+        "ハウスガード（10）": {
+          "label": "ハウスガード（10）",
+          "index": "6"
+        },
+        "部分駆除": {
+          "label": "部分駆除",
+          "index": "70"
+        },
+        "新築予防工事（柱のみ）": {
+          "label": "新築予防工事（柱のみ）",
+          "index": "72"
+        },
+        "白蟻防除工事（10）": {
+          "label": "白蟻防除工事（10）",
+          "index": "80"
+        },
+        "イエ白蟻駆除（3）・換気扇": {
+          "label": "イエ白蟻駆除（3）・換気扇",
+          "index": "28"
+        },
+        "セントリコン（5）・耐震工": {
+          "label": "セントリコン（5）・耐震工",
+          "index": "45"
+        },
+        "ヤマト白蟻駆除工事（部分）(5)": {
+          "label": "ヤマト白蟻駆除工事（部分）(5)",
+          "index": "78"
+        },
+        "イエ（5）・換気扇": {
+          "label": "イエ（5）・換気扇",
+          "index": "8"
+        },
+        "新セントリコン (2)": {
+          "label": "新セントリコン (2)",
+          "index": "97"
+        },
+        "テクノガード": {
+          "label": "テクノガード",
+          "index": "113"
+        },
+        "改築駆除": {
+          "label": "改築駆除",
+          "index": "62"
+        },
+        "新築予防工事（木部のみ）": {
+          "label": "新築予防工事（木部のみ）",
+          "index": "75"
+        },
+        "木炭敷込み工事": {
+          "label": "木炭敷込み工事",
+          "index": "11"
+        },
+        "イエ白蟻駆除工事（5）": {
+          "label": "イエ白蟻駆除工事（5）",
+          "index": "2"
+        },
+        "既設白蟻予防工事": {
+          "label": "既設白蟻予防工事",
+          "index": "48"
+        },
+        "セントリコン（5）・換気扇": {
+          "label": "セントリコン（5）・換気扇",
+          "index": "13"
+        },
+        "増改築予防（5）": {
+          "label": "増改築予防（5）",
+          "index": "69"
+        },
+        "セントリコン（2）・換気扇": {
+          "label": "セントリコン（2）・換気扇",
+          "index": "55"
+        },
+        "エコボロン (10)": {
+          "label": "エコボロン (10)",
+          "index": "114"
+        },
+        "セントリコン（1）": {
+          "label": "セントリコン（1）",
+          "index": "29"
+        },
+        "増築予防（10）": {
+          "label": "増築予防（10）",
+          "index": "77"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "20"
+        }
+      },
+      "defaultValue": ""
+    },
+    "定額請求金額": {
+      "type": "NUMBER",
+      "code": "定額請求金額",
+      "label": "定額請求金額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "電話番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "電話番号",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "13",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "計算_17": {
+      "type": "CALC",
+      "code": "計算_17",
+      "label": "E: 諸雑費等合計（コミッション無）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_11)+SUM(計算_12)+SUM(計算_13)+SUM(計算_14)+SUM(計算_15)+SUM(計算_16)+数値_23+数値_24",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算": {
+      "type": "CALC",
+      "code": "計算",
+      "label": "A: 販売価格（税抜）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(小計_予_inT)",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "日付": {
+      "type": "DATE",
+      "code": "日付",
+      "label": "紹介料入金日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "請求締日": {
+      "type": "DROP_DOWN",
+      "code": "請求締日",
+      "label": "請求締日（顧客毎）",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "5": {
+          "label": "5",
+          "index": "0"
+        },
+        "10": {
+          "label": "10",
+          "index": "1"
+        },
+        "15": {
+          "label": "15",
+          "index": "2"
+        },
+        "20": {
+          "label": "20",
+          "index": "3"
+        },
+        "25": {
+          "label": "25",
+          "index": "4"
+        },
+        "30": {
+          "label": "30",
+          "index": "5"
+        },
+        "月末": {
+          "label": "月末",
+          "index": "6"
+        }
+      },
+      "defaultValue": ""
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": true
+    },
+    "計算_21": {
+      "type": "CALC",
+      "code": "計算_21",
+      "label": "粗利・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算_7-計算_19",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_20": {
+      "type": "CALC",
+      "code": "計算_20",
+      "label": "粗利（コミッション無）・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算_7-計算_17",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "着日_0": {
+      "type": "DROP_DOWN",
+      "code": "着日_0",
+      "label": "着日（顧客毎）",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "5": {
+          "label": "5",
+          "index": "0"
+        },
+        "10": {
+          "label": "10",
+          "index": "1"
+        },
+        "15": {
+          "label": "15",
+          "index": "2"
+        },
+        "20": {
+          "label": "20",
+          "index": "3"
+        },
+        "25": {
+          "label": "25",
+          "index": "4"
+        },
+        "30": {
+          "label": "30",
+          "index": "5"
+        },
+        "月末": {
+          "label": "月末",
+          "index": "6"
+        }
+      },
+      "defaultValue": ""
+    },
+    "テーブル_15": {
+      "type": "SUBTABLE",
+      "code": "テーブル_15",
+      "noLabel": false,
+      "label": "工事実績テーブル",
+      "fields": {
+        "ドロップダウン_15": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_15",
+          "label": "工事実績区分",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "AM": {
+              "label": "AM",
+              "index": "0"
+            },
+            "終日": {
+              "label": "終日",
+              "index": "2"
+            },
+            "PM": {
+              "label": "PM",
+              "index": "1"
+            }
+          },
+          "defaultValue": ""
+        },
+        "日時_0": {
+          "type": "DATETIME",
+          "code": "日時_0",
+          "label": "工事実績日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        }
+      }
+    },
+    "テーブル_13": {
+      "type": "SUBTABLE",
+      "code": "テーブル_13",
+      "noLabel": false,
+      "label": "車代計算",
+      "fields": {
+        "ルックアップ_15": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_15",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_40",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_20": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_20",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数値_41": {
+          "type": "NUMBER",
+          "code": "数値_41",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_40": {
+          "type": "NUMBER",
+          "code": "数値_40",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "計算_38": {
+          "type": "CALC",
+          "code": "計算_38",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_40*数値_41",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "施工点検内訳_予定_T": {
+      "type": "SUBTABLE",
+      "code": "施工点検内訳_予定_T",
+      "noLabel": false,
+      "label": "施工/点検内訳（予定）",
+      "fields": {
+        "小計_予_inT": {
+          "type": "CALC",
+          "code": "小計_予_inT",
+          "label": "小計（単価x数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "単価_予_inT*数量_予_inT",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "￥",
+          "unitPosition": "BEFORE"
+        },
+        "値引き値_予_inT": {
+          "type": "NUMBER",
+          "code": "値引き値_予_inT",
+          "label": "値引き値",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "¥",
+          "unitPosition": "BEFORE"
+        },
+        "単価_予_inT": {
+          "type": "NUMBER",
+          "code": "単価_予_inT",
+          "label": "単価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "¥",
+          "unitPosition": "BEFORE"
+        },
+        "商品名_予_inT": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "商品名_予_inT",
+          "label": "商品名",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "単価_予_inT",
+                "relatedField": "単価"
+              },
+              {
+                "field": "単位_予_inT",
+                "relatedField": "単位"
+              },
+              {
+                "field": "説明文_予_inT",
+                "relatedField": "説明文"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品名",
+              "単位",
+              "単価",
+              "条件",
+              "分類",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "単位_予_inT": {
+          "type": "DROP_DOWN",
+          "code": "単位_予_inT",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "説明文_予_inT": {
+          "type": "MULTI_LINE_TEXT",
+          "code": "説明文_予_inT",
+          "label": "説明文",
+          "noLabel": false,
+          "required": false,
+          "defaultValue": ""
+        },
+        "数量_予_inT": {
+          "type": "NUMBER",
+          "code": "数量_予_inT",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "保証_予_inT": {
+          "type": "DROP_DOWN",
+          "code": "保証_予_inT",
+          "label": "保証",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "4年": {
+              "label": "4年",
+              "index": "4"
+            },
+            "3年": {
+              "label": "3年",
+              "index": "3"
+            },
+            "2年": {
+              "label": "2年",
+              "index": "2"
+            },
+            "1年": {
+              "label": "1年",
+              "index": "1"
+            },
+            "10年": {
+              "label": "10年",
+              "index": "10"
+            },
+            "なし": {
+              "label": "なし",
+              "index": "0"
+            },
+            "9年": {
+              "label": "9年",
+              "index": "9"
+            },
+            "8年": {
+              "label": "8年",
+              "index": "8"
+            },
+            "生涯保証": {
+              "label": "生涯保証",
+              "index": "11"
+            },
+            "7年": {
+              "label": "7年",
+              "index": "7"
+            },
+            "6年": {
+              "label": "6年",
+              "index": "6"
+            },
+            "5年": {
+              "label": "5年",
+              "index": "5"
+            }
+          },
+          "defaultValue": ""
+        },
+        "値引き後小計_予_inT": {
+          "type": "CALC",
+          "code": "値引き後小計_予_inT",
+          "label": "値引き後小計",
+          "noLabel": false,
+          "required": false,
+          "expression": "小計_予_inT-値引き値_予_inT",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "テーブル_14": {
+      "type": "SUBTABLE",
+      "code": "テーブル_14",
+      "noLabel": false,
+      "label": "ベイトシステム代計算",
+      "fields": {
+        "ルックアップ_16": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_16",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_42",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "数値_43": {
+          "type": "NUMBER",
+          "code": "数値_43",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_42": {
+          "type": "NUMBER",
+          "code": "数値_42",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ドロップダウン_21": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_21",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "計算_39": {
+          "type": "CALC",
+          "code": "計算_39",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_42*数値_43",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "電話メモ情報_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "電話メモ情報_Ref",
+      "label": "電話メモ情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "251",
+          "code": ""
+        },
+        "condition": {
+          "field": "電話番号",
+          "relatedField": "電話番号"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "通話日時",
+          "通話項目",
+          "通話内容"
+        ],
+        "sort": "電話メモID desc",
+        "size": "5"
+      }
+    },
+    "次回締日": {
+      "type": "DATE",
+      "code": "次回締日",
+      "label": "次回締日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "着日": {
+      "type": "DATE",
+      "code": "着日",
+      "label": "着日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "テーブル_10": {
+      "type": "SUBTABLE",
+      "code": "テーブル_10",
+      "noLabel": false,
+      "label": "人件費計算",
+      "fields": {
+        "数値_35": {
+          "type": "NUMBER",
+          "code": "数値_35",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_34": {
+          "type": "NUMBER",
+          "code": "数値_34",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_12": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_12",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_34",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "計算_35": {
+          "type": "CALC",
+          "code": "計算_35",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_34*数値_35",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ドロップダウン_17": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_17",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        }
+      }
+    },
+    "建設業者担当者": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "建設業者担当者",
+      "label": "建設業者担当者",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ルックアップ_29": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_29",
+      "label": "紹介料支払先",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "255",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行__0",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "ルックアップ_27": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_27",
+      "label": "作業者",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "ルックアップ_26": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_26",
+      "label": "ファン本体",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "ルックアップ_25": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_25",
+      "label": "配線",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "ルックアップ_24": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_24",
+      "label": "モジュール/タイマー",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "コミッション_手入力": {
+      "type": "NUMBER",
+      "code": "コミッション_手入力",
+      "label": "コミッション（手入力の場合）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "ルックアップ_23": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_23",
+      "label": "散布",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "保険代計算_T": {
+      "type": "SUBTABLE",
+      "code": "保険代計算_T",
+      "noLabel": false,
+      "label": "保険代計算",
+      "fields": {
+        "ルックアップ_14": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_14",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_38",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_19": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_19",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数値_39": {
+          "type": "NUMBER",
+          "code": "数値_39",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_38": {
+          "type": "NUMBER",
+          "code": "数値_38",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "計算_37": {
+          "type": "CALC",
+          "code": "計算_37",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_38*数値_39",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "ルックアップ_22": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_22",
+      "label": "最終確認者（リーダー）",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "計算_25": {
+      "type": "CALC",
+      "code": "計算_25",
+      "label": "C: 販売価格（値引き後）（税抜）",
+      "noLabel": false,
+      "required": false,
+      "expression": "計算_23-計算_27",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "数値": {
+      "type": "NUMBER",
+      "code": "数値",
+      "label": "工事金額",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_24": {
+      "type": "CALC",
+      "code": "計算_24",
+      "label": "B: 販売価格（税込）",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(値引き後小計_inT)*1.1",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_23": {
+      "type": "CALC",
+      "code": "計算_23",
+      "label": "A: 販売価格（税抜）",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(値引き後小計_inT)",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "計算_22": {
+      "type": "CALC",
+      "code": "計算_22",
+      "label": "粗利率・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "(計算_7-計算_17)/計算_7*100",
+      "format": "NUMBER",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "%",
+      "unitPosition": "AFTER"
+    },
+    "計算_28": {
+      "type": "CALC",
+      "code": "計算_28",
+      "label": "E: 諸雑費等合計（コミッション無）",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_34)+SUM(計算_35)+SUM(計算_36)+SUM(計算_37)+SUM(計算_38)+SUM(計算_39)+数値_28+数値_29",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    },
+    "計算_27": {
+      "type": "CALC",
+      "code": "計算_27",
+      "label": "値引き値合計",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(値引き値_inT)+数値_27",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "受注状況": {
+      "type": "RADIO_BUTTON",
+      "code": "受注状況",
+      "label": "受注状況",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "受注前": {
+          "label": "受注前",
+          "index": "0"
+        },
+        "受注完了": {
+          "label": "受注完了",
+          "index": "1"
+        },
+        "失注": {
+          "label": "失注",
+          "index": "2"
+        }
+      },
+      "defaultValue": "受注前",
+      "align": "HORIZONTAL"
+    },
+    "計算_26": {
+      "type": "CALC",
+      "code": "計算_26",
+      "label": "D: 販売価格（値引き後）（税込）",
+      "noLabel": false,
+      "required": false,
+      "expression": "SUM(計算_25)*1.1",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "担当営業所": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "担当営業所",
+      "label": "担当営業所",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "250",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [
+          "文字列__1行_",
+          "ドロップダウン"
+        ],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "入金済累計": {
+      "type": "NUMBER",
+      "code": "入金済累計",
+      "label": "入金済累計",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "ルックアップ_21": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_21",
+      "label": "木栓・セメント",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "ルックアップ_20": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_20",
+      "label": "注入",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "入金テーブル": {
+      "type": "SUBTABLE",
+      "code": "入金テーブル",
+      "noLabel": false,
+      "label": "入金テーブル",
+      "fields": {
+        "入金額": {
+          "type": "NUMBER",
+          "code": "入金額",
+          "label": "入金額",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "入金確認日": {
+          "type": "DATE",
+          "code": "入金確認日",
+          "label": "入金確認日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "入金方法": {
+          "type": "DROP_DOWN",
+          "code": "入金方法",
+          "label": "入金方法",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "振込": {
+              "label": "振込",
+              "index": "0"
+            },
+            "口座振替": {
+              "label": "口座振替",
+              "index": "2"
+            },
+            "相殺": {
+              "label": "相殺",
+              "index": "3"
+            },
+            "現金": {
+              "label": "現金",
+              "index": "1"
+            }
+          },
+          "defaultValue": ""
+        },
+        "手数料": {
+          "type": "NUMBER",
+          "code": "手数料",
+          "label": "手数料",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "入金日": {
+          "type": "DATE",
+          "code": "入金日",
+          "label": "入金日",
+          "noLabel": false,
+          "required": false,
+          "unique": false,
+          "defaultValue": "",
+          "defaultNowValue": false
+        },
+        "入金備考": {
+          "type": "MULTI_LINE_TEXT",
+          "code": "入金備考",
+          "label": "備考",
+          "noLabel": false,
+          "required": false,
+          "defaultValue": ""
+        }
+      }
+    },
+    "コミッション率_予_計算用_js": {
+      "type": "NUMBER",
+      "code": "コミッション率_予_計算用_js",
+      "label": "コミッション率（計算用）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "%",
+      "unitPosition": "AFTER"
+    },
+    "顧客IDルックアップ": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "顧客IDルックアップ",
+      "label": "顧客IDルックアップ",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "253",
+          "code": ""
+        },
+        "relatedKeyField": "顧客名",
+        "fieldMappings": [
+          {
+            "field": "顧客ID",
+            "relatedField": "顧客ID"
+          }
+        ],
+        "lookupPickerFields": [
+          "顧客名",
+          "フリガナ",
+          "文字列__複数行__2",
+          "電話番号",
+          "メールアドレス",
+          "請求先ご氏名",
+          "請求先住所",
+          "請求先メールアドレス"
+        ],
+        "filterCond": "",
+        "sort": "顧客ID desc"
+      }
+    },
+    "ルックアップ_18": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_18",
+      "label": "木部注入",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "文字列__複数行__1": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行__1",
+      "label": "郵送先住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "文字列__複数行__0": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行__0",
+      "label": "請求先住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "着工区分": {
+      "type": "RADIO_BUTTON",
+      "code": "着工区分",
+      "label": "着工区分",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "着工前": {
+          "label": "着工前",
+          "index": "0"
+        },
+        "着工": {
+          "label": "着工",
+          "index": "1"
+        }
+      },
+      "defaultValue": "着工前",
+      "align": "HORIZONTAL"
+    },
+    "ルックアップ_17": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_17",
+      "label": "木部穿孔",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "入金合計_確定": {
+      "type": "NUMBER",
+      "code": "入金合計_確定",
+      "label": "入金合計（確認済）",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": true,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "次回請求対象月": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "次回請求対象月",
+      "label": "次回請求対象月",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "回収進捗pct": {
+      "type": "NUMBER",
+      "code": "回収進捗pct",
+      "label": "回収進捗%",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "％",
+      "unitPosition": "AFTER"
+    },
+    "築年数": {
+      "type": "NUMBER",
+      "code": "築年数",
+      "label": "築年数",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "年",
+      "unitPosition": "AFTER"
+    },
+    "ルックアップ_19": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "ルックアップ_19",
+      "label": "穿孔",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "コミッション・予": {
+      "type": "CALC",
+      "code": "コミッション・予",
+      "label": "コミッション・予",
+      "noLabel": false,
+      "required": false,
+      "expression": "IF(コミッション_手入力_予=\"\",計算_20*コミッション率_予_計算用_js/100,コミッション_手入力_予)",
+      "format": "NUMBER_DIGIT",
+      "displayScale": "",
+      "hideExpression": false,
+      "unit": "\\",
+      "unitPosition": "BEFORE"
+    },
+    "フリガナ": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "フリガナ",
+      "label": "フリガナ",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ラジオボタン_3": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_3",
+      "label": "施工完了区分",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "施工完了": {
+          "label": "施工完了",
+          "index": "1"
+        },
+        "施工前": {
+          "label": "施工前",
+          "index": "0"
+        }
+      },
+      "defaultValue": "施工前",
+      "align": "HORIZONTAL"
+    },
+    "関連レコード一覧_1": {
+      "type": "REFERENCE_TABLE",
+      "code": "関連レコード一覧_1",
+      "label": "施工/点検実績記録",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "256",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "数値"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "数値",
+          "文字列__複数行_",
+          "添付ファイル"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "最終入金日_確定": {
+      "type": "DATE",
+      "code": "最終入金日_確定",
+      "label": "最終入金日（確認済）",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "関連レコード一覧_2": {
+      "type": "REFERENCE_TABLE",
+      "code": "関連レコード一覧_2",
+      "label": "保証書情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "257",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "ルックアップ"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "文字列__1行__2"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "ラジオボタン": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン",
+      "label": "工事報告書送付済チェック",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "新築および点検のため対象外": {
+          "label": "新築および点検のため対象外",
+          "index": "0"
+        },
+        "工事報告書未送付": {
+          "label": "工事報告書未送付",
+          "index": "1"
+        },
+        "工事報告書送付済": {
+          "label": "工事報告書送付済",
+          "index": "2"
+        }
+      },
+      "defaultValue": "新築および点検のため対象外",
+      "align": "VERTICAL"
+    },
+    "顧客ID": {
+      "type": "NUMBER",
+      "code": "顧客ID",
+      "label": "顧客ID",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "日付_15": {
+      "type": "DATE",
+      "code": "日付_15",
+      "label": "施工完了日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "テーブル_9": {
+      "type": "SUBTABLE",
+      "code": "テーブル_9",
+      "noLabel": false,
+      "label": "諸雑費計算",
+      "fields": {
+        "ドロップダウン_16": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_16",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数値_33": {
+          "type": "NUMBER",
+          "code": "数値_33",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_32": {
+          "type": "NUMBER",
+          "code": "数値_32",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_11_0": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_11_0",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_32",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "計算_34": {
+          "type": "CALC",
+          "code": "計算_34",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_32*数値_33",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "テーブル_7": {
+      "type": "SUBTABLE",
+      "code": "テーブル_7",
+      "noLabel": false,
+      "label": "ベイトシステム代計算",
+      "fields": {
+        "数値_22": {
+          "type": "NUMBER",
+          "code": "数値_22",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_9": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_9",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_21",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "数値_21": {
+          "type": "NUMBER",
+          "code": "数値_21",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ドロップダウン_12": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_12",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "計算_16": {
+          "type": "CALC",
+          "code": "計算_16",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_21*数値_22",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "文字列__1行__0": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__0",
+      "label": "建設会社等",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "工事名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "工事名",
+      "label": "工事名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "テーブル_6": {
+      "type": "SUBTABLE",
+      "code": "テーブル_6",
+      "noLabel": false,
+      "label": "車代計算",
+      "fields": {
+        "ルックアップ_8": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_8",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_19",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_11": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_11",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数値_20": {
+          "type": "NUMBER",
+          "code": "数値_20",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_19": {
+          "type": "NUMBER",
+          "code": "数値_19",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "計算_15": {
+          "type": "CALC",
+          "code": "計算_15",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_19*数値_20",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "文字列__1行__1": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__1",
+      "label": "ユーザー区分",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "テーブル_5": {
+      "type": "SUBTABLE",
+      "code": "テーブル_5",
+      "noLabel": false,
+      "label": "保険代計算",
+      "fields": {
+        "ドロップダウン_10": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_10",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "計算_14": {
+          "type": "CALC",
+          "code": "計算_14",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_17*数値_18",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_7": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_7",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_17",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "数値_18": {
+          "type": "NUMBER",
+          "code": "数値_18",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        },
+        "数値_17": {
+          "type": "NUMBER",
+          "code": "数値_17",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "テーブル_4": {
+      "type": "SUBTABLE",
+      "code": "テーブル_4",
+      "noLabel": false,
+      "label": "薬剤代計算",
+      "fields": {
+        "数値_15": {
+          "type": "NUMBER",
+          "code": "数値_15",
+          "label": "原価",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "計算_13": {
+          "type": "CALC",
+          "code": "計算_13",
+          "label": "小計（単価×数量）",
+          "noLabel": false,
+          "required": false,
+          "expression": "数値_15*数値_16",
+          "format": "NUMBER_DIGIT",
+          "displayScale": "",
+          "hideExpression": false,
+          "unit": "\\",
+          "unitPosition": "BEFORE"
+        },
+        "ルックアップ_6": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ_6",
+          "label": "登録単価",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "263",
+              "code": ""
+            },
+            "relatedKeyField": "商品名",
+            "fieldMappings": [
+              {
+                "field": "数値_15",
+                "relatedField": "原価"
+              }
+            ],
+            "lookupPickerFields": [
+              "商品コード",
+              "商品名",
+              "単価",
+              "原価",
+              "分類",
+              "条件",
+              "説明文"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        },
+        "ドロップダウン_9": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_9",
+          "label": "単位",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "㎡": {
+              "label": "㎡",
+              "index": "2"
+            },
+            "㎥": {
+              "label": "㎥",
+              "index": "1"
+            },
+            "箇所": {
+              "label": "箇所",
+              "index": "6"
+            },
+            "枚": {
+              "label": "枚",
+              "index": "5"
+            },
+            "mg": {
+              "label": "mg",
+              "index": "8"
+            },
+            "個": {
+              "label": "個",
+              "index": "4"
+            },
+            "kg": {
+              "label": "kg",
+              "index": "7"
+            },
+            "ｍ": {
+              "label": "ｍ",
+              "index": "3"
+            },
+            "式": {
+              "label": "式",
+              "index": "0"
+            }
+          },
+          "defaultValue": ""
+        },
+        "数値_16": {
+          "type": "NUMBER",
+          "code": "数値_16",
+          "label": "数量",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": true,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "日付_5": {
+      "type": "DATE",
+      "code": "日付_5",
+      "label": "保証書送付日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "電子カルテ_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "電子カルテ_Ref",
+      "label": "電子カルテ",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "254",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "カルテ番号"
+        ],
+        "sort": "カルテ番号 desc",
+        "size": "5"
+      }
+    },
+    "今回請求対象月": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "今回請求対象月",
+      "label": "今回請求対象月",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "文字列__1行__4": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__4",
+      "label": "備考等",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "日付_4": {
+      "type": "DATE",
+      "code": "日付_4",
+      "label": "請求書送付日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "工事開始日_js": {
+      "type": "DATE",
+      "code": "工事開始日_js",
+      "label": "工事開始日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "日付_10": {
+      "type": "DATE",
+      "code": "日付_10",
+      "label": "締日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "日付_7": {
+      "type": "DATE",
+      "code": "日付_7",
+      "label": "保証期限",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "文字列__1行__2": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__2",
+      "label": "継続契約ｺｰﾄﾞ",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "日付_6": {
+      "type": "DATE",
+      "code": "日付_6",
+      "label": "工事報告書送付日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "文字列__1行__3": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__3",
+      "label": "継続契約",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "日付_9": {
+      "type": "DATE",
+      "code": "日付_9",
+      "label": "入金日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "日付_12": {
+      "type": "DATE",
+      "code": "日付_12",
+      "label": "当日集金・集金予定日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "最終請求月": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "最終請求月",
+      "label": "最終請求月",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "日付_11": {
+      "type": "DATE",
+      "code": "日付_11",
+      "label": "支払日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "受注者氏名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "受注者氏名",
+      "label": "受注者氏名",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "260",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "日付_14": {
+      "type": "DATE",
+      "code": "日付_14",
+      "label": "振込予定日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "文字列__1行__7": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__7",
+      "label": "請求先郵便番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "日付_13": {
+      "type": "DATE",
+      "code": "日付_13",
+      "label": "分割集金",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "複数選択": {
+      "type": "MULTI_SELECT",
+      "code": "複数選択",
+      "label": "毎年の請求月",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "8月": {
+          "label": "8月",
+          "index": "7"
+        },
+        "7月": {
+          "label": "7月",
+          "index": "6"
+        },
+        "6月": {
+          "label": "6月",
+          "index": "5"
+        },
+        "5月": {
+          "label": "5月",
+          "index": "4"
+        },
+        "4月": {
+          "label": "4月",
+          "index": "3"
+        },
+        "3月": {
+          "label": "3月",
+          "index": "2"
+        },
+        "2月": {
+          "label": "2月",
+          "index": "1"
+        },
+        "12月": {
+          "label": "12月",
+          "index": "11"
+        },
+        "1月": {
+          "label": "1月",
+          "index": "0"
+        },
+        "10月": {
+          "label": "10月",
+          "index": "9"
+        },
+        "11月": {
+          "label": "11月",
+          "index": "10"
+        },
+        "9月": {
+          "label": "9月",
+          "index": "8"
+        }
+      },
+      "defaultValue": []
+    },
+    "関連レコード一覧_3": {
+      "type": "REFERENCE_TABLE",
+      "code": "関連レコード一覧_3",
+      "label": "工事報告書情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "258",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "数値"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "文字列__複数行__0"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "売上計上営業所": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "売上計上営業所",
+      "label": "売上計上営業所",
+      "noLabel": false,
+      "required": false,
+      "lookup": {
+        "relatedApp": {
+          "app": "250",
+          "code": ""
+        },
+        "relatedKeyField": "文字列__1行_",
+        "fieldMappings": [],
+        "lookupPickerFields": [],
+        "filterCond": "",
+        "sort": "レコード番号 desc"
+      }
+    },
+    "関連レコード一覧_4": {
+      "type": "REFERENCE_TABLE",
+      "code": "関連レコード一覧_4",
+      "label": "請求書情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "259",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "ルックアップ"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "文字列__1行__2",
+          "数値"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "階建の場合のみ記入": {
+      "type": "NUMBER",
+      "code": "階建の場合のみ記入",
+      "label": "※（　）階建の場合のみ記入",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "階建",
+      "unitPosition": "AFTER"
+    },
+    "営業担当者": {
+      "type": "USER_SELECT",
+      "code": "営業担当者",
+      "label": "営業担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "日付_0": {
+      "type": "DATE",
+      "code": "日付_0",
+      "label": "紹介料入金確認日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "日付_3": {
+      "type": "DATE",
+      "code": "日付_3",
+      "label": "工事日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    }
+  }
+}

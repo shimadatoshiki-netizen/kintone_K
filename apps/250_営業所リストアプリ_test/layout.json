@@ -1,0 +1,29 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "6"
+}

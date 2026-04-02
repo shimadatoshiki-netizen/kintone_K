@@ -1,0 +1,24 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "USER_SELECT",
+          "code": "ユーザー選択2",
+          "size": {
+            "width": "344"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン2",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "11"
+}

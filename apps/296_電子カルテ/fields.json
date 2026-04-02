@@ -1,0 +1,479 @@
+{
+  "revision": "19",
+  "properties": {
+    "備考欄": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "備考欄",
+      "label": "備考欄",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "工事先_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "工事先_Ref",
+      "label": "工事先",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "顧客名",
+          "現場場所",
+          "電話番号"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "請求先_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "請求先_Ref",
+      "label": "請求先",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "請求先ご氏名",
+          "建設業者担当者",
+          "文字列__複数行__0",
+          "電話番号"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "売上計算_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "売上計算_Ref",
+      "label": "売上計算",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "計算",
+          "計算_3",
+          "計算_6",
+          "計算_7",
+          "計算_17",
+          "計算_19",
+          "計算_20",
+          "計算_21",
+          "計算_22"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "支払条件_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "支払条件_Ref",
+      "label": "支払条件",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "日付_10",
+          "日付_11"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "支払方法_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "支払方法_Ref",
+      "label": "支払方法",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "日付_12",
+          "日付_13",
+          "数値_44",
+          "日付_14"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "顧客名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "顧客名",
+      "label": "顧客名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "受注情報_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "受注情報_Ref",
+      "label": "受注情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "受注者氏名",
+          "工事終了日_js"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "住所": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "住所",
+      "label": "住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "電話番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "電話番号",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "作業者表示名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "作業者表示名",
+      "label": "作業者表示名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "フリガナ": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "フリガナ",
+      "label": "フリガナ",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "カルテ番号": {
+      "type": "RECORD_NUMBER",
+      "code": "カルテ番号",
+      "label": "カルテ番号",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "顧客ID": {
+      "type": "NUMBER",
+      "code": "顧客ID",
+      "label": "顧客ID",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "郵便番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "郵便番号",
+      "label": "郵便番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "作成者表示名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "作成者表示名",
+      "label": "作成者表示名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "工事ID": {
+      "type": "NUMBER",
+      "code": "工事ID",
+      "label": "工事ID",
+      "noLabel": false,
+      "required": true,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": true,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "工事報告書情報_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "工事報告書情報_Ref",
+      "label": "報告書情報",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "300",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "数値"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "文字列__1行__6",
+          "数値_3",
+          "数値_1",
+          "ラジオボタン",
+          "ラジオボタン_0",
+          "ラジオボタン_1",
+          "ラジオボタン_2",
+          "ラジオボタン_4",
+          "ラジオボタン_5",
+          "ラジオボタン_8",
+          "ラジオボタン_3"
+        ],
+        "sort": "レコード番号 desc",
+        "size": "5"
+      }
+    },
+    "更新者表示名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "更新者表示名",
+      "label": "更新者表示名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "施工明細_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "施工明細_Ref",
+      "label": "施工明細",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "_1_工事契約区分",
+          "_2_害虫",
+          "その他の場合入力",
+          "_3_建物",
+          "_4_建物の構造",
+          "階建の場合のみ記入",
+          "_5_面積"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "各作業の作業者名_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "各作業の作業者名_Ref",
+      "label": "■各作業の作業者名",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "ルックアップ_17",
+          "ルックアップ_18",
+          "ルックアップ_19",
+          "ルックアップ_20",
+          "ルックアップ_21",
+          "ルックアップ_22",
+          "ルックアップ_23",
+          "ルックアップ_24",
+          "ルックアップ_25",
+          "ルックアップ_26",
+          "ルックアップ_27"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "コミッション・紹介料・入金日_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "コミッション・紹介料・入金日_Ref",
+      "label": "コミッション・紹介料・入金日",
+      "noLabel": false,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "コミッション・予",
+          "ルックアップ_29",
+          "数値_23",
+          "日付_9"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    },
+    "工事名_Ref": {
+      "type": "REFERENCE_TABLE",
+      "code": "工事名_Ref",
+      "label": "工事名",
+      "noLabel": true,
+      "referenceTable": {
+        "relatedApp": {
+          "app": "294",
+          "code": ""
+        },
+        "condition": {
+          "field": "工事ID",
+          "relatedField": "工事ID"
+        },
+        "filterCond": "",
+        "displayFields": [
+          "工事名"
+        ],
+        "sort": "工事ID desc",
+        "size": "5"
+      }
+    }
+  }
+}

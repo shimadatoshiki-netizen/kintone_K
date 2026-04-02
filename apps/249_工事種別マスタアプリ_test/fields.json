@@ -1,0 +1,314 @@
+{
+  "revision": "5",
+  "properties": {
+    "テーブル": {
+      "type": "SUBTABLE",
+      "code": "テーブル",
+      "noLabel": false,
+      "label": "必須添付写真情報テーブル",
+      "fields": {
+        "数値_4": {
+          "type": "NUMBER",
+          "code": "数値_4",
+          "label": "最低必要枚数",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": false,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "枚",
+          "unitPosition": "AFTER"
+        },
+        "ドロップダウン_1": {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_1",
+          "label": "施工箇所・カテゴリ",
+          "noLabel": false,
+          "required": false,
+          "options": {
+            "床板防腐防蟻処理": {
+              "label": "床板防腐防蟻処理",
+              "index": "7"
+            },
+            "FRP防水工事(施工前)": {
+              "label": "FRP防水工事(施工前)",
+              "index": "23"
+            },
+            "土間穿孔注入処理": {
+              "label": "土間穿孔注入処理",
+              "index": "8"
+            },
+            "吹付中": {
+              "label": "吹付中",
+              "index": "14"
+            },
+            "アイシネン気密断熱工事(施工後)": {
+              "label": "アイシネン気密断熱工事(施工後)",
+              "index": "13"
+            },
+            "ミツバチ駆除作業": {
+              "label": "ミツバチ駆除作業",
+              "index": "32"
+            },
+            "施工前": {
+              "label": "施工前",
+              "index": "33"
+            },
+            "施工後": {
+              "label": "施工後",
+              "index": "35"
+            },
+            "床上（木部穿孔注入）": {
+              "label": "床上（木部穿孔注入）",
+              "index": "1"
+            },
+            "フォームカット": {
+              "label": "フォームカット",
+              "index": "16"
+            },
+            "クララフォーム断熱工事(施工後)": {
+              "label": "クララフォーム断熱工事(施工後)",
+              "index": "20"
+            },
+            "アイシネン気密断熱工事(施工中)": {
+              "label": "アイシネン気密断熱工事(施工中)",
+              "index": "12"
+            },
+            "クララフォーム断熱工事(施工中)": {
+              "label": "クララフォーム断熱工事(施工中)",
+              "index": "19"
+            },
+            "改築予防工事(木部)": {
+              "label": "改築予防工事(木部)",
+              "index": "10"
+            },
+            "アシナガバチ駆除作業": {
+              "label": "アシナガバチ駆除作業",
+              "index": "31"
+            },
+            "床上（土間穿孔注入）": {
+              "label": "床上（土間穿孔注入）",
+              "index": "0"
+            },
+            "取った後の巣": {
+              "label": "取った後の巣",
+              "index": "36"
+            },
+            "FRP防水工事(施工中)": {
+              "label": "FRP防水工事(施工中)",
+              "index": "24"
+            },
+            "FRP防水工事(施工後)": {
+              "label": "FRP防水工事(施工後)",
+              "index": "25"
+            },
+            "キクイムシ対策": {
+              "label": "キクイムシ対策",
+              "index": "29"
+            },
+            "床下（木部吹付）": {
+              "label": "床下（木部吹付）",
+              "index": "3"
+            },
+            "改築予防工事(土壌処理)": {
+              "label": "改築予防工事(土壌処理)",
+              "index": "9"
+            },
+            "ムカデ対策": {
+              "label": "ムカデ対策",
+              "index": "26"
+            },
+            "施工中": {
+              "label": "施工中",
+              "index": "34"
+            },
+            "新築予防府防蟻工事(床組み)": {
+              "label": "新築予防府防蟻工事(床組み)",
+              "index": "5"
+            },
+            "クロアリ対策": {
+              "label": "クロアリ対策",
+              "index": "28"
+            },
+            "新築防腐防蟻工事(土壌処理)": {
+              "label": "新築防腐防蟻工事(土壌処理)",
+              "index": "4"
+            },
+            "クララフォーム断熱工事(施工前)": {
+              "label": "クララフォーム断熱工事(施工前)",
+              "index": "18"
+            },
+            "気密測定": {
+              "label": "気密測定",
+              "index": "22"
+            },
+            "アイシネン気密断熱工事(施工前)": {
+              "label": "アイシネン気密断熱工事(施工前)",
+              "index": "11"
+            },
+            "養生状況": {
+              "label": "養生状況",
+              "index": "17"
+            },
+            "ヤスデ対策": {
+              "label": "ヤスデ対策",
+              "index": "27"
+            },
+            "気密測定　機材設置状況": {
+              "label": "気密測定　機材設置状況",
+              "index": "21"
+            },
+            "新築防腐防蟻工事(軸組み)": {
+              "label": "新築防腐防蟻工事(軸組み)",
+              "index": "6"
+            },
+            "スズメバチ駆除作業": {
+              "label": "スズメバチ駆除作業",
+              "index": "30"
+            },
+            "床下（土壌/コンクリ吹付）": {
+              "label": "床下（土壌/コンクリ吹付）",
+              "index": "2"
+            },
+            "吹付厚": {
+              "label": "吹付厚",
+              "index": "15"
+            }
+          },
+          "defaultValue": ""
+        },
+        "文字列__複数行_": {
+          "type": "MULTI_LINE_TEXT",
+          "code": "文字列__複数行_",
+          "label": "備考",
+          "noLabel": false,
+          "required": false,
+          "defaultValue": ""
+        }
+      }
+    },
+    "レコード番号": {
+      "type": "RECORD_NUMBER",
+      "code": "レコード番号",
+      "label": "レコード番号",
+      "noLabel": false
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "文字列__1行__0": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__0",
+      "label": "施工内容",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "数値_0": {
+      "type": "NUMBER",
+      "code": "数値_0",
+      "label": "保証年数",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "文字列__1行__1": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__1",
+      "label": "工事内容",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "文字列__複数行__0": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行__0",
+      "label": "追記事項",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "数値": {
+      "type": "NUMBER",
+      "code": "数値",
+      "label": "コード",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "文字列__複数行_3": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行_3",
+      "label": "施工箇所及び最低必要枚数",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    }
+  }
+}

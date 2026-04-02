@@ -1,0 +1,784 @@
+{
+  "revision": "6",
+  "properties": {
+    "レコード番号": {
+      "type": "RECORD_NUMBER",
+      "code": "レコード番号",
+      "label": "レコード番号",
+      "noLabel": false
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "ユーザー選択": {
+      "type": "USER_SELECT",
+      "code": "ユーザー選択",
+      "label": "施工担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "文字列__複数行__0": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行__0",
+      "label": "備考（被害状況等）",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "テーブル_0": {
+      "type": "SUBTABLE",
+      "code": "テーブル_0",
+      "noLabel": true,
+      "label": "テーブル",
+      "fields": {
+        "添付ファイル_0": {
+          "type": "FILE",
+          "code": "添付ファイル_0",
+          "label": "添付ファイル",
+          "noLabel": false,
+          "required": false,
+          "thumbnailSize": "150"
+        },
+        "文字列__1行_": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "label": "施工箇所・カテゴリ",
+          "noLabel": false,
+          "required": false,
+          "minLength": "",
+          "maxLength": "",
+          "expression": "",
+          "hideExpression": false,
+          "unique": false,
+          "defaultValue": ""
+        },
+        "数値_0": {
+          "type": "NUMBER",
+          "code": "数値_0",
+          "label": "No.",
+          "noLabel": false,
+          "required": false,
+          "minValue": "",
+          "maxValue": "",
+          "digit": false,
+          "unique": false,
+          "defaultValue": "",
+          "displayScale": "",
+          "unit": "",
+          "unitPosition": "BEFORE"
+        }
+      }
+    },
+    "文字列__複数行_": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "文字列__複数行_",
+      "label": "ご住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "日付": {
+      "type": "DATE",
+      "code": "日付",
+      "label": "報告日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "数値_4": {
+      "type": "NUMBER",
+      "code": "数値_4",
+      "label": "坪数",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "数値_3": {
+      "type": "NUMBER",
+      "code": "数値_3",
+      "label": "床高",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "cm",
+      "unitPosition": "AFTER"
+    },
+    "ラジオボタン_8": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_8",
+      "label": "害虫",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "テーブル": {
+      "type": "SUBTABLE",
+      "code": "テーブル",
+      "noLabel": false,
+      "label": "◆使用薬剤",
+      "fields": {
+        "ルックアップ": {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ",
+          "label": "薬剤名",
+          "noLabel": false,
+          "required": false,
+          "lookup": {
+            "relatedApp": {
+              "app": "303",
+              "code": ""
+            },
+            "relatedKeyField": "文字列__1行__0",
+            "fieldMappings": [],
+            "lookupPickerFields": [
+              "文字列__1行__0"
+            ],
+            "filterCond": "",
+            "sort": "レコード番号 desc"
+          }
+        }
+      }
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "ラジオボタン_2": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_2",
+      "label": "カビ",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "多": {
+          "label": "多",
+          "index": "3"
+        },
+        "中": {
+          "label": "中",
+          "index": "2"
+        },
+        "小": {
+          "label": "小",
+          "index": "1"
+        }
+      },
+      "defaultValue": "中",
+      "align": "HORIZONTAL"
+    },
+    "ラジオボタン_3": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_3",
+      "label": "水漏",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "ラジオボタン_4": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_4",
+      "label": "湿気",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "多": {
+          "label": "多",
+          "index": "3"
+        },
+        "中": {
+          "label": "中",
+          "index": "2"
+        },
+        "小": {
+          "label": "小",
+          "index": "1"
+        }
+      },
+      "defaultValue": "中",
+      "align": "HORIZONTAL"
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "ラジオボタン_5": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_5",
+      "label": "腐朽",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "ラジオボタン": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン",
+      "label": "白蟻",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "ラジオボタン_0": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_0",
+      "label": "蟻道",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "ドロップダウン": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン",
+      "label": "敬称",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "御中": {
+          "label": "御中",
+          "index": "1"
+        },
+        "様": {
+          "label": "様",
+          "index": "0"
+        }
+      },
+      "defaultValue": "御中"
+    },
+    "ラジオボタン_1": {
+      "type": "RADIO_BUTTON",
+      "code": "ラジオボタン_1",
+      "label": "痕跡",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "無": {
+          "label": "無",
+          "index": "0"
+        },
+        "有": {
+          "label": "有",
+          "index": "1"
+        }
+      },
+      "defaultValue": "無",
+      "align": "HORIZONTAL"
+    },
+    "文字列__1行__0": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__0",
+      "label": "氏名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "文字列__1行__1": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__1",
+      "label": "工事名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "数値_1": {
+      "type": "NUMBER",
+      "code": "数値_1",
+      "label": "築年数",
+      "noLabel": false,
+      "required": false,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "年",
+      "unitPosition": "AFTER"
+    },
+    "文字列__1行__4": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__4",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "13",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "文字列__1行__5": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__5",
+      "label": "施工内容",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "文字列__1行__2": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__2",
+      "label": "名前",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ドロップダウン_1": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_1",
+      "label": "保証",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "1": {
+          "label": "1",
+          "index": "0"
+        },
+        "2": {
+          "label": "2",
+          "index": "1"
+        },
+        "3": {
+          "label": "3",
+          "index": "2"
+        },
+        "4": {
+          "label": "4",
+          "index": "3"
+        },
+        "5": {
+          "label": "5",
+          "index": "4"
+        },
+        "10": {
+          "label": "10",
+          "index": "5"
+        },
+        "保証無": {
+          "label": "保証無",
+          "index": "6"
+        }
+      },
+      "defaultValue": ""
+    },
+    "文字列__1行__3": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__3",
+      "label": "郵便番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "8",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "ドロップダウン_0": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_0",
+      "label": "(単位)",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "㎡": {
+          "label": "㎡",
+          "index": "0"
+        },
+        "坪": {
+          "label": "坪",
+          "index": "1"
+        }
+      },
+      "defaultValue": "㎡"
+    },
+    "文字列__1行__6": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "文字列__1行__6",
+      "label": "施工面積",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "複数選択": {
+      "type": "MULTI_SELECT",
+      "code": "複数選択",
+      "label": "工事内容",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "部分駆除工事": {
+          "label": "部分駆除工事",
+          "index": "14"
+        },
+        "気密測定(機材設置状況)": {
+          "label": "気密測定(機材設置状況)",
+          "index": "21"
+        },
+        "害虫駆除・害虫対策(ムカデ対策)": {
+          "label": "害虫駆除・害虫対策(ムカデ対策)",
+          "index": "25"
+        },
+        "害獣対応": {
+          "label": "害獣対応",
+          "index": "35"
+        },
+        "害虫駆除・害虫対策(スズメバチ駆除 空家・賃貸以外)": {
+          "label": "害虫駆除・害虫対策(スズメバチ駆除 空家・賃貸以外)",
+          "index": "32"
+        },
+        "換気扇取付工事": {
+          "label": "換気扇取付工事",
+          "index": "24"
+        },
+        "害虫駆除・害虫対策(クロアリ対策)": {
+          "label": "害虫駆除・害虫対策(クロアリ対策)",
+          "index": "27"
+        },
+        "断熱工事(アイシネン気密断熱工事)": {
+          "label": "断熱工事(アイシネン気密断熱工事)",
+          "index": "15"
+        },
+        "改築予防(木部)": {
+          "label": "改築予防(木部)",
+          "index": "13"
+        },
+        "害虫駆除・害虫対策(キクイムシ対策)": {
+          "label": "害虫駆除・害虫対策(キクイムシ対策)",
+          "index": "28"
+        },
+        "ヤマトシロアリ駆除工事": {
+          "label": "ヤマトシロアリ駆除工事",
+          "index": "0"
+        },
+        "改築予防(土壌処理)": {
+          "label": "改築予防(土壌処理)",
+          "index": "12"
+        },
+        "新築防腐防蟻工事(床組み)": {
+          "label": "新築防腐防蟻工事(床組み)",
+          "index": "8"
+        },
+        "イエシロアリ駆除工事": {
+          "label": "イエシロアリ駆除工事",
+          "index": "1"
+        },
+        "害虫駆除・害虫対策(ミツバチ駆除 空家・賃貸以外)": {
+          "label": "害虫駆除・害虫対策(ミツバチ駆除 空家・賃貸以外)",
+          "index": "34"
+        },
+        "新築防腐防蟻工事(土間穿孔注入処理)": {
+          "label": "新築防腐防蟻工事(土間穿孔注入処理)",
+          "index": "11"
+        },
+        "害虫駆除・害虫対策(スズメバチ駆除 空家・賃貸)": {
+          "label": "害虫駆除・害虫対策(スズメバチ駆除 空家・賃貸)",
+          "index": "29"
+        },
+        "改築駆除": {
+          "label": "改築駆除",
+          "index": "4"
+        },
+        "再施工": {
+          "label": "再施工",
+          "index": "3"
+        },
+        "断熱工事(クララフォーム断熱工事)": {
+          "label": "断熱工事(クララフォーム断熱工事)",
+          "index": "20"
+        },
+        "断熱工事(吹付厚)": {
+          "label": "断熱工事(吹付厚)",
+          "index": "17"
+        },
+        "新築防腐防蟻工事(土壌処理)": {
+          "label": "新築防腐防蟻工事(土壌処理)",
+          "index": "7"
+        },
+        "ベイト工法": {
+          "label": "ベイト工法",
+          "index": "5"
+        },
+        "害虫駆除・害虫対策(ヤスデ対策)": {
+          "label": "害虫駆除・害虫対策(ヤスデ対策)",
+          "index": "26"
+        },
+        "気密測定": {
+          "label": "気密測定",
+          "index": "22"
+        },
+        "害虫駆除・害虫対策(ミツバチ駆除 空家・賃貸)": {
+          "label": "害虫駆除・害虫対策(ミツバチ駆除 空家・賃貸)",
+          "index": "31"
+        },
+        "既設シロアリ防除工事": {
+          "label": "既設シロアリ防除工事",
+          "index": "2"
+        },
+        "テクノガード工法": {
+          "label": "テクノガード工法",
+          "index": "6"
+        },
+        "害虫駆除・害虫対策(アシナガバチ駆除 空家・賃貸以外)": {
+          "label": "害虫駆除・害虫対策(アシナガバチ駆除 空家・賃貸以外)",
+          "index": "33"
+        },
+        "新築防腐防蟻工事(軸組み)": {
+          "label": "新築防腐防蟻工事(軸組み)",
+          "index": "9"
+        },
+        "断熱工事(フォームカット)": {
+          "label": "断熱工事(フォームカット)",
+          "index": "18"
+        },
+        "断熱工事(養生状況)": {
+          "label": "断熱工事(養生状況)",
+          "index": "19"
+        },
+        "断熱工事(吹付中)": {
+          "label": "断熱工事(吹付中)",
+          "index": "16"
+        },
+        "害虫駆除・害虫対策(アシナガバチ駆除 空家・賃貸)": {
+          "label": "害虫駆除・害虫対策(アシナガバチ駆除 空家・賃貸)",
+          "index": "30"
+        },
+        "FRP防水工事": {
+          "label": "FRP防水工事",
+          "index": "23"
+        },
+        "新築防腐防蟻工事(床板防腐防蟻処理)": {
+          "label": "新築防腐防蟻工事(床板防腐防蟻処理)",
+          "index": "10"
+        }
+      },
+      "defaultValue": []
+    },
+    "数値": {
+      "type": "NUMBER",
+      "code": "数値",
+      "label": "工事ID",
+      "noLabel": false,
+      "required": true,
+      "minValue": "",
+      "maxValue": "",
+      "digit": false,
+      "unique": false,
+      "defaultValue": "",
+      "displayScale": "",
+      "unit": "",
+      "unitPosition": "BEFORE"
+    },
+    "ドロップダウン_3": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン_3",
+      "label": "保証",
+      "noLabel": true,
+      "required": false,
+      "options": {
+        "4年": {
+          "label": "4年",
+          "index": "4"
+        },
+        "3年": {
+          "label": "3年",
+          "index": "3"
+        },
+        "2年": {
+          "label": "2年",
+          "index": "2"
+        },
+        "1年": {
+          "label": "1年",
+          "index": "1"
+        },
+        "10年": {
+          "label": "10年",
+          "index": "10"
+        },
+        "なし": {
+          "label": "なし",
+          "index": "0"
+        },
+        "9年": {
+          "label": "9年",
+          "index": "9"
+        },
+        "8年": {
+          "label": "8年",
+          "index": "8"
+        },
+        "生涯保証": {
+          "label": "生涯保証",
+          "index": "11"
+        },
+        "7年": {
+          "label": "7年",
+          "index": "7"
+        },
+        "6年": {
+          "label": "6年",
+          "index": "6"
+        },
+        "5年": {
+          "label": "5年",
+          "index": "5"
+        }
+      },
+      "defaultValue": ""
+    },
+    "日付_0": {
+      "type": "DATE",
+      "code": "日付_0",
+      "label": "施工完了日",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": false
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    },
+    "ユーザー選択_0": {
+      "type": "USER_SELECT",
+      "code": "ユーザー選択_0",
+      "label": "営業担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    }
+  }
+}

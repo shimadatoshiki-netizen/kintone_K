@@ -1,0 +1,126 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "RECORD_NUMBER",
+          "code": "レコード番号",
+          "size": {
+            "width": "120"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "USER_SELECT",
+          "code": "営業担当者",
+          "size": {
+            "width": "344"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ｶﾅ",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_1",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_2",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "電話番号",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "メールアドレス",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "所属",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "その他の場合",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "営業所",
+          "size": {
+            "width": "355"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "営業所住所",
+          "size": {
+            "width": "355"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "コード",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "5"
+}

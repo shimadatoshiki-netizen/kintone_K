@@ -1,0 +1,18 @@
+{
+  "appId": "8",
+  "code": "",
+  "name": "02_電話メモアプリ",
+  "description": "",
+  "createdAt": "2025-04-21T08:28:06.000Z",
+  "creator": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "modifiedAt": "2025-06-13T09:06:14.000Z",
+  "modifier": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "spaceId": null,
+  "threadId": null
+}

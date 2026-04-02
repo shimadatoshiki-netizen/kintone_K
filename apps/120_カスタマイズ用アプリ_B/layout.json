@@ -1,0 +1,181 @@
+{
+  "layout": [
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "NUMBER",
+          "code": "数値_22",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行_",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "日付_0",
+          "size": {
+            "width": "117"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン",
+          "size": {
+            "width": "196"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__0",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__1",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__2",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_0",
+          "size": {
+            "width": "196"
+          }
+        },
+        {
+          "type": "CALC",
+          "code": "計算",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "ルックアップ",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "USER_SELECT",
+          "code": "ユーザー選択",
+          "size": {
+            "width": "344"
+          }
+        }
+      ]
+    },
+    {
+      "type": "SUBTABLE",
+      "code": "テーブル2",
+      "fields": [
+        {
+          "type": "DATE",
+          "code": "日付2",
+          "size": {
+            "width": "117"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_02",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__52",
+          "size": {
+            "width": "193"
+          }
+        },
+        {
+          "type": "DATE",
+          "code": "converted_date2",
+          "size": {
+            "width": "138"
+          }
+        },
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__32",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "文字列__1行__3",
+          "size": {
+            "width": "246"
+          }
+        },
+        {
+          "type": "NUMBER",
+          "code": "数値_0",
+          "size": {
+            "width": "232"
+          }
+        },
+        {
+          "type": "DROP_DOWN",
+          "code": "ドロップダウン_1",
+          "size": {
+            "width": "302"
+          }
+        }
+      ]
+    }
+  ],
+  "revision": "93"
+}

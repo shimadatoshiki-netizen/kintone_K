@@ -1,0 +1,61 @@
+{
+  "enable": true,
+  "states": {
+    "受注": {
+      "name": "受注",
+      "index": "3",
+      "assignee": {
+        "type": "ONE",
+        "entities": []
+      }
+    },
+    "見積提出済み": {
+      "name": "見積提出済み",
+      "index": "1",
+      "assignee": {
+        "type": "ONE",
+        "entities": []
+      }
+    },
+    "失注": {
+      "name": "失注",
+      "index": "2",
+      "assignee": {
+        "type": "ONE",
+        "entities": []
+      }
+    },
+    "見積作成中": {
+      "name": "見積作成中",
+      "index": "0",
+      "assignee": {
+        "type": "ONE",
+        "entities": []
+      }
+    }
+  },
+  "actions": [
+    {
+      "name": "見積提出済みにする",
+      "from": "見積作成中",
+      "to": "見積提出済み",
+      "filterCond": "",
+      "type": "PRIMARY"
+    },
+    {
+      "name": "受注",
+      "from": "見積提出済み",
+      "to": "受注",
+      "filterCond": "",
+      "type": "PRIMARY"
+    },
+    {
+      "name": "失注",
+      "from": "見積提出済み",
+      "to": "失注",
+      "filterCond": "",
+      "type": "PRIMARY"
+    }
+  ],
+  "revision": "15"
+}

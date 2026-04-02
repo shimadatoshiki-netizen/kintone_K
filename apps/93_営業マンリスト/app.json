@@ -1,0 +1,18 @@
+{
+  "appId": "93",
+  "code": "",
+  "name": "営業マンリスト",
+  "description": "",
+  "createdAt": "2025-06-26T11:14:33.000Z",
+  "creator": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "modifiedAt": "2025-07-07T08:15:33.000Z",
+  "modifier": {
+    "code": "arakawa_tomoya+1@urokogumo.org",
+    "name": "荒川友哉"
+  },
+  "spaceId": null,
+  "threadId": null
+}

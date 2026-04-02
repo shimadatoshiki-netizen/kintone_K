@@ -1,0 +1,100 @@
+{
+  "revision": "11",
+  "properties": {
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "レコード番号": {
+      "type": "RECORD_NUMBER",
+      "code": "レコード番号",
+      "label": "レコード番号",
+      "noLabel": false
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "ユーザー選択2": {
+      "type": "USER_SELECT",
+      "code": "ユーザー選択2",
+      "label": "ユーザー選択",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "ドロップダウン2": {
+      "type": "DROP_DOWN",
+      "code": "ドロップダウン2",
+      "label": "ドロップダウン",
+      "noLabel": false,
+      "required": false,
+      "options": {
+        "徳島支店": {
+          "label": "徳島支店",
+          "index": "3"
+        },
+        "松山支店": {
+          "label": "松山支店",
+          "index": "5"
+        },
+        "岡山支店": {
+          "label": "岡山支店",
+          "index": "4"
+        },
+        "高松本社": {
+          "label": "高松本社",
+          "index": "0"
+        },
+        "小豆島営業所": {
+          "label": "小豆島営業所",
+          "index": "1"
+        },
+        "新居浜営業所": {
+          "label": "新居浜営業所",
+          "index": "6"
+        },
+        "香川西営業所": {
+          "label": "香川西営業所",
+          "index": "2"
+        }
+      },
+      "defaultValue": ""
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "作成者",
+      "noLabel": false
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    }
+  }
+}
