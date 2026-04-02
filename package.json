@@ -4,7 +4,8 @@
   "description": "",
  "scripts": {
   "export": "node scripts/export-all-apps.mjs",
-  "build:ai": "node scripts/build-ai-light.mjs"
+  "build:ai": "node scripts/build-ai-light.mjs",
+  "build:search": "node scripts/build-search-fields.mjs"
 },
   "keywords": [],
   "author": "",

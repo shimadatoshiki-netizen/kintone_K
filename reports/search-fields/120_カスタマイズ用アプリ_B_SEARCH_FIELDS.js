@@ -1,0 +1,48 @@
+// appId: 120
+// appName: カスタマイズ用アプリ_B
+
+const SEARCH_FIELDS = [
+  '更新者',
+  '作成者',
+  '文字列__1行_',
+  'ステータス',
+  'ドロップダウン',
+  '文字列__1行__0',
+  'ユーザー選択',
+  '数値_0',
+  '文字列__1行__1',
+  '更新日時',
+  'レコード番号2',
+  '文字列__1行__2',
+  'ドロップダウン_1',
+  'ドロップダウン_0',
+  '文字列__1行__3',
+  '数値_22',
+  '数値',
+  'ルックアップ',
+  '日付_0',
+  '作成日時',
+];
+
+const SEARCH_FIELD_DETAILS = [
+  { code: '更新者', label: '更新者', type: 'MODIFIER', kind: 'ユーザー' },
+  { code: '作成者', label: '作成者', type: 'CREATOR', kind: 'ユーザー' },
+  { code: '文字列__1行_', label: '文字列 (1行)', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: 'ステータス', label: 'ステータス', type: 'STATUS', kind: '状態' },
+  { code: 'ドロップダウン', label: '工事種別', type: 'DROP_DOWN', kind: '文字列' },
+  { code: '文字列__1行__0', label: 'sample1', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: 'ユーザー選択', label: 'ユーザー選択', type: 'USER_SELECT', kind: 'ユーザー' },
+  { code: '数値_0', label: '数値（関連レコードコピー用）', type: 'NUMBER', kind: '文字列' },
+  { code: '文字列__1行__1', label: 'sample2', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '更新日時', label: '更新日時', type: 'UPDATED_TIME', kind: '日付' },
+  { code: 'レコード番号2', label: '案件ID', type: 'RECORD_NUMBER', kind: '文字列' },
+  { code: '文字列__1行__2', label: 'sample3', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: 'ドロップダウン_1', label: 'ドロップダウン（関連レコードコピー用）', type: 'DROP_DOWN', kind: '文字列' },
+  { code: 'ドロップダウン_0', label: 'ドロップダウンsample1', type: 'DROP_DOWN', kind: '文字列' },
+  { code: '文字列__1行__3', label: '文字列（関連レコードコピー用）', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '数値_22', label: '案件ID', type: 'NUMBER', kind: '文字列' },
+  { code: '数値', label: '数値', type: 'NUMBER', kind: '文字列' },
+  { code: 'ルックアップ', label: 'ルックアップ', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '日付_0', label: '日付', type: 'DATE', kind: '日付' },
+  { code: '作成日時', label: '作成日時', type: 'CREATED_TIME', kind: '日付' },
+];

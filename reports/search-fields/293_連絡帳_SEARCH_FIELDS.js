@@ -1,0 +1,46 @@
+// appId: 293
+// appName: 連絡帳
+
+const SEARCH_FIELDS = [
+  '通話日時',
+  '電話メモID',
+  'フリガナ',
+  '更新者',
+  '作成者',
+  '工務店名_店舗名',
+  'ステータス',
+  '担当者名',
+  '更新日時',
+  '連絡者氏名',
+  '通話内容',
+  '住所',
+  '電話番号_予備',
+  '通話項目',
+  '電話番号',
+  '営業担当者',
+  '電話ステータス',
+  '作成日時',
+  '事務担当者',
+];
+
+const SEARCH_FIELD_DETAILS = [
+  { code: '通話日時', label: '通話日時', type: 'DATETIME', kind: '日付' },
+  { code: '電話メモID', label: '連絡帳ID', type: 'RECORD_NUMBER', kind: '文字列' },
+  { code: 'フリガナ', label: 'フリガナ', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '更新者', label: '更新者', type: 'MODIFIER', kind: 'ユーザー' },
+  { code: '作成者', label: '対応者', type: 'CREATOR', kind: 'ユーザー' },
+  { code: '工務店名_店舗名', label: '工務店名・店舗名', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: 'ステータス', label: 'ステータス', type: 'STATUS', kind: '状態' },
+  { code: '担当者名', label: '担当者名', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '更新日時', label: '更新日時', type: 'UPDATED_TIME', kind: '日付' },
+  { code: '連絡者氏名', label: '連絡者氏名', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '通話内容', label: '通話内容', type: 'MULTI_LINE_TEXT', kind: '文字列' },
+  { code: '住所', label: '住所', type: 'MULTI_LINE_TEXT', kind: '文字列' },
+  { code: '電話番号_予備', label: '電話番号（予備）', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '通話項目', label: '通話項目', type: 'DROP_DOWN', kind: '文字列' },
+  { code: '電話番号', label: '電話番号', type: 'SINGLE_LINE_TEXT', kind: '文字列' },
+  { code: '営業担当者', label: '営業担当者', type: 'USER_SELECT', kind: 'ユーザー' },
+  { code: '電話ステータス', label: '電話ステータス', type: 'DROP_DOWN', kind: '文字列' },
+  { code: '作成日時', label: '作成日時', type: 'CREATED_TIME', kind: '日付' },
+  { code: '事務担当者', label: '事務担当者', type: 'USER_SELECT', kind: 'ユーザー' },
+];
