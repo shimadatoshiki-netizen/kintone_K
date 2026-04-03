@@ -1,8 +1,12 @@
 import fs from 'fs-extra';
 import path from 'path';
 
-const REPORTS_DIR = 'reports';
-const OUTPUT_DIR = path.join('reports', 'search-fields');
+const envArg = process.argv.find(arg => arg.startsWith('--env='));
+const env = envArg ? envArg.split('=')[1] : 'dev';
+
+const REPORTS_DIR = path.join('reports', env);
+const INPUT_PATH = path.join(REPORTS_DIR, 'ai-light.tsv');
+const OUTPUT_DIR = path.join(REPORTS_DIR, 'search-fields');
 
 function safeName(name) {
   return String(name || '')
@@ -11,20 +15,26 @@ function safeName(name) {
     .trim();
 }
 
-async function main() {
-  const inputPath = path.join(REPORTS_DIR, 'ai-light.tsv');
+function escJs(value) {
+  return String(value ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'");
+}
 
-  if (!(await fs.pathExists(inputPath))) {
-    throw new Error(`見つかりません: ${inputPath}`);
+async function main() {
+  console.log(`環境: ${env}`);
+
+  if (!(await fs.pathExists(INPUT_PATH))) {
+    throw new Error(`見つかりません: ${INPUT_PATH}`);
   }
 
   await fs.ensureDir(OUTPUT_DIR);
 
-  const text = await fs.readFile(inputPath, 'utf8');
+  const text = await fs.readFile(INPUT_PATH, 'utf8');
   const lines = text.split(/\r?\n/).filter(Boolean);
 
   if (lines.length <= 1) {
-    throw new Error('ai-light.tsv にデータがありません。');
+    throw new Error(`${INPUT_PATH} にデータがありません。`);
   }
 
   const header = lines[0].split('\t');
@@ -38,6 +48,12 @@ async function main() {
     searchCandidate: header.indexOf('searchCandidate'),
     searchKind: header.indexOf('searchKind')
   };
+
+  for (const [key, value] of Object.entries(idx)) {
+    if (value === -1) {
+      throw new Error(`ai-light.tsv のヘッダーに ${key} がありません。`);
+    }
+  }
 
   const byApp = new Map();
 
@@ -53,7 +69,7 @@ async function main() {
     const searchCandidate = cols[idx.searchCandidate] || '';
     const searchKind = cols[idx.searchKind] || '';
 
-    if (!appId || !fieldCode) continue;
+    if (!appId || !appName || !fieldCode) continue;
     if (searchCandidate !== '○') continue;
 
     if (!byApp.has(appId)) {
@@ -74,26 +90,35 @@ async function main() {
   }
 
   const summaryRows = [[
+    'env',
     'appId',
     'appName',
     'fieldCount',
-    'file'
+    'outputFile'
   ]];
 
   for (const [, app] of byApp) {
-    const uniqueCodes = [...new Set(app.rows.map(r => r.fieldCode))];
+    const uniqueRows = [];
+    const seen = new Set();
+
+    for (const row of app.rows) {
+      if (seen.has(row.fieldCode)) continue;
+      seen.add(row.fieldCode);
+      uniqueRows.push(row);
+    }
 
     const js = [
+      `// env: ${env}`,
       `// appId: ${app.appId}`,
       `// appName: ${app.appName}`,
       '',
       'const SEARCH_FIELDS = [',
-      ...uniqueCodes.map(code => `  '${code}',`),
+      ...uniqueRows.map(row => `  '${escJs(row.fieldCode)}',`),
       '];',
       '',
       'const SEARCH_FIELD_DETAILS = [',
-      ...app.rows.map(r =>
-        `  { code: '${r.fieldCode}', label: '${String(r.label).replace(/'/g, "\\'")}', type: '${r.type}', kind: '${r.searchKind}' },`
+      ...uniqueRows.map(row =>
+        `  { code: '${escJs(row.fieldCode)}', label: '${escJs(row.label)}', type: '${escJs(row.type)}', kind: '${escJs(row.searchKind)}', required: '${escJs(row.required)}' },`
       ),
       '];',
       ''
@@ -105,9 +130,10 @@ async function main() {
     await fs.writeFile(outPath, js, 'utf8');
 
     summaryRows.push([
+      env,
       app.appId,
       app.appName,
-      String(uniqueCodes.length),
+      String(uniqueRows.length),
       fileName
     ]);
   }
@@ -115,7 +141,7 @@ async function main() {
   const summaryTsv = summaryRows.map(row => row.join('\t')).join('\n');
   await fs.writeFile(path.join(OUTPUT_DIR, 'search-fields-summary.tsv'), summaryTsv, 'utf8');
 
-  console.log(`出力完了: ${OUTPUT_DIR}`);
+  console.log(`出力しました: ${OUTPUT_DIR}`);
 }
 
 main().catch((err) => {
