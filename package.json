@@ -2,10 +2,14 @@
   "name": "kintone-workspace",
   "version": "1.0.0",
   "description": "",
- "scripts": {
-  "export": "node scripts/export-all-apps.mjs",
-  "build:ai": "node scripts/build-ai-light.mjs",
-  "build:search": "node scripts/build-search-fields.mjs"
+"scripts": {
+  "export:dev": "node scripts/export-all-apps.mjs --env=dev",
+  "export:prod": "node scripts/export-all-apps.mjs --env=prod",
+  "build:ai:dev": "node scripts/build-ai-light.mjs --env=dev",
+  "build:ai:prod": "node scripts/build-ai-light.mjs --env=prod",
+  "build:search:dev": "node scripts/build-search-fields.mjs --env=dev",
+  "build:search:prod": "node scripts/build-search-fields.mjs --env=prod",
+  "diff:env": "node scripts/diff-dev-prod.mjs"
 },
   "keywords": [],
   "author": "",

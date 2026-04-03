@@ -1,8 +1,11 @@
 import fs from 'fs-extra';
 import path from 'path';
 
-const APPS_DIR = 'apps';
-const REPORTS_DIR = 'reports';
+const envArg = process.argv.find(arg => arg.startsWith('--env='));
+const env = envArg ? envArg.split('=')[1] : 'dev';
+
+const APPS_DIR = path.join('apps', env);
+const REPORTS_DIR = path.join('reports', env);
 
 const SEARCHABLE_TYPES = new Set([
   'SINGLE_LINE_TEXT',
@@ -33,7 +36,13 @@ function esc(value) {
 }
 
 async function main() {
+  console.log(`環境: ${env}`);
+
   await fs.ensureDir(REPORTS_DIR);
+
+  if (!(await fs.pathExists(APPS_DIR))) {
+    throw new Error(`見つかりません: ${APPS_DIR}`);
+  }
 
   const dirs = await fs.readdir(APPS_DIR);
   const rows = [[
@@ -93,7 +102,7 @@ async function main() {
   const tsv = rows.map(row => row.join('\t')).join('\n');
   await fs.writeFile(path.join(REPORTS_DIR, 'ai-light.tsv'), tsv, 'utf8');
 
-  console.log('reports/ai-light.tsv を出力しました');
+  console.log(`出力しました: ${path.join(REPORTS_DIR, 'ai-light.tsv')}`);
 }
 
 main().catch((err) => {

@@ -3,14 +3,19 @@ import dotenv from 'dotenv';
 import fs from 'fs-extra';
 import path from 'path';
 
-dotenv.config();
+const envArg = process.argv.find(arg => arg.startsWith('--env='));
+const env = envArg ? envArg.split('=')[1] : 'dev';
+
+dotenv.config({ path: `.env.${env}` });
+
+console.log(`環境: ${env}`);
 
 const baseURL = process.env.KINTONE_BASE_URL;
 const username = process.env.KINTONE_USERNAME;
 const password = process.env.KINTONE_PASSWORD;
 
 if (!baseURL || !username || !password) {
-  throw new Error('.env に KINTONE_BASE_URL / KINTONE_USERNAME / KINTONE_PASSWORD を設定してください。');
+  throw new Error(`.env.${env} に KINTONE_BASE_URL / KINTONE_USERNAME / KINTONE_PASSWORD を設定してください。`);
 }
 
 const cybozuAuth = Buffer.from(`${username}:${password}`).toString('base64');
@@ -71,12 +76,13 @@ async function main() {
   const apps = await getApps();
   console.log(`apps: ${apps.length}`);
 
-  await fs.ensureDir('apps');
+  const baseDir = path.join('apps', env);
+  await fs.ensureDir(baseDir);
 
   for (const app of apps) {
     const appId = app.appId;
     const appName = safeName(app.name);
-    const dir = path.join('apps', `${appId}_${appName}`);
+    const dir = path.join(baseDir, `${appId}_${appName}`);
 
     console.log(`exporting: ${appId} ${app.name}`);
     await fs.ensureDir(dir);
