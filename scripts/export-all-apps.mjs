@@ -40,6 +40,17 @@ async function getApps() {
   return res.data.apps || [];
 }
 
+async function getCustomize(appId) {
+  try {
+    const res = await client.get('/k/v1/app/customize.json', {
+      params: { app: appId }
+    });
+    return res.data;
+  } catch (e) {
+    return { note: 'customize unavailable', error: e.response?.data || e.message };
+  }
+}
+
 async function getFields(appId) {
   const res = await client.get('/k/v1/app/form/fields.json', {
     params: { app: appId }
@@ -87,11 +98,12 @@ async function main() {
     console.log(`exporting: ${appId} ${app.name}`);
     await fs.ensureDir(dir);
 
-    const [fields, layout, views, status] = await Promise.all([
+    const [fields, layout, views, status, customize] = await Promise.all([
       getFields(appId),
       getLayout(appId),
       getViews(appId),
-      getStatus(appId)
+      getStatus(appId),
+      getCustomize(appId)
     ]);
 
     await fs.writeJson(path.join(dir, 'app.json'), app, { spaces: 2 });
@@ -99,6 +111,7 @@ async function main() {
     await fs.writeJson(path.join(dir, 'layout.json'), layout, { spaces: 2 });
     await fs.writeJson(path.join(dir, 'views.json'), views, { spaces: 2 });
     await fs.writeJson(path.join(dir, 'status.json'), status, { spaces: 2 });
+    await fs.writeJson(path.join(dir, 'customize.json'), customize, { spaces: 2 });
   }
 
   console.log('done');

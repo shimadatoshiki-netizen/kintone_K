@@ -9,6 +9,10 @@
   "build:ai:prod": "node scripts/build-ai-light.mjs --env=prod",
   "build:search:dev": "node scripts/build-search-fields.mjs --env=dev",
   "build:search:prod": "node scripts/build-search-fields.mjs --env=prod",
+  "build:customize:dev": "node scripts/build-customize-inventory.mjs --env=dev",
+  "build:customize:prod": "node scripts/build-customize-inventory.mjs --env=prod",
+  "build:inventory:dev": "node scripts/build-customize-inventory-full.mjs --env=dev",
+"build:inventory:prod": "node scripts/build-customize-inventory-full.mjs --env=prod",
   "diff:env": "node scripts/diff-dev-prod.mjs"
 },
   "keywords": [],
