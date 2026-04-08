@@ -1,29 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
+import dotenv from "dotenv";
+
+// ① ROOTを先に定義
+const ROOT = process.cwd();
+
+// ② 引数を分ける
+// node script.js dev manifests/xxx.json
+const ENV_NAME = process.argv[2] || "dev";
+const MANIFEST_ARG = process.argv[3];
+
+// ③ dotenv読み込み
+dotenv.config({ path: path.join(ROOT, `.env.${ENV_NAME}`) });
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const USERNAME = process.env.KINTONE_USERNAME;
 const PASSWORD = process.env.KINTONE_PASSWORD;
 
-if (!BASE_URL || !USERNAME || !PASSWORD) {
-  console.error("環境変数が不足しています。");
-  console.error("KINTONE_BASE_URL, KINTONE_USERNAME, KINTONE_PASSWORD を設定してください。");
-  process.exit(1);
-}
-
-// 使う manifest を引数で受ける
-// 例:
-// node scripts/prepare-customize-replacement.mjs manifests/print-only.replace.dev.json
-// node scripts/prepare-customize-replacement.mjs manifests/detail-only.replace.dev.json
-const MANIFEST_ARG = process.argv[2];
-
-if (!MANIFEST_ARG) {
-  console.error("manifest のパスを指定してください。");
-  console.error("例: node scripts/prepare-customize-replacement.mjs manifests/detail-only.replace.dev.json");
-  process.exit(1);
-}
-
-const ROOT = process.cwd();
 const APP_DIR = path.join(ROOT, "customize", "apps", "dev", "289_見積り");
 const MANIFEST_PATH = path.join(APP_DIR, MANIFEST_ARG);
 

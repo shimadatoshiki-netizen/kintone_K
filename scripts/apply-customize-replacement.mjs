@@ -1,5 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
+import dotenv from "dotenv";
+
+const ROOT = process.cwd();
+
+// node scripts/apply-customize-replacement.mjs dev main-only-replace
+const ENV_NAME = process.argv[2] || "dev";
+const TARGET_ARG = process.argv[3];
+
+if (!TARGET_ARG) {
+  console.error("target を指定してください。");
+  console.error("例: node scripts/apply-customize-replacement.mjs dev main-only-replace");
+  process.exit(1);
+}
+
+dotenv.config({ path: path.join(ROOT, `.env.${ENV_NAME}`) });
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const USERNAME = process.env.KINTONE_USERNAME;
@@ -11,18 +26,6 @@ if (!BASE_URL || !USERNAME || !PASSWORD) {
   process.exit(1);
 }
 
-// 例:
-// node scripts/apply-customize-replacement.mjs print-only-replace
-// node scripts/apply-customize-replacement.mjs detail-only-replace
-const TARGET_ARG = process.argv[2];
-
-if (!TARGET_ARG) {
-  console.error("target を指定してください。");
-  console.error("例: node scripts/apply-customize-replacement.mjs detail-only-replace");
-  process.exit(1);
-}
-
-const ROOT = process.cwd();
 const APP_DIR = path.join(ROOT, "customize", "apps", "dev", "289_見積り");
 const CUSTOMIZE_JSON_PATH = path.join(
   APP_DIR,
