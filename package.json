@@ -13,7 +13,11 @@
   "build:customize:prod": "node scripts/build-customize-inventory.mjs --env=prod",
   "build:inventory:dev": "node scripts/build-customize-inventory-full.mjs --env=dev",
 "build:inventory:prod": "node scripts/build-customize-inventory-full.mjs --env=prod",
-  "diff:env": "node scripts/diff-dev-prod.mjs"
+"build:replace:289:dev": "node scripts/build-replaced-customize.mjs --env=dev --app=289_見積り --target=print-only",
+"k:prepare:print289": "node scripts/prepare-customize-replacement.mjs",
+    "k:apply:print289": "node scripts/apply-customize-replacement.mjs",
+    "k:deploy:289": "node scripts/prepare-customize-replacement.mjs && node scripts/apply-customize-replacement.mjs",
+    "diff:env": "node scripts/diff-dev-prod.mjs"
 },
   "keywords": [],
   "author": "",
