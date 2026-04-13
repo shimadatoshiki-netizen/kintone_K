@@ -2,23 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import dotenv from "dotenv";
 
-// ① ROOTを先に定義
 const ROOT = process.cwd();
 
-// ② 引数を分ける
-// node script.js dev manifests/xxx.json
+// node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json
 const ENV_NAME = process.argv[2] || "dev";
 const MANIFEST_ARG = process.argv[3];
 
-// ③ dotenv読み込み
 dotenv.config({ path: path.join(ROOT, `.env.${ENV_NAME}`) });
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const USERNAME = process.env.KINTONE_USERNAME;
 const PASSWORD = process.env.KINTONE_PASSWORD;
 
-const APP_DIR = path.join(ROOT, "customize", "apps", "dev", "289_見積り");
-const MANIFEST_PATH = path.join(APP_DIR, MANIFEST_ARG);
+const APPS_DEV_DIR = path.join(ROOT, "customize", "apps", "dev");
+const MANIFEST_PATH = path.join(APPS_DEV_DIR, MANIFEST_ARG);
 
 function authHeader() {
   return Buffer.from(`${USERNAME}:${PASSWORD}`).toString("base64");
@@ -78,8 +75,6 @@ function removeByNames(items, namesToRemove) {
   return normalizeArray(items).filter((item) => !removeSet.has(getFileName(item)));
 }
 
-// addDesktopJsFromSrc / addDesktopCssFromSrc に指定されたファイル名と
-// 同名の既存ファイルを先に除外する
 function removeByAddedFileNames(items, relPaths) {
   const addedNames = new Set(
     normalizeArray(relPaths).map((relPath) => path.basename(relPath))
@@ -125,9 +120,20 @@ async function main() {
 
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   const appId = manifest.appId;
+  const appDirName = manifest.appDir;
 
   if (!appId) {
     throw new Error("manifest に appId がありません。");
+  }
+
+  if (!appDirName) {
+    throw new Error("manifest に appDir がありません。");
+  }
+
+  const appDir = path.join(APPS_DEV_DIR, appDirName);
+
+  if (!fs.existsSync(appDir)) {
+    throw new Error(`appDir が見つかりません: ${appDir}`);
   }
 
   const current = await getPreviewCustomize(appId);
@@ -147,7 +153,6 @@ async function main() {
     manifest.removeDesktopCssByName
   );
 
-  // 同名の統合済みファイルが既にある場合も除去
   filteredDesktopJs = removeByAddedFileNames(
     filteredDesktopJs,
     manifest.addDesktopJsFromSrc
@@ -158,8 +163,8 @@ async function main() {
     manifest.addDesktopCssFromSrc
   );
 
-  const newDesktopJs = await buildFileEntries(APP_DIR, manifest.addDesktopJsFromSrc);
-  const newDesktopCss = await buildFileEntries(APP_DIR, manifest.addDesktopCssFromSrc);
+  const newDesktopJs = await buildFileEntries(appDir, manifest.addDesktopJsFromSrc);
+  const newDesktopCss = await buildFileEntries(appDir, manifest.addDesktopCssFromSrc);
 
   const resolved = {
     app: appId,
@@ -174,7 +179,7 @@ async function main() {
     }
   };
 
-  const outputPath = buildOutputPath(APP_DIR, manifest.target);
+  const outputPath = buildOutputPath(appDir, manifest.target);
   fs.writeFileSync(outputPath, JSON.stringify(resolved, null, 2), "utf8");
 
   console.log(`Resolved JSON written: ${outputPath}`);
