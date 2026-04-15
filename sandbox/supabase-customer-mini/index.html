@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supabase Customer Mini App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 24px auto;
+        padding: 0 12px;
+        line-height: 1.5;
+      }
+      h1 {
+        margin-bottom: 8px;
+      }
+      form {
+        border: 1px solid #ddd;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        margin-top: 8px;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 4px;
+        padding: 8px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+      th,
+      td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+      }
+      .danger {
+        background: #c93535;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      #message {
+        min-height: 1.5em;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>顧客管理ミニアプリ</h1>
+    <p>Supabase の customers テーブルに登録して、一覧表示します。</p>
+
+    <form id="customerForm">
+      <label for="name">顧客名</label>
+      <input id="name" name="name" type="text" required />
+
+      <label for="status">ステータス</label>
+      <select id="status" name="status" required>
+        <option value="new">new</option>
+        <option value="active">active</option>
+        <option value="inactive">inactive</option>
+      </select>
+
+      <label for="memo">メモ</label>
+      <textarea id="memo" name="memo" rows="3"></textarea>
+
+      <button type="submit">追加</button>
+    </form>
+
+    <div id="message"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>顧客名</th>
+          <th>ステータス</th>
+          <th>メモ</th>
+          <th>作成日時</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="customerList"></tbody>
+    </table>
+
+    <!-- Supabase JavaScript SDK (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
