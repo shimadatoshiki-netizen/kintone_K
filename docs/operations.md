@@ -108,3 +108,72 @@ list/detail/mainで責務分離
 この流れで全アプリ共通化する
 
 コピー → 棚卸し → src → manifest → prepare → apply → 確認 → Git
+
+
+■ Windows（PowerShell）の制限
+
+何が起きてるか（超ざっくり）
+
+PowerShellが
+
+👉 「npm.ps1（スクリプト）は危ないかもしれないから実行禁止」
+
+って止めてます。
+
+解決方法（3パターン）
+✅ 方法①（おすすめ・安全・一時的）
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+特徴
+今開いてるターミナルだけ有効
+PC設定は変わらない
+一番安全
+
+👉 これでOK
+
+方法②（毎回やるの面倒な場合）
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+特徴
+自分のユーザーだけ許可
+毎回設定しなくていい
+
+👉 少し慣れてきたらこれでもOK
+
+方法③（回避テク）
+npm.cmd run deploy:dev:estimate:print
+特徴
+PowerShellの制限を回避
+Nodeのcmd版を使う
+
+👉 応急処置
+
+あなたにおすすめ
+
+今はこれ👇でOK
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+→ そのまま再実行
+
+そのあと確認すること
+
+これが通ればOK👇
+
+npm run deploy:dev:estimate:print
+
+ログでこういう流れが出れば成功です👇
+
+Uploading...
+fileKey: ...
+preview customize 更新開始
+deploy 開始
+status: SUCCESS
+今回のポイント（重要）
+
+今回のエラーは
+
+❌ scriptsのミス
+❌ package.jsonのミス
+
+ではなく
+
+👉 環境（PowerShell）の制限
