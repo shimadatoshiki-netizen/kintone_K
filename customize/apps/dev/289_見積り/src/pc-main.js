@@ -398,7 +398,7 @@
             // --- 設定 ---
             const CONFIG = {
               // コピー先アプリ（工事管理）
-              DEST_APP_ID: 97,
+              DEST_APP_ID: 294,
           
               // 見積提示アプリ側の「工事ID」フィールドコード（数値）
               SOURCE_ID_FIELD: '工事ID',
