@@ -3,6 +3,14 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+
+    "deploy:289:dev": "node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json && node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/main-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/main-only.replace.dev.json && node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/print-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/print-only.replace.dev.json",
+    "deploy:290:dev": "node scripts/prepare-customize-replacement.mjs dev 290_点検・アフター/manifests/main-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 290_点検・アフター/manifests/main-only.replace.dev.json",
+    "deploy:294:dev": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json && node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json && node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json",
+    "deploy:296:dev": "node scripts/prepare-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json",
+    "deploy:300:dev": "node scripts/prepare-customize-replacement.mjs dev 300_報告書/manifests/main-only.replace.dev.json && node scripts/apply-customize-replacement.mjs dev 300_報告書/manifests/main-only.replace.dev.json",
+    "deploy:all:dev": "npm run deploy:289:dev && npm run deploy:290:dev && npm run deploy:294:dev && npm run deploy:296:dev && npm run deploy:300:dev",
+
     "export:dev": "node scripts/export-all-apps.mjs --env=dev",
     "export:prod": "node scripts/export-all-apps.mjs --env=prod",
 

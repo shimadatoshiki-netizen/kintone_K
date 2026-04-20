@@ -1,0 +1,30 @@
+{
+  "appId": 289,
+  "appName": "見積り",
+  "appDir": "289_見積り",
+  "env": "dev",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [
+    "kintone 見積提示_文字黒色_R.js",
+    "kintone 見積提示_入力値同期編集不可（見積作成）_R.js",
+    "kintone 見積提示_見積作成_ドロップダウン数値化_R.js",
+    "kintone 見積提示_コミッション_ドロップダウン数値化.js",
+    "kintone 見積提示_工事管理へテーブルコピー_R.js",
+    "kintone 見積提示_テーブル内_BtoBC区分_R.js",
+    "kintone 見積提示_テーブル内_金額0非表示_R.js",
+    "kintone 見積提示_テーブル内_連番_R.js",
+    "kintone 見積提示_テーブルフォーマット_R.js",
+    "kintone 見積提示_テーブル内_+詰め_R.js",
+    "kintone 見積提示_テーブル内_単価下回ったら警告_R.js",
+    "kintone 見積提示_テーブル内_単価下回ったら警告_単価数値維持_R.js",
+    "kintone 見積提示_工事管理からアクション転記BtoBBtoC.js",
+    "kintone 見積提示_テーブル内_値引き値F_R2.js",
+    "kintone 見積提示_ユーザードロップダウン自動入力_R.js",
+    "pc-main.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

@@ -1,0 +1,2457 @@
+(function () {
+    'use strict';
+  
+    (function () {
+      // kintone 見積提示_文字黒色_R.js
+
+      (() => {
+        'use strict';
+      
+        /** ▼設定：実フィールドコードに置き換えOK（例はあなたの指定） ▼ */
+        const USER_FIELDS   = ['営業担当者'];        // ユーザー選択のフィールドコード
+        const LOOKUP_FIELDS = [];                    // レコード直下にあるルックアップがあれば追加（例: 'ルックアップ'）
+      
+        // サブテーブル内の対象（tableCode と 内側のフィールドコード配列）
+        const SUBTABLES = [
+          { table: '　', fields: ['　'] } // 例：テーブル配下のルックアップ_0
+        ];
+        /** ▲ここまで設定 ▲ */
+      
+        // フィールドコードから要素候補を取得（テーマ差異フォールバック込み）
+        function nodesByCode(code) {
+          const set = new Set();
+          const el = kintone.app.record.getFieldElement(code);
+          if (el) set.add(el);
+          document.querySelectorAll(
+            `[data-field-code="${code}"],
+             [data-kintone-field-code="${code}"],
+             .control-gaia[data-field-code="${code}"]`
+          ).forEach(n => set.add(n));
+          return Array.from(set);
+        }
+      
+        // 値ラッパー（実際に文字が見える要素）を取得
+        function getValueNode(node) {
+          return (
+            node.querySelector('.control-value-gaia, .value-gaia, .gaia-argoui-app-show-value, .ocean-ui-field-value') ||
+            node
+          );
+        }
+      
+        // 指定フィールド（レコード直下）に .print-black-only を付与
+        function addPrintBlackToField(code) {
+          nodesByCode(code).forEach(node => {
+            node.classList.add('print-black-only');
+            getValueNode(node).classList.add('print-black-only');
+          });
+        }
+      
+        // サブテーブル内の指定フィールドに .print-black-only を付与
+        function addPrintBlackInSubtable(tableCode, innerFieldCode) {
+          document.querySelectorAll(
+            `[data-field-code="${tableCode}"], [data-kintone-field-code="${tableCode}"]`
+          ).forEach(tbl => {
+            tbl.querySelectorAll(
+              `[data-field-code="${innerFieldCode}"], [data-kintone-field-code="${innerFieldCode}"]`
+            ).forEach(cell => {
+              cell.classList.add('print-black-only');
+              getValueNode(cell).classList.add('print-black-only');
+            });
+          });
+        }
+      
+        // 詳細表示＆印刷画面でクラス付与（印刷時のみ色が変わる／通常表示は変わらない）
+        kintone.events.on(['app.record.detail.show', 'app.record.print.show'], (e) => {
+          USER_FIELDS.forEach(addPrintBlackToField);
+          LOOKUP_FIELDS.forEach(addPrintBlackToField);
+          SUBTABLES.forEach(({table, fields}) => fields.forEach(f => addPrintBlackInSubtable(table, f)));
+          return e;
+        });
+      })();
+      
+    })();
+  
+    (function () {
+      // kintone 見積提示_入力値同期編集不可（見積作成）_R.js
+      /*
+ * K205 見積提示×見積作成 統合・同期（lookup表示→文字列コピー版）
+ * - ★側（編集可） => 相方（自動同期/編集不可）
+ * - サブテーブルの行挿入/並べ替え/削除も「同じ位置」でミラー
+ * - 相方テーブルの最初の1行をテンプレートとして利用
+ */
+
+(function () {
+    'use strict';
+  
+    /** ===== 設定 ===== */
+    const FIELD_PAIRS_SINGLE = [
+    { src: 'お値引き_その他_js', dst: 'お値引き_その他_C_js' },               // 数値同期（編集不可）
+      // もし単票でも lookup表示→文字列 をやりたい場合は下記のように追加
+      // { src: '（★側のルックアップ出力）', dst: '（相方の文字列1行）' },
+    ];
+  
+    const TABLE_SRC = '見積項目_T';      // ★：見積作成テーブル
+    const TABLE_DST = '販売価格算出_T';    // 相方：販売価格計算テーブル
+  
+    // サブテーブル内：lookup表示テキストを文字列へコピー、数量/単位もコピー
+    const FIELD_PAIRS_IN_TABLE = [
+    { src: '商品名_見積_inT_js', dst: '商品名_販売_inT_js' }, // ここをあなたの出力先コードに
+      { src: '項目_販売_inT_js',          dst: '項目_販売_inT_js' },         // 数量
+      { src: '数量_見積_inT_js',          dst: '数量_販売_inT_js' },         // 数量
+      { src: '単価_見積_inT_js',          dst: '単価_販売_inT_js' },         // 数量
+      { src: '値引き値_見積_inT_js',          dst: '値引き値_販売_inT' },         // 数量
+      { src: '単位_見積_inT_js',   dst: '単位_販売_inT_js' }, // 単位
+    ];
+  
+    /** ===== ユーティリティ ===== */
+    const log = (...a) => console.log('[K205 SYNC]', ...a);
+  
+    // これに置換
+  const disableField = (record, code) => {
+    if (record[code]) record[code].disabled = true;  // 存在チェックのみでOK
+  };
+  
+  
+    const emptyValueFor = (f) => {
+      if (!f) return '';
+      if (Array.isArray(f.value)) return [];
+      switch (f.type) { default: return ''; }
+    };
+  
+    const cloneBlankRow = (templateRow) => {
+      const newRow = { id: null, value: {} };
+      const tv = templateRow.value || {};
+      Object.keys(tv).forEach((code) => {
+        const f = tv[code];
+        newRow.value[code] = { ...f, value: emptyValueFor(f) };
+      });
+      return newRow;
+    };
+  
+    const syncSingles = (record) => {
+      FIELD_PAIRS_SINGLE.forEach(({ src, dst }) => {
+        if (record[src] && record[dst]) record[dst].value = record[src].value;
+      });
+    };
+  
+    // ★表 => 相方表：並び・行数を完全ミラーで再構築
+    const rebuildDstTable = (record) => {
+      const srcTbl = record[TABLE_SRC];
+      const dstTbl = record[TABLE_DST];
+      if (!srcTbl || !dstTbl) return;
+  
+      const template = dstTbl.value[0];
+      if (!template) {
+        log('同期先テーブルにテンプレート行がありません。最初の1行を手で追加してください。');
+        return;
+      }
+  
+      const newRows = srcTbl.value.map(() => cloneBlankRow(template));
+  
+      // 指定ペアだけ値をコピー（lookup表示→文字列もここでOK）
+      srcTbl.value.forEach((srcRow, i) => {
+        const dstRow = newRows[i];
+        FIELD_PAIRS_IN_TABLE.forEach(({ src, dst }) => {
+          const sf = srcRow.value[src];
+          const df = dstRow.value[dst];
+          if (sf && df) df.value = sf.value;
+        });
+      });
+  
+      dstTbl.value = newRows;
+    };
+  
+    const hardenDestinations = (record) => {
+      FIELD_PAIRS_SINGLE.forEach(({ dst }) => disableField(record, dst));
+      const dstTbl = record[TABLE_DST];
+      if (dstTbl) {
+        dstTbl.value.forEach((row) => {
+          FIELD_PAIRS_IN_TABLE.forEach(({ dst }) => {
+            if (row.value[dst]) row.value[dst].disabled = true;
+          });
+        });
+      }
+    };
+  
+    /** ===== イベント登録 ===== */
+    const showHandlers = ['app.record.create.show', 'app.record.edit.show'];
+    const submitHandlers = ['app.record.create.submit', 'app.record.edit.submit'];
+    const changeHandlers = [
+      ...FIELD_PAIRS_SINGLE.map(p => `app.record.create.change.${p.src}`),
+      ...FIELD_PAIRS_SINGLE.map(p => `app.record.edit.change.${p.src}`),
+      ...FIELD_PAIRS_IN_TABLE.map(p => `app.record.create.change.${p.src}`),
+      ...FIELD_PAIRS_IN_TABLE.map(p => `app.record.edit.change.${p.src}`),
+      `app.record.create.change.${TABLE_SRC}`,
+      `app.record.edit.change.${TABLE_SRC}`,
+    ];
+  
+    kintone.events.on(showHandlers, (event) => {
+      const record = event.record;
+      syncSingles(record);
+      rebuildDstTable(record);
+      hardenDestinations(record);
+      log('show/init rebuilt & synced (lookup→text)');
+      return event;
+    });
+  
+    kintone.events.on(changeHandlers, (event) => {
+      const record = event.record;
+      syncSingles(record);
+      rebuildDstTable(record);
+      hardenDestinations(record);
+      log('change rebuilt & synced (lookup→text)');
+      return event;
+    });
+  
+    kintone.events.on(submitHandlers, (event) => {
+      const record = event.record;
+      syncSingles(record);
+      rebuildDstTable(record);
+      hardenDestinations(record);
+      log('submit rebuilt & synced (lookup→text)');
+      return event;
+    });
+  })();
+  
+    })();
+  
+    (function () {
+      // kintone 見積提示_見積作成_ドロップダウン数値化_R.js
+
+      (function() {
+        'use strict';
+      
+        // --- 設定ここから ---
+      
+        const CONFIG = {
+          // 1. 値の元となる「ドロップダウン」フィールドのフィールドコード
+          SOURCE_DROPDOWN_FIELD: 'ドロップダウン_11',
+      
+          // 2. 変換した数値を格納する、裏側の「数値」フィールドのフィールドコード
+          DEST_NUMBER_FIELD: '数値_23'
+        };
+      
+        // --- 設定ここまで ---
+      
+      
+        /**
+         * ドロップダウンの値を数値に変換し、フィールドを非表示にするメインの関数
+         */
+        function processFields() {
+          const eventObj = kintone.app.record.get();
+          const record = eventObj.record;
+      
+          const dropdownField = record[CONFIG.SOURCE_DROPDOWN_FIELD];
+          const numberField = record[CONFIG.DEST_NUMBER_FIELD];
+      
+          if (!dropdownField || !numberField) {
+            console.error('エラー: 設定されたフィールドコードが見つかりません。JavaScriptの設定と実際のフィールドコードが一致しているか確認してください。');
+            return;
+          }
+      
+          // --- 1. 値の変換処理 ---
+          const dropdownValue = dropdownField.value;
+          let numericValue = null;
+      
+          if (dropdownValue) {
+            const sanitizedValue = String(dropdownValue).replace(/,/g, '');
+            const parsedValue = parseFloat(sanitizedValue);
+            if (!isNaN(parsedValue)) {
+              numericValue = parsedValue;
+            }
+          }
+      
+          // 値が変更された場合のみ、レコードの値を更新
+          if (String(numberField.value || '') !== String(numericValue || '')) {
+            numberField.value = numericValue;
+            kintone.app.record.set(eventObj);
+          }
+          
+          // --- 2. フィールドの非表示処理 ---
+          // kintoneの標準APIを使い、フィールド全体（項目名と入力欄）を非表示にします。
+          kintone.app.record.setFieldShown(CONFIG.DEST_NUMBER_FIELD, false);
+        }
+      
+      
+        // --- イベントハンドラーの登録 ---
+      
+        // レコード作成・編集画面、およびドロップダウン変更時のイベント
+        const createEditEvents = [
+          'app.record.create.show',
+          'app.record.edit.show',
+          `app.record.create.change.${CONFIG.SOURCE_DROPDOWN_FIELD}`,
+          `app.record.edit.change.${CONFIG.SOURCE_DROPDOWN_FIELD}`
+        ];
+      
+        kintone.events.on(createEditEvents, function(event) {
+          // 画面の描画処理が終わった後に実行するため、setTimeoutを使用します。
+          setTimeout(processFields, 0);
+          return event;
+        });
+      
+        // ★★★ 新規追加 ★★★
+        // レコード詳細画面の表示イベント
+        const detailShowEvent = 'app.record.detail.show';
+        kintone.events.on(detailShowEvent, function(event) {
+          // 詳細画面では、フィールドを非表示にする処理だけを実行します。
+          kintone.app.record.setFieldShown(CONFIG.DEST_NUMBER_FIELD, false);
+          return event;
+        });
+      
+      })();
+      
+    })();
+
+    (function () {
+        // kintone 見積提示_コミッション_ドロップダウン数値化.js
+
+        (function() {
+            'use strict';
+          
+            // --- 設定ここから ---
+          
+            const CONFIG = {
+              // 1. 値の元となる「ドロップダウン」フィールドのフィールドコード
+              SOURCE_DROPDOWN_FIELD: 'コミッション率_js',
+          
+              // 2. 変換した数値を格納する、裏側の「数値」フィールドのフィールドコード
+              DEST_NUMBER_FIELD: 'コミッション率_計算用_js'
+            };
+          
+            // --- 設定ここまで ---
+          
+          
+            /**
+             * ドロップダウンの値を数値に変換し、フィールドを非表示にするメインの関数
+             */
+            function processFields() {
+              const eventObj = kintone.app.record.get();
+              const record = eventObj.record;
+          
+              const dropdownField = record[CONFIG.SOURCE_DROPDOWN_FIELD];
+              const numberField = record[CONFIG.DEST_NUMBER_FIELD];
+          
+              if (!dropdownField || !numberField) {
+                console.error('エラー: 設定されたフィールドコードが見つかりません。JavaScriptの設定と実際のフィールドコードが一致しているか確認してください。');
+                return;
+              }
+          
+              // --- 1. 値の変換処理 ---
+              const dropdownValue = dropdownField.value;
+              let numericValue = null;
+          
+              if (dropdownValue) {
+                const sanitizedValue = String(dropdownValue).replace(/,/g, '');
+                const parsedValue = parseFloat(sanitizedValue);
+                if (!isNaN(parsedValue)) {
+                  numericValue = parsedValue;
+                }
+              }
+          
+              // 値が変更された場合のみ、レコードの値を更新
+              if (String(numberField.value || '') !== String(numericValue || '')) {
+                numberField.value = numericValue;
+                kintone.app.record.set(eventObj);
+              }
+              
+              // --- 2. フィールドの非表示処理 ---
+              // kintoneの標準APIを使い、フィールド全体（項目名と入力欄）を非表示にします。
+              kintone.app.record.setFieldShown(CONFIG.DEST_NUMBER_FIELD, false);
+            }
+          
+          
+            // --- イベントハンドラーの登録 ---
+          
+            // レコード作成・編集画面、およびドロップダウン変更時のイベント
+            const createEditEvents = [
+              'app.record.create.show',
+              'app.record.edit.show',
+              `app.record.create.change.${CONFIG.SOURCE_DROPDOWN_FIELD}`,
+              `app.record.edit.change.${CONFIG.SOURCE_DROPDOWN_FIELD}`
+            ];
+          
+            kintone.events.on(createEditEvents, function(event) {
+              // 画面の描画処理が終わった後に実行するため、setTimeoutを使用します。
+              setTimeout(processFields, 0);
+              return event;
+            });
+          
+            // ★★★ 新規追加 ★★★
+            // レコード詳細画面の表示イベント
+            const detailShowEvent = 'app.record.detail.show';
+            kintone.events.on(detailShowEvent, function(event) {
+              // 詳細画面では、フィールドを非表示にする処理だけを実行します。
+              kintone.app.record.setFieldShown(CONFIG.DEST_NUMBER_FIELD, false);
+              return event;
+            });
+          
+          })();
+          
+      })();
+    
+      (function () {
+        // kintone 見積提示_工事管理へテーブルコピー_R.js
+
+        (function() {
+            'use strict';
+          
+            // --- 設定 ---
+            const CONFIG = {
+              // コピー先アプリ（工事管理）
+              DEST_APP_ID: 97,
+          
+              // 見積提示アプリ側の「工事ID」フィールドコード（数値）
+              SOURCE_ID_FIELD: '工事ID',
+          
+              // 工事管理アプリ側の「工事ID」フィールドコード（レコード番号）
+              DEST_ID_FIELD: '工事ID',
+          
+              // ▼テーブル外のコピー（不要なら {} のままでOK）
+              //   key: 見積提示側フィールドコード, value: 工事管理側フィールドコード
+              SINGLE_FIELDS_MAP: {
+               'お値引き_その他_js': '数値_0',
+                '紹介料': '数値_23',
+                '交通費': '数値_24',
+                'コミッション率_js': 'コミッション率_予_js',
+                'コミッション_手入力': 'コミッション_手入力_予'
+              },
+          
+              // ▼テーブルのマッピング（1つの元テーブル → 複数の先テーブル）
+              TABLE_MAPS: [
+                {
+                  // 見積提示アプリ側のテーブルフィールドコード
+                  SOURCE: '見積項目_T', // ★見積の明細テーブルのフィールドコード
+          
+                  // コピー先（工事管理側）のテーブルと項目対応
+                  DESTS: [
+                    {
+                      // 工事管理側：予定テーブル（スナップショット・編集不可）
+                      DEST: '施工点検内訳_予定_T',
+                      FIELDS_MAP: {
+                        // key: 見積提示テーブル側フィールドコード
+                        // value: 工事管理テーブル内フィールドコード（予定用）
+                        '商品名_見積_inT_js': '商品名_予_inT',        // 商品名（予定：文字列）
+                        '説明文_見積_inT_js': '説明文_予_inT',      // 説明文（予定）
+                        '単価_見積_inT_js': '単価_予_inT',                   // 単価（予定）
+                        '数量_見積_inT_js': '数量_予_inT',                   // 数量（予定）
+                        '単位_見積_inT_js': '単位_予_inT',          // 単位（予定）
+                        '値引き値_見積_inT_js': '値引き値_予_inT'                // 値引き（予定）
+                      }
+                    },
+                    {
+                      // 工事管理側：実績テーブル（編集可）
+                      DEST: '施工点検内訳_T',
+                      FIELDS_MAP: {
+                        // 実績テーブル側は「表示用フィールド」にコピーする
+                        // （lookupフィールド 商品ID_LU_inT などにはJSからは触らない）
+                        '商品名_見積_inT_js': '商品名_inT',           // 商品名（実績）
+                        '説明文_見積_inT_js': '説明文_inT',         // 説明文（実績）
+                        '単価_見積_inT_js': '単価_inT',                      // 単価（実績）
+                        '数量_見積_inT_js': '数量_inT',                      // 数量（実績）
+                        '単位_見積_inT_js': '単位_inT',             // 単位（実績）
+                        '値引き値_見積_inT_js': '値引き値_inT'                   // 値引き（実績）
+                      }
+                    }
+                  ]
+                }
+          ,
+                // --- 諸雑費など他のテーブルをコピーしたい場合はここに追加 ---
+                {
+                   SOURCE: '諸雑費計算_T', // 見積提示側テーブル
+                   DESTS: [
+                     {
+                       DEST: '諸雑費_予定_T', // 工事管理側テーブル（予定）
+                       FIELDS_MAP: {
+                         '項目名': '項目名_予_inT',
+                         '金額': '金額_予_inT'
+                       }
+                     },
+                     {
+                       DEST: '諸雑費_実績_T', // 工事管理側テーブル（実績）
+                       FIELDS_MAP: {
+                         '項目名': '項目名_inT',
+                         '金額': '金額_inT'
+                       }
+                     }
+                     ,
+                    {
+                      // 工事管理側：実績テーブル（編集可）
+                      DEST: '施工点検内訳_T',
+                      FIELDS_MAP: {
+                        // 実績テーブル側は「表示用フィールド」にコピーする
+                        // （lookupフィールド 商品ID_LU_inT などにはJSからは触らない）
+                        '商品名_見積_inT_js': '商品名_inT',           // 商品名（実績）
+                        '説明文_見積_inT_js': '説明文_inT',         // 説明文（実績）
+                        '単価_見積_inT_js': '単価_inT',                      // 単価（実績）
+                        '数量_見積_inT_js': '数量_inT',                      // 数量（実績）
+                        '単位_見積_inT_js': '単位_inT',             // 単位（実績）
+                        '値引き値_見積_inT_js': '値引き値_inT'                   // 値引き（実績）
+                      }
+                    }
+                   ]
+                }
+              ]
+            };
+          
+            // --- 工事管理側のレコード取得（工事ID＝レコード番号で検索） ---
+            function fetchDestRecordById(idValue) {
+              const query = CONFIG.DEST_ID_FIELD + ' = "' + idValue + '"';
+              const params = {
+                app: CONFIG.DEST_APP_ID,
+                query: query
+              };
+              return kintone.api(kintone.api.url('/k/v1/records', true), 'GET', params)
+                .then(function(resp) {
+                  if (resp.records && resp.records.length > 0) {
+                    return resp.records[0];
+                  }
+                  return null;
+                });
+            }
+          
+            // --- テーブル複製ロジック ---
+            function buildTablesFromSource(sourceRecord) {
+              const destTables = {};
+          
+              CONFIG.TABLE_MAPS.forEach(function(map) {
+                const srcTableCode = map.SOURCE;
+                const srcTable = sourceRecord[srcTableCode];
+                if (!srcTable || !Array.isArray(srcTable.value)) {
+                  return;
+                }
+          
+                const srcRows = srcTable.value;
+          
+                map.DESTS.forEach(function(destConf) {
+                  const destTableCode = destConf.DEST;
+                  const fieldsMap = destConf.FIELDS_MAP;
+                  const destRows = [];
+          
+                  srcRows.forEach(function(srcRow) {
+                    const newRow = { value: {} };
+          
+                    Object.keys(fieldsMap).forEach(function(srcFieldCode) {
+                      const destFieldCode = fieldsMap[srcFieldCode];
+                      const srcField = srcRow.value[srcFieldCode];
+                      if (!srcField) return;
+          
+                      newRow.value[destFieldCode] = {
+                        value: srcField.value
+                      };
+                    });
+          
+                    destRows.push(newRow);
+                  });
+          
+                  destTables[destTableCode] = destRows;
+                });
+              });
+          
+              return destTables;
+            }
+          
+            // --- コピー用レコード組み立て（更新用のみ使用） ---
+            function buildRecordForUpdate(destRecord, sourceRecord) {
+              const record = {};
+          
+              // 工事ID（レコード番号）はシステム項目なので更新しない！
+              // const idValue = sourceRecord[CONFIG.SOURCE_ID_FIELD].value;
+              // record[CONFIG.DEST_ID_FIELD] = { value: idValue };
+          
+              // テーブル外の項目コピー
+              Object.keys(CONFIG.SINGLE_FIELDS_MAP).forEach(function(srcCode) {
+                const destCode = CONFIG.SINGLE_FIELDS_MAP[srcCode];
+                const srcField = sourceRecord[srcCode];
+                if (!srcField) return;
+                record[destCode] = { value: srcField.value };
+              });
+          
+              // テーブルのコピー（予定・実績とも上書き）
+              const destTables = buildTablesFromSource(sourceRecord);
+              Object.keys(destTables).forEach(function(tableCode) {
+                record[tableCode] = {
+                  value: destTables[tableCode]
+                };
+              });
+          
+              return record;
+            }
+          
+            // --- 画面にボタン追加（見積提示アプリ 詳細画面） ---
+            kintone.events.on('app.record.detail.show', function(event) {
+              const record = event.record;
+          
+              // 既にボタンがあれば追加しない
+              if (document.getElementById('copy_data_to_kouji_button')) return;
+          
+              const button = document.createElement('button');
+              button.id = 'copy_data_to_kouji_button';
+              button.innerText = '工事管理アプリへデータコピー';
+              button.className = 'kintoneplugin-button-normal';
+          
+              button.onclick = function() {
+                const sourceIdField = record[CONFIG.SOURCE_ID_FIELD];
+                if (!sourceIdField || !sourceIdField.value) {
+                  alert('「' + CONFIG.SOURCE_ID_FIELD + '」が未入力です。');
+                  return;
+                }
+          
+                const idValue = sourceIdField.value; // 見積側の工事ID（数値）
+                button.disabled = true;
+          
+                // 工事管理側に同じ工事ID（レコード番号）のレコードがあるか確認
+                fetchDestRecordById(idValue)
+                  .then(function(destRecord) {
+                    if (!destRecord) {
+                      alert(
+                        '工事管理アプリに、工事ID（レコード番号）「' +
+                        idValue +
+                        '」のレコードが存在しません。\n' +
+                        '先に工事管理アプリ側で該当レコードを作成してください。'
+                      );
+                      button.disabled = false;
+                      return null;
+                    }
+          
+                    // 既存レコードを更新
+                    const putBody = {
+                      app: CONFIG.DEST_APP_ID,
+                      id: destRecord.$id.value,
+                      record: buildRecordForUpdate(destRecord, record)
+                    };
+                    return kintone.api(kintone.api.url('/k/v1/record', true), 'PUT', putBody);
+                  })
+                  .then(function(resp) {
+                    if (!resp) return; // 上でnull返却した場合
+          
+                    alert('工事管理アプリのデータを更新しました。');
+                    button.disabled = false;
+                  })
+                  .catch(function(err) {
+                    console.error(err);
+                    alert('更新に失敗しました。コンソールを確認してください。');
+                    button.disabled = false;
+                  });
+              };
+          
+              kintone.app.record.getHeaderMenuSpaceElement().appendChild(button);
+              return event;
+            });
+          })();
+          
+      })();
+    
+      (function () {
+        // kintone 見積提示_テーブル内_BtoBC区分_R.js
+
+        (function() {
+            'use strict';
+          
+            // ★ あなたのアプリのフィールドコード
+            var FIELD = {
+              tradeType: 'BtoB_BtoC',            // 区分（BtoB / BtoC）
+          
+              table: '見積項目_T',              // テーブルフィールドコード
+              unitPriceB2B: '単価_BtoB_hid',     // テーブル列：BtoB単価（裏方）
+              unitPriceB2C: '単価_BtoC_hid',     // テーブル列：BtoC単価（裏方）
+              unitPriceDisplay: '単価_見積_inT_js' // テーブル列：画面上で見せる単価
+            };
+          
+            /**
+             * 表示単価を更新する
+             * @param {Object} record kintoneレコード
+             * @param {Boolean} forceOverride true のときは既存の単価が入っていても上書きする
+             */
+            function updateTablePrices(record, forceOverride) {
+              var tradeType = record[FIELD.tradeType] && record[FIELD.tradeType].value;
+              var table = record[FIELD.table] && record[FIELD.table].value;
+          
+              if (!table || !Array.isArray(table)) return record;
+              if (!tradeType) return record; // 区分が未選択なら何もしない
+          
+              table.forEach(function(row) {
+                var v = row.value;
+          
+                var displayField = v[FIELD.unitPriceDisplay];
+                if (!displayField) return;
+          
+                // 既に単価が入っていて、forceOverride=false の場合はそのまま残す
+                if (!forceOverride &&
+                    displayField.value !== null &&
+                    displayField.value !== '') {
+                  return;
+                }
+          
+                // BtoB/BtoCどちらの単価を使うか
+                var basePrice = null;
+                if (tradeType === 'NET') {
+                  basePrice = v[FIELD.unitPriceB2B] ? v[FIELD.unitPriceB2B].value : null;
+                } else if (tradeType === '直接') {
+                  basePrice = v[FIELD.unitPriceB2C] ? v[FIELD.unitPriceB2C].value : null;
+                }
+          
+                displayField.value = basePrice;
+              });
+          
+              return record;
+            }
+          
+            /**
+             * フィールドの表示/非表示制御
+             * （新規・編集・詳細・レコード印刷プレビュー）
+             */
+            function controlFieldShown(event) {
+              var eventType = event.type;
+          
+              // 裏方単価は常に非表示
+              kintone.app.record.setFieldShown(FIELD.unitPriceB2B, false);
+              kintone.app.record.setFieldShown(FIELD.unitPriceB2C, false);
+          
+              // 区分は
+              //  新規・編集：表示
+              //  詳細・印刷：非表示
+              if (eventType === 'app.record.detail.show' ||
+                  eventType === 'app.record.print.show') {
+                kintone.app.record.setFieldShown(FIELD.tradeType, false);
+              } else if (eventType === 'app.record.create.show' ||
+                         eventType === 'app.record.edit.show') {
+                kintone.app.record.setFieldShown(FIELD.tradeType, true);
+              }
+            }
+          
+            // 画面表示時用ハンドラ（単価は「空欄のときだけ」自動セット）
+            function showHandler(event) {
+              var record = event.record;
+          
+              // 表示・非表示
+              controlFieldShown(event);
+          
+              // 既存データで単価が空欄の行だけ、自動で埋める
+              updateTablePrices(record, false);
+          
+              return event;
+            }
+          
+            // 変更時用ハンドラ（区分や単価が変わったら必ず上書き）
+            function changeHandler(event) {
+              var record = event.record;
+          
+              // 必ず上書き
+              updateTablePrices(record, true);
+          
+              return event;
+            }
+          
+            // --- イベント登録 ---
+          
+            // 画面表示（新規・編集・詳細・レコード印刷プレビュー）
+            var showEvents = [
+              'app.record.create.show',
+              'app.record.edit.show',
+              'app.record.detail.show',
+              'app.record.print.show'
+            ];
+            kintone.events.on(showEvents, showHandler);
+          
+            // 区分・裏方単価の変更時（ルックアップ取得後など）
+            var changeEvents = [
+              'app.record.create.change.' + FIELD.tradeType,
+              'app.record.edit.change.' + FIELD.tradeType,
+              'app.record.create.change.' + FIELD.unitPriceB2B,
+              'app.record.edit.change.' + FIELD.unitPriceB2B,
+              'app.record.create.change.' + FIELD.unitPriceB2C,
+              'app.record.edit.change.' + FIELD.unitPriceB2C
+            ];
+            kintone.events.on(changeEvents, changeHandler);
+          
+          })();
+          
+      })();
+
+      (function () {
+        // kintone 見積提示_テーブル内_金額0非表示_R.js
+
+        /* 追補: サブテーブルの「金額」列で 0 を非表示（画面＆印刷）
+   - 見出しテキストから「金額」列を特定（thead/role=columnheader に対応）
+   - tbody/tfoot の該当列セルで "0", "0.00", "¥0", "￥0", "0円" などを非表示
+   - 編集画面で input 表示の計算セルにも対応
+*/
+(function(){
+    'use strict';
+  
+    const CALC_HEADERS = ['金額','小計','合計','計算','金額(税込)','金額(税抜)']; // 必要なら追加
+  
+    // 1) 印刷でも効くようにCSSを注入（入力要素の文字も含めて消す）
+    (function ensureCSS(){
+      if (document.getElementById('__zero-hide-style')) return;
+      const style = document.createElement('style');
+      style.id = '__zero-hide-style';
+      style.textContent = `
+  .__calc-zero-hidden, .__calc-zero-hidden * { color: transparent !important; text-shadow: none !important; }
+  @media print {
+    .__calc-zero-hidden, .__calc-zero-hidden * { color: transparent !important; text-shadow: none !important; }
+  }`;
+      document.head.appendChild(style);
+    })();
+  
+    // 2) 「金額」列の列インデックスをヘッダーから特定（見つからなければ -1）
+    function findCalcColIndex(tb){
+      const headers = Array.from(tb.querySelectorAll('thead th, thead [role="columnheader"]'));
+      if (!headers.length) return -1;
+      const texts = headers.map(h => (h.innerText || h.textContent || '').trim());
+      const idx = texts.findIndex(t => CALC_HEADERS.some(k => t.includes(k)));
+      return idx; // 0-based
+    }
+  
+    // 3) セルの表示値を取得（input/テキストの両方対応）
+    function cellValueText(td){
+      // 優先: input（編集画面）
+      const inp = td.querySelector('input, textarea, [role="textbox"]');
+      if (inp && typeof inp.value === 'string') return inp.value.trim();
+      // 次: プレーンテキスト（詳細/印刷）
+      return (td.innerText || td.textContent || '').trim();
+    }
+  
+    // 4) 「0 とみなす」判定
+    function isZeroish(text){
+      if (!text) return false;
+      // よくある表記を事前に正規化
+      const norm = text.replace(/[,\s]/g,'') // カンマと空白除去
+                       .replace(/[円¥￥]/g,''); // 通貨記号/円記号除去
+      // 例: "0", "0.0", "0.00", "+0", "-0"
+      if (!norm) return false;
+      const num = Number(norm);
+      return Number.isFinite(num) && Object.is(num, 0); // -0 も 0 判定に含める
+    }
+  
+    // 5) 指定テーブルの対象列で 0 を非表示（tbody & tfoot）
+    function hideZerosInTable(tb, colIdx){
+      if (colIdx < 0) return;
+      const nth = colIdx + 1; // CSS nth-child は 1始まり
+  
+      // tbody
+      tb.querySelectorAll(`tbody tr > :nth-child(${nth})`).forEach(td => {
+        const txt = cellValueText(td);
+        if (isZeroish(txt)) td.classList.add('__calc-zero-hidden');
+        else td.classList.remove('__calc-zero-hidden');
+      });
+  
+      // tfoot（集計・合計）
+      tb.querySelectorAll(`tfoot tr > :nth-child(${nth})`).forEach(td => {
+        const txt = cellValueText(td);
+        if (isZeroish(txt)) td.classList.add('__calc-zero-hidden');
+        else td.classList.remove('__calc-zero-hidden');
+      });
+    }
+  
+    // 6) 画面全体に適用
+    function apply(){
+      document.querySelectorAll('table').forEach(tb => {
+        const idx = findCalcColIndex(tb);
+        if (idx >= 0) hideZerosInTable(tb, idx);
+      });
+    }
+  
+    // 7) 遅延描画対策（何度か走らせる）
+    function schedule(){
+      [0, 80, 160, 320, 600, 1200].forEach(ms => setTimeout(apply, ms));
+    }
+  
+    // 8) kintone イベント
+    const SHOWS = [
+      'app.record.create.show',
+      'app.record.edit.show',
+      'app.record.detail.show',
+      'app.record.print.show' // 印刷画面
+    ];
+    kintone.events.on(SHOWS, ev => { schedule(); return ev; });
+  
+    // サブテーブルや金額に影響する入力が変わったら再判定
+    // （数量: 数値_0、単価: 数値、テーブル: テーブル）— フィールドコードが異なる場合は足してください
+    const CHANGES = [
+      'app.record.create.change.見積項目_T',
+      'app.record.edit.change.見積項目_T',
+      'app.record.create.change.単価_inT',
+      'app.record.edit.change.単価_inT',
+      'app.record.create.change.数量_inT',
+      'app.record.edit.change.数量_inT'
+    ];
+    kintone.events.on(CHANGES, ev => { schedule(); return ev; });
+  
+    // DOM変化も軽く監視（過剰発火防止のため簡易）
+    const mo = new MutationObserver(() => apply());
+    mo.observe(document.body, { childList:true, subtree:true });
+  
+  })();
+  
+      })();
+    
+      (function () {
+        // kintone 見積提示_テーブル内_連番_R.js
+
+        (function() {
+            "use strict";
+          
+            // レコード新規作成画面を開いたとき
+            kintone.events.on("app.record.create.show", function(event) {
+              var table = event.record.見積項目_T.value;
+          
+              // テーブルが空なら自動的に1行追加し、数値_1に「1」をセット
+              if (table.length === 0) {
+                table.push({
+                  value: {
+                    項目_見積_inT_js: { value: 1 }
+                  }
+                });
+              } else {
+                // すでに行がある場合は順番に連番を振り直す
+                for (var i = 0; i < table.length; i++) {
+                  table[i].value.項目_見積_inT_js.value = i + 1;
+                }
+              }
+          
+              return event;
+            });
+          
+            // レコード追加や編集時にテーブルの行が変わったとき
+            kintone.events.on(
+              ["app.record.create.change.見積項目_T", "app.record.edit.change.見積項目_T"],
+              function(event) {
+                var table = event.record.見積項目_T.value;
+                for (var i = 0; i < table.length; i++) {
+                  table[i].value.項目_見積_inT_js.value = i + 1;
+                }
+                return event;
+              }
+            );
+          
+          })();
+          
+      })();
+    
+      (function () {
+        // kintone 見積提示_テーブルフォーマット_R.js
+
+        /* 見積（ID:213）サブテーブル最終版 — 単位(ドロップダウン)深掘り有効化＋計算0非表示
+   - 追加直後/ルックアップ直後から「単価」「説明文」「単位(ドロップダウン)」を保存前から編集可（ev.recordのみ書換）
+   - 説明文を品名の直下に移動（元セルは非表示）、説明文ヘッダーは 編集/詳細/印刷 すべてで非表示
+   - 説明文テンプレ：[〈選択肢〉…] を編集画面でセレクトUI化 → 保存/印刷時は本文へ自動反映
+   - 無限ループ/多重監視を防止（再入制御・スロットリング）
+   - 単位(ドロップダウン)は Shadow DOM 内部まで再有効化（kuc-系カスタム要素に対応）
+   - ★ 計算フィールド（例：金額）が 0 のときは数字を非表示（画面・印刷とも）
+*/
+(function () {
+    'use strict';
+  
+    // ===== 固定フィールドコード =====
+    const SUBTABLE = '見積項目_T';
+    const NAME     = '商品名_見積_inT_js';    // 品名（ルックアップ）
+    const DESC     = '説明文_見積_inT_js';  // 説明文（複数行）
+    const UNIT     = '単価_見積_inT_js';               // 単価（数値）
+    const UNIT_DD  = '単位_見積_inT_js';     // 単位（ドロップダウン）
+  
+    // ルックアップコピー後に編集可へ戻す対象
+    const COPIED   = [UNIT, DESC, UNIT_DD];
+  
+    // 見出し候補（列特定）
+    const NAME_KEYS = ['品名','商品名'];
+    const DESC_KEYS = ['説明文','工事説明','説明'];
+    const UNIT_KEYS = ['単位','Unit'];
+    const CALC_KEYS = ['金額','合計','小計','計算']; // ★ 計算列の見出し候補
+  
+    // ===== グローバル状態 =====
+    const State = { mo:null, applying:false, scheduled:false, editable:false, targetsCache:null };
+  
+    // ===== 印刷CSS =====
+    function ensurePrintCSS() {
+      if (document.getElementById('__desc-print-style')) return;
+      const style = document.createElement('style');
+      style.id = '__desc-print-style';
+      style.textContent = `
+  @media print {
+    th.__hide-desc-header { visibility:hidden !important;height:0 !important;padding:0 !important;border:none !important; }
+    .__desc-under-name { margin-top:4px; page-break-inside:avoid; }
+    .__desc-template-ui, .__desc-preview-label { display:none !important; }
+    .__desc-under-name textarea { border:none !important; outline:none !important; }
+    .__calc-zero-hidden { color: transparent !important; text-shadow: none !important; }
+  }
+  .__unit-editable * { pointer-events: auto !important; }
+  .__calc-zero-hidden { color: transparent !important; text-shadow: none !important; }`;
+      document.head.appendChild(style);
+    }
+  
+    // ===== ev.record 側の解除 =====
+    function unlockRecord(ev, rowIndex/*null=全行*/) {
+      const tbl = ev.record[SUBTABLE];
+      if (!tbl || !Array.isArray(tbl.value)) return ev;
+      const targets = (rowIndex==null) ? tbl.value : [tbl.value[rowIndex]].filter(Boolean);
+      targets.forEach(row => {
+        COPIED.forEach(fc => {
+          if (!row?.value?.[fc]) return;
+          row.value[fc].disabled = false; // 後勝ち対策で常に false を入れておく
+        });
+      });
+      return ev;
+    }
+  
+    // ===== DOM 側の解除 =====
+    function unlockRowDOM(tr) {
+      tr.querySelectorAll('input,textarea,select,button').forEach(el => {
+        el.disabled = false;
+        el.removeAttribute('disabled');
+        el.readOnly = false;
+        el.removeAttribute('aria-disabled');
+        el.style.pointerEvents = '';
+      });
+    }
+  
+    // === 単位セルの“深掘り”有効化（Shadow DOM を再帰探索） ===
+    function deepEnable(root) {
+      const stack = [root];
+      while (stack.length) {
+        const node = stack.pop();
+        if (!node) continue;
+        if ('disabled' in node) try { node.disabled = false; } catch {}
+        if (node.hasAttribute && node.hasAttribute('disabled')) node.removeAttribute('disabled');
+        if (node.hasAttribute && node.hasAttribute('aria-disabled')) node.removeAttribute('aria-disabled');
+        if (node.style && node.style.pointerEvents === 'none') node.style.pointerEvents = 'auto';
+        if ('tabIndex' in node && node.tabIndex < 0) node.tabIndex = 0;
+        if (node.classList) node.classList.remove('disabled','is-disabled','kuc-dropdown-disabled','kuc--disabled');
+        if (node.shadowRoot) stack.push(node.shadowRoot);
+        if (node.children) for (let i=node.children.length-1;i>=0;i--) stack.push(node.children[i]);
+      }
+    }
+    function ensureUnitEnabled(td) {
+      if (!td) return;
+      td.classList.add('__unit-editable');
+      const enableAll = () => {
+        td.querySelectorAll('select, kuc-dropdown, kuc-base-dropdown, kuc-base-mobile-dropdown, [role="combobox"]').forEach(el => deepEnable(el));
+        deepEnable(td);
+      };
+      enableAll();
+      if (td.dataset.unitWatchBound === '1') return;
+      td.dataset.unitWatchBound = '1';
+      let busy = false;
+      const mo = new MutationObserver(() => {
+        if (busy) return;
+        busy = true;
+        requestAnimationFrame(() => { enableAll(); busy = false; });
+      });
+      mo.observe(td, { subtree:true, attributes:true, attributeFilter:['disabled','aria-disabled','class','style'] });
+      [80, 160, 260, 420].forEach(ms => setTimeout(enableAll, ms));
+    }
+  
+    // ===== ゼロ非表示（計算セル） =====
+    function isZeroish(text) {
+      if (!text) return false;
+      const num = parseFloat((text+'').replace(/[^\d.-]/g,''));
+      return Number.isFinite(num) && num === 0;
+    }
+    function hideZeroInCalcCell(td) {
+      if (!td) return;
+      const txt = (td.textContent || '').trim();
+      if (isZeroish(txt)) {
+        if (!td.classList.contains('__calc-zero-hidden')) {
+          td.classList.add('__calc-zero-hidden');
+          td.style.color = 'transparent';
+          td.style.textShadow = 'none';
+        }
+      } else {
+        if (td.classList.contains('__calc-zero-hidden')) {
+          td.classList.remove('__calc-zero-hidden');
+          td.style.color = '';
+          td.style.textShadow = '';
+        }
+      }
+    }
+  
+    // ===== テーブル検出 =====
+    function findTargetTables() {
+      if (State.targetsCache) return State.targetsCache;
+      const list = [];
+      document.querySelectorAll('table').forEach(tb => {
+        const headers = Array.from(tb.querySelectorAll('thead th, thead [role="columnheader"]'));
+        if (!headers.length) return;
+        const texts = headers.map(h => (h.innerText || h.textContent || '').trim());
+        const idxName = texts.findIndex(t => NAME_KEYS.some(k => t.includes(k)));
+        const idxDesc = texts.findIndex(t => DESC_KEYS.some(k => t.includes(k)));
+        const idxUnit = texts.findIndex(t => UNIT_KEYS.some(k => t.includes(k)));
+        const idxCalc = texts.findIndex(t => CALC_KEYS.some(k => t.includes(k))); // ★ 計算列
+        if (idxName >= 0 && idxDesc >= 0) list.push({ tb, idxName, idxDesc, idxUnit:(idxUnit>=0?idxUnit:null), idxCalc:(idxCalc>=0?idxCalc:null) });
+      });
+      State.targetsCache = list;
+      return list;
+    }
+  
+    // ===== テンプレパース/置換 =====
+    function parseHoles(text){
+      const h=[]; if(!text) return h;
+      const rb=/\[([\s\S]*?)\]/g, ro=/〈([^〉]+)〉/g; let m;
+      while((m=rb.exec(text))!==null){ const ins=m[1]; const opts=[]; let om;
+        while((om=ro.exec(ins))!==null) opts.push(om[1].trim());
+        if(opts.length) h.push({start:m.index, end:m.index+m[0].length, options:opts});
+      }
+      return h;
+    }
+    function replaceWithSelections(text,holes,sel){
+      if(!holes.length) return text;
+      let out='', pos=0;
+      holes.forEach((h,i)=>{ out+=text.slice(pos,h.start);
+        const idx=(sel[i]!=null&&h.options[sel[i]]!=null)?sel[i]:0;
+        out+=h.options[idx]; pos=h.end; });
+      out+=text.slice(pos); return out;
+    }
+    function safeInsertUI(w,u,t){ if(t&&t.parentElement===w){ try{ w.insertBefore(u,t); return; }catch{} } if(u.parentElement!==w) w.prepend(u); }
+  
+    // ===== 説明文UI =====
+    function setupDescTemplateUI(descWrap){
+      if(!State.editable) return;
+      const textarea = descWrap.querySelector('textarea'); if(!textarea) return;
+  
+      let ui = descWrap.querySelector('.__desc-template-ui');
+      if(!ui){
+        ui=document.createElement('div');
+        ui.className='__desc-template-ui';
+        ui.style.cssText='margin:6px 0;padding:8px 10px;background:#f7f7f9;border-radius:8px;font-size:12px;line-height:1.6;';
+        safeInsertUI(descWrap, ui, textarea);
+      }else{
+        if(ui.parentElement!==descWrap) safeInsertUI(descWrap, ui, textarea);
+        const sig=textarea.value.length+'|'+(textarea.value.match(/\[/g)?.length||0);
+        if(ui.dataset.sig===sig) return;
+        ui.innerHTML=''; ui.dataset.sig=sig;
+      }
+  
+      const src=textarea.value||''; const holes=parseHoles(src);
+      if(!holes.length){ ui.style.display='none'; return; }
+      ui.style.display='';
+  
+      const sel = ui.__selections || new Array(holes.length).fill(0);
+      ui.__selections = sel;
+  
+      const lbl=document.createElement('div');
+      lbl.className='__desc-preview-label';
+      lbl.textContent='説明文オプション';
+      lbl.style.cssText='font-weight:600;margin-bottom:4px;';
+      ui.appendChild(lbl);
+  
+      holes.forEach((h,i)=>{
+        const line=document.createElement('div'); line.style.cssText='display:flex;align-items:center;gap:6px;margin:4px 0;';
+        const cap=document.createElement('span'); cap.textContent=`選択${i+1}:`; cap.style.minWidth='56px';
+        const s=document.createElement('select'); s.className='__desc-select';
+        h.options.forEach((opt,idx)=>{const o=document.createElement('option'); o.value=String(idx); o.textContent=opt; s.appendChild(o);});
+        s.value=String(sel[i]??0);
+        s.onchange=()=>{ sel[i]=parseInt(s.value,10)||0; prev.textContent = replaceWithSelections(src, holes, sel); };
+        line.appendChild(cap); line.appendChild(s); ui.appendChild(line);
+      });
+  
+      const prev=document.createElement('pre');
+      prev.className='__desc-preview';
+      prev.style.cssText='white-space:pre-wrap;background:#fff;border:1px solid #e5e5e9;padding:8px;border-radius:6px;margin-top:6px;';
+      prev.textContent = replaceWithSelections(src, holes, sel);
+      ui.appendChild(prev);
+  
+      const ops=document.createElement('div'); ops.style.marginTop='6px';
+      const btn=document.createElement('button');
+      btn.type='button'; btn.textContent='選択をテキストに反映';
+      btn.style.cssText='padding:4px 8px;border:1px solid #ddd;border-radius:6px;cursor:pointer;';
+      btn.onclick=()=>{ textarea.value = prev.textContent; };
+      ops.appendChild(btn);
+      const tip=document.createElement('span'); tip.textContent='　※保存・印刷時は自動反映されます'; tip.style.opacity='0.7';
+      ops.appendChild(tip);
+      ui.appendChild(ops);
+  
+      if(!textarea.dataset.descInputBound){
+        textarea.dataset.descInputBound='1';
+        let tmr=null;
+        textarea.addEventListener('input',()=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ ui.dataset.sig=''; setupDescTemplateUI(descWrap); },160); },{passive:true});
+      }
+    }
+  
+    // ===== テーブル処理 =====
+    function processTable(tb, idxName, idxDesc, idxUnit, idxCalc, isEditable) {
+      // 説明文ヘッダーを隠す（1回だけ）
+      const col = idxDesc + 1;
+      tb.querySelectorAll(`thead tr > *:nth-child(${col})`).forEach(th => {
+        if (!th.classList.contains('__hide-desc-header')) {
+          th.classList.add('__hide-desc-header');
+          th.style.visibility = 'hidden';
+          th.style.height = '0';
+          th.style.padding = '0';
+          th.style.border = 'none';
+        }
+      });
+  
+      // 各行処理
+      const rows = Array.from(tb.querySelectorAll('tbody tr'));
+      rows.forEach(tr => {
+        const cells = Array.from(tr.children);
+        const nameTd = cells[idxName];
+        const descTd = cells[idxDesc];
+        const unitTd = (typeof idxUnit === 'number') ? cells[idxUnit] : null;
+        const calcTd = (typeof idxCalc === 'number') ? cells[idxCalc] : null; // ★ 計算セル
+        if (!nameTd || !descTd) return;
+  
+        // 説明文を品名の直下へ（未移動のときだけ）
+        let wrap = nameTd.querySelector('.__desc-under-name');
+        if (!wrap) {
+          wrap = document.createElement('div');
+          wrap.className = '__desc-under-name';
+          wrap.style.marginTop = '6px';
+          wrap.style.width = '100%';
+          wrap.style.whiteSpace = 'pre-wrap';
+  
+          const content = descTd.firstElementChild || descTd;
+          if (content) wrap.appendChild(content);
+          nameTd.appendChild(wrap);
+  
+          // 元説明文セルは不可視（列幅は維持）
+          descTd.style.visibility = 'hidden';
+          descTd.style.height = '0';
+          descTd.style.padding = '0';
+          descTd.style.border = 'none';
+        }
+  
+        // ★ 計算セルの 0 を非表示（編集/詳細/印刷すべて）
+        if (calcTd) hideZeroInCalcCell(calcTd);
+  
+        if (isEditable) {
+          unlockRowDOM(tr);               // 行全体の見た目解除
+          if (unitTd) ensureUnitEnabled(unitTd); // 単位セル：深掘り有効化＋監視
+          setupDescTemplateUI(wrap);       // 説明文テンプレUI
+        }
+      });
+    }
+  
+    // ===== 適用（再入制御） =====
+    function applyAll() {
+      if (State.applying) return;
+      State.applying = true;
+      if (State.mo) State.mo.disconnect();
+      try {
+        ensurePrintCSS();
+        const targets = findTargetTables();
+        targets.forEach(({tb, idxName, idxDesc, idxUnit, idxCalc}) =>
+          processTable(tb, idxName, idxDesc, idxUnit, idxCalc, State.editable)
+        );
+      } finally {
+        State.applying = false;
+        if (State.mo) State.mo.observe(document.body, { childList:true, subtree:true });
+      }
+    }
+  
+    // 置換：スロットリング＋連打時の追いかけ実行（もう一回走る）
+  function scheduleApply(delay = 120) {
+    if (State.applying) return;          // 実行中は新規スケジュールしない
+    if (State.scheduled) {               // すでに予約がある → 追いかけフラグを立てる
+      State.scheduledAgain = true;
+      return;
+    }
+    State.scheduled = true;
+    setTimeout(() => {
+      State.scheduled = false;
+      applyAll();                         // 1回目
+      if (State.scheduledAgain) {         // 連打で来ていたら、もう一度
+        State.scheduledAgain = false;
+        setTimeout(() => applyAll(), 100);
+      }
+    }, delay);
+  }
+  
+  
+    function ensureObserver() {
+      if (State.mo) return;
+      State.mo = new MutationObserver(() => scheduleApply(140));
+      State.mo.observe(document.body, { childList:true, subtree:true });
+    }
+  
+    // 保存/印刷直前：テンプレ選択を本文へ反映
+    function commitAllSelections() {
+      document.querySelectorAll('.__desc-under-name').forEach(wrap => {
+        const ui   = wrap.querySelector('.__desc-template-ui');
+        const prev = wrap.querySelector('.__desc-preview');
+        const ta   = wrap.querySelector('textarea');
+        if (ui && prev && ta) ta.value = prev.textContent;
+      });
+    }
+  
+    // ===== イベント =====
+    const SHOW_EDIT   = ['app.record.create.show','app.record.edit.show'];
+    const SHOW_DETAIL = ['app.record.detail.show'];
+    const SHOW_PRINT  = ['app.record.print.show'];
+  
+    kintone.events.on(SHOW_EDIT, (ev) => {
+      State.editable = true;
+      State.targetsCache = null;
+      unlockRecord(ev, null);
+      ensureObserver();
+      scheduleApply(140);
+      return ev;
+    });
+  
+    kintone.events.on(SHOW_DETAIL, (ev) => {
+      State.editable = false;
+      State.targetsCache = null;
+      ensureObserver();
+      scheduleApply(140);
+      return ev;
+    });
+  
+    kintone.events.on(SHOW_PRINT, (ev) => {
+      State.editable = false;
+      State.targetsCache = null;
+      commitAllSelections();
+      ensureObserver();
+      scheduleApply(140);
+      return ev;
+    });
+  
+    // ルックアップ確定：当該行を保存前から編集可 → 再適用（二段がまえ）
+    kintone.events.on([
+      `app.record.create.change.${NAME}`,
+      `app.record.edit.change.${NAME}`
+    ], (ev) => {
+      const idx = ev.changes && ev.changes.rowIndex;
+      if (idx != null) unlockRecord(ev, idx);
+      scheduleApply(180);
+      setTimeout(() => scheduleApply(360), 360);
+      return ev;
+    });
+  
+    // 説明文が変わったらUI再構築
+    kintone.events.on([
+      `app.record.create.change.${DESC}`,
+      `app.record.edit.change.${DESC}`
+    ], (ev) => { scheduleApply(160); return ev; });
+  
+    // 行の追加/削除：最終行を保存前から編集可 → 再適用（二段がまえ）
+    kintone.events.on([
+    `app.record.create.change.${SUBTABLE}`,
+    `app.record.edit.change.${SUBTABLE}`
+  ], (ev) => {
+    // 追加・削除・並べ替え等の直後に、全行のコピー列を保存前から編集可に
+    ev = unlockRecord(ev, null);      // ★ 末尾だけでなく「全行」を解除
+  
+    // 描画の揺れを確実に拾う（＋連打対応で二段がまえ）
+    scheduleApply(120);
+    scheduleApply(260);
+  
+    return ev;
+  });
+  
+  
+    // 単位（ドロップダウン）に値が入った直後も、必ず編集可へ戻す＋再適用（二段がまえ）
+    kintone.events.on([
+      `app.record.create.change.${UNIT_DD}`,
+      `app.record.edit.change.${UNIT_DD}`
+    ], (ev) => {
+      const idx = ev.changes && ev.changes.rowIndex;
+      if (idx != null) unlockRecord(ev, idx);
+      scheduleApply(180);
+      setTimeout(() => scheduleApply(360), 360);
+      return ev;
+    });
+  
+    // 保存：本文へ自動反映
+    kintone.events.on(['app.record.create.submit','app.record.edit.submit'], (ev) => { commitAllSelections(); return ev; });
+  
+  })();
+  
+      })();
+
+      (function () {
+        // kintone 見積提示_テーブル内_+詰め_R.js
+
+        // app=213：操作列（青ヘッダー＋＋/−列）を金額列の“すぐ右”へスライド
+// かつ、指定要素より背面に回す。隙間は -1px（必要なら下の GAP_PX を調整）。
+(function () {
+    'use strict';
+  
+    const AMOUNT_TH_SEL = '#record-gaia > div > div.subtable-row-gaia.subtable-row-5521971 > table > thead > tr > th.subtable-label-gaia.subtable-label-calc-gaia.label-5521970';
+  
+    // ぴったり詰め（重なり気味に 1px だけ内側へ）：0 〜 -2 の範囲で好みで
+    const GAP_PX = -1;
+  
+    (function ensureStyle(){
+      if (document.getElementById('__rail_slide_css')) return;
+      const st = document.createElement('style');
+      st.id = '__rail_slide_css';
+      st.textContent = `
+  /* スライド対象 */
+  #record-gaia .__rail-shift { will-change: transform; position: relative !important; z-index: 0 !important; }
+  
+  /* 右レールの親がクリップしていたら外す */
+  #record-gaia .__rail-unclip { overflow: visible !important; }
+  
+  /* ▼ここから “前面に出したい側” を明示。指定要素より背面にする */
+  #appForm-gaia > div,
+  #\\:1m,
+  #\\:1n,
+  body > div.container-gaia.no-navimenu-gaia.no-actionmenu-gaia > div:nth-child(2) > div.gaia-argoui-app-show-sidebar > div.gaia-argoui-app-show-sidebar-dragged > div.gaia-argoui-app-show-sidebar-content {
+    position: relative !important;
+    z-index: 5 !important; /* ←操作列より前面へ */
+  }
+  
+  /* 印刷時は元位置でOKなら transform を無効化 */
+  @media print { #record-gaia .__rail-shift { transform: none !important; } }`;
+      document.head.appendChild(st);
+    })();
+  
+    const isVisible = el => !!(el && (el.offsetParent || el.getClientRects().length));
+  
+    function calcAndShift() {
+      const amountTh = document.querySelector(AMOUNT_TH_SEL);
+      if (!isVisible(amountTh)) return;
+  
+      const table = amountTh.closest('table');
+      if (!table) return;
+  
+      // ─ 操作ヘッダー & 操作セル（純正の＋/−列） ─
+      const opHeader = table.querySelector('thead th.subtable-operation-gaia.subtable-operation-label-gaia');
+      const opCells  = Array.from(table.querySelectorAll('tbody td.subtable-operation-gaia'));
+      if (!opHeader || opCells.length === 0) return;
+  
+      // クリッピング防止
+      [opHeader, ...opCells].forEach(el => {
+        let p = el.parentElement;
+        for (let i = 0; i < 3 && p; i++) { try { p.classList.add('__rail-unclip'); } catch(_){} p = p.parentElement; }
+      });
+  
+      // 累積ズレを防ぐため毎回リセット
+      opHeader.style.transform = 'none';
+      opCells.forEach(td => td.style.transform = 'none');
+  
+      // 目標位置：金額ヘッダーの右端 + GAP_PX
+      const targetLeft = amountTh.getBoundingClientRect().right + GAP_PX;
+  
+      // 現在の操作ヘッダー左端
+      const headerLeft = opHeader.getBoundingClientRect().left;
+  
+      // 同じ dx をヘッダーと各行セルに適用（青帯とボタン列を完全同期）
+      const dx = Math.round(targetLeft - headerLeft);
+  
+      opHeader.classList.add('__rail-shift');
+      opHeader.style.transform = `translateX(${dx}px)`;
+  
+      opCells.forEach(td => {
+        td.classList.add('__rail-shift');
+        td.style.transform = `translateX(${dx}px)`;
+      });
+    }
+  
+    function boot() {
+      [0, 80, 160, 320, 600].forEach(ms => setTimeout(calcAndShift, ms));
+  
+      let busy = false;
+      const root = document.getElementById('record-gaia') || document.body;
+      const mo = new MutationObserver(() => {
+        if (busy) return; busy = true;
+        setTimeout(() => { busy = false; calcAndShift(); }, 120);
+      });
+      mo.observe(root, { childList: true, subtree: true });
+  
+      window.addEventListener('resize',  calcAndShift, { passive: true });
+      window.addEventListener('scroll',  calcAndShift, { passive: true });
+    }
+  
+    kintone.events.on(['app.record.create.show','app.record.edit.show'], ev => { boot(); return ev; });
+  
+  })();
+  
+      })();
+
+      (function () {
+        // kintone 見積提示_テーブル内_単価下回ったら警告_R.js
+
+        (function () {
+            'use strict';
+          
+            // ===== フィールドコード =====
+            const SUBTABLE = '見積項目_T';       // サブテーブル
+            const LOOKUP   = '商品名_見積_inT_js'; // ルックアップ（品名）
+            const UNIT     = '単価_見積_inT_js';           // 単価（編集可にした数値）
+            const BASEUNIT = '';    // 基準単価（任意の数値フィールド。無ければJS側で保持）
+          
+            // 行ごとの一時保存（ページ滞在中のみ有効）
+            const BaselineByRowId = new Map();
+          
+            // 数値パース（空や無効値→null）
+            function toNumberOrNull(v) {
+              if (v == null || v === '') return null;
+              const n = parseFloat(String(v).replace(/[^\d.-]/g, ''));
+              return Number.isFinite(n) ? n : null;
+            }
+          
+            // 指定行の“基準単価”を書き込む（BASEUNITあればそちら優先）
+            function setBaseline(row) {
+              if (!row || !row.id || !row.value) return;
+              const unit = toNumberOrNull(row.value?.[UNIT]?.value);
+              if (unit == null) return;
+              if (row.value[BASEUNIT]) {
+                row.value[BASEUNIT].value = String(unit);
+                // 編集不可にしたい場合は次行を有効化：
+                // row.value[BASEUNIT].disabled = true;
+              }
+              BaselineByRowId.set(row.id, unit);
+            }
+          
+            // 指定行の“基準単価”を取得（BASEUNITが優先。無ければMap）
+            function getBaseline(row) {
+              if (!row || !row.id || !row.value) return null;
+              const baseFromField = row.value[BASEUNIT] ? toNumberOrNull(row.value[BASEUNIT].value) : null;
+              if (baseFromField != null) return baseFromField;
+              return BaselineByRowId.get(row.id) ?? null;
+            }
+          
+            // === 画面表示時：既存行のベースラインを初期化 ===
+            kintone.events.on(['app.record.create.show', 'app.record.edit.show'], (ev) => {
+              const tbl = ev.record[SUBTABLE];
+              if (!tbl || !Array.isArray(tbl.value)) return ev;
+          
+              tbl.value.forEach((row) => {
+                // 既に基準があればそれを採用、無ければ現状の単価を基準として保持
+                const existing = getBaseline(row);
+                if (existing == null) setBaseline(row);
+              });
+          
+              return ev;
+            });
+          
+            // === ルックアップ確定時：コピーされた単価を“基準単価”として保持 ===
+            kintone.events.on([
+              `app.record.create.change.${LOOKUP}`,
+              `app.record.edit.change.${LOOKUP}`
+            ], (ev) => {
+              const idx = ev.changes?.rowIndex;
+              const tbl = ev.record[SUBTABLE];
+              if (tbl && idx != null && tbl.value[idx]) {
+                setBaseline(tbl.value[idx]);
+              }
+              return ev;
+            });
+          
+            // === 行の追加時：新規行の現単価を基準として保持 ===
+            kintone.events.on([
+              `app.record.create.change.${SUBTABLE}`,
+              `app.record.edit.change.${SUBTABLE}`
+            ], (ev) => {
+              const tbl = ev.record[SUBTABLE];
+              if (tbl && Array.isArray(tbl.value)) {
+                tbl.value.forEach((row) => {
+                  if (getBaseline(row) == null) setBaseline(row);
+                });
+              }
+              return ev;
+            });
+          
+            // === 保存時チェック：現在単価が基準単価を下回る行があるか？ ===
+            function onSubmit(ev) {
+              const tbl = ev.record[SUBTABLE];
+              if (!tbl || !Array.isArray(tbl.value) || tbl.value.length === 0) return ev;
+          
+              const lowers = [];
+              tbl.value.forEach((row, i) => {
+                const base = getBaseline(row);
+                const cur  = toNumberOrNull(row.value?.[UNIT]?.value);
+                if (base != null && cur != null && cur < base) {
+                  const name = row.value?.[LOOKUP]?.value || `行${i + 1}`;
+                  lowers.push({ idx: i + 1, name, base, cur });
+                }
+              });
+          
+              if (lowers.length > 0) {
+                // メッセージ本文をわかりやすく整形
+                const lines = lowers.map(x =>
+                  `・${x.idx}行目「${x.name}」：基準 ${x.base} → 入力 ${x.cur}`
+                ).join('\n');
+          
+                const msg =
+                  '注意：単価がマスタ（基準単価）を下回っています。\n\n' +
+                  lines +
+                  '\n\nこのまま保存してよろしいですか？\n\n' +
+                  'OK：下回っていても保存する\nキャンセル：保存を中止する';
+          
+                if (!window.confirm(msg)) {
+                  // キャンセル→保存中止（フォーム上部に一行エラーも出しておく）
+                  ev.error = '保存をキャンセルしました（下回り警告）。';
+                  return ev;
+                }
+                // OK → 何もしないで保存続行
+              }
+          
+              return ev;
+            }
+          
+            kintone.events.on(['app.record.create.submit', 'app.record.edit.submit'], onSubmit);
+          })();
+          
+      })();
+
+      (function () {
+        // kintone 見積提示_テーブル内_単価下回ったら警告_単価数値維持_R.js
+
+        (function () {
+            'use strict';
+          
+            // ===== あなたの環境に合わせてここを設定 =====
+            const SUBTABLE = '見積項目_T';       // 例: 'テーブル' / 'テーブル_0'
+            const LOOKUP   = '商品名_見積_inT_js'; // 例: 'ルックアップ_0'（= マスタ検索キーになる値）
+            const UNIT     = '単価_見積_inT_js';           // 例: '数値'（= 編集する単価）
+          
+            const MASTER_APP_ID      = 86;        // ← 単価マスタのアプリID
+            const MASTER_KEY_FIELD   = '商品名';     // ← マスタ側のキー（LOOKUPの値と一致するフィールド）
+            const MASTER_UNIT_FIELD  = '単価';     // ← マスタ側の単価フィールド
+          
+            // 数値化
+            const N = (v) => {
+              if (v == null || v === '') return null;
+              const n = parseFloat(String(v).replace(/[^\d.-]/g, ''));
+              return Number.isFinite(n) ? n : null;
+            };
+          
+            // kintoneクエリ用に値をエスケープ
+            const escQ = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          
+            // 保存時：マスタ価格をまとめて取得 → 比較 → 警告
+            async function onSubmitAsync(ev) {
+              const rows = ev.record[SUBTABLE]?.value || [];
+              if (!rows.length) return ev;
+          
+              // 1) 参照すべきキー（LOOKUPの値）をユニーク抽出
+              const keys = Array.from(new Set(
+                rows.map(r => r.value?.[LOOKUP]?.value).filter(v => v != null && v !== '')
+              ));
+              if (!keys.length) return ev; // 参照キーが無ければ比較不能
+          
+              // 2) マスタから一括取得（IN 句でまとめ取り）
+              const inClause = keys.map(k => `"${escQ(k)}"`).join(',');
+              const query = `${MASTER_KEY_FIELD} in (${inClause}) limit 500`;
+              let masterMap = new Map();
+              try {
+                const resp = await kintone.api(kintone.api.url('/k/v1/records', true), 'GET', {
+                  app: MASTER_APP_ID,
+                  query,
+                  fields: [MASTER_KEY_FIELD, MASTER_UNIT_FIELD]
+                });
+                (resp.records || []).forEach(rec => {
+                  const key = rec[MASTER_KEY_FIELD]?.value;
+                  const unit = N(rec[MASTER_UNIT_FIELD]?.value);
+                  if (key != null && unit != null) masterMap.set(String(key), unit);
+                });
+              } catch (e) {
+                console.warn('[K205 WARN] マスタ取得に失敗', e);
+                return ev; // 取得失敗時は比較せず保存（必要ならここで ev.error にして止めてもOK）
+              }
+          
+              // 3) 各行を比較
+              const lowers = [];
+              rows.forEach((row, i) => {
+                const nameOrKey = row.value?.[LOOKUP]?.value || `行${i + 1}`;
+                const base = masterMap.get(String(nameOrKey)); // ← LOOKUP値=マスタのキーという前提
+                const cur  = N(row.value?.[UNIT]?.value);
+                if (base != null && cur != null && cur < base) {
+                  lowers.push({ idx: i + 1, name: nameOrKey, base, cur });
+                }
+                console.log('[K205 INFO] submit-check', { row: i + 1, key: nameOrKey, base, cur });
+              });
+          
+              if (!lowers.length) return ev;
+          
+              const lines = lowers.map(x => `・${x.idx}行目「${x.name}」：マスタ ${x.base} → 入力 ${x.cur}`).join('\n');
+              const msg =
+                '注意：単価がマスタ単価を下回っています。\n\n' +
+                lines +
+                '\n\nこのまま保存してよろしいですか？\n\n' +
+                'OK：下回っていても保存する\nキャンセル：保存を中止する';
+          
+              if (!window.confirm(msg)) {
+                ev.error = '保存をキャンセルしました（下回り警告）。';
+                return ev;
+              }
+              return ev;
+            }
+          
+            // Promise/async対応のイベントハンドラ登録
+            kintone.events.on(['app.record.create.submit', 'app.record.edit.submit'], (ev) => {
+              const p = onSubmitAsync(ev);
+              // kintoneはPromiseを返すと非同期待機してくれる
+              return p;
+            });
+          })();
+          
+      })();
+
+      (function () {
+        // kintone 見積提示_工事管理からアクション転記BtoBBtoC.js
+
+        (function() {
+            'use strict';
+          
+            const STORAGE_KEY = 'estimateFromKoji';
+          
+            kintone.events.on('app.record.create.show', function(event) {
+              const raw = sessionStorage.getItem(STORAGE_KEY);
+              if (!raw) {
+                // 工事管理から来ていない通常の＋新規
+                return event;
+              }
+          
+              // 先に消す（2重反映防止）
+              sessionStorage.removeItem(STORAGE_KEY);
+          
+              let payload;
+              try {
+                payload = JSON.parse(raw);
+              } catch (e) {
+                console.error('[見積] 転記データのJSONパースに失敗', e, raw);
+                return event;
+              }
+          
+              console.log('[見積] 工事管理からの転記データ受信:', payload);
+          
+              const record = event.record;
+          
+              // ★ 新形式 { type, fields } / 旧形式 { 工事ID:..., 顧客名:... } の両対応
+              const fields = payload.fields || payload;
+          
+              Object.keys(fields).forEach(function(code) {
+                if (!record[code]) {
+                  console.warn('[見積] フィールドが見つからないためスキップ:', code);
+                  return;
+                }
+                record[code].value = fields[code];
+              });
+          
+              // 必要なら payload.type でBtoB/BtoC判定
+              // if (payload.type === '見積書を作成する(BtoB)' && record['BtoB_BtoC区分']) {
+              //   record['BtoB_BtoC区分'].value = 'BtoB';
+              // }
+          
+              // 他JSより後で確定
+              setTimeout(function() {
+                kintone.app.record.set({ record: record });
+                console.log('[見積] 転記後レコード:', record);
+              }, 0);
+          
+              return event;
+            });
+          
+          })();
+          
+      })();
+
+      (function () {
+        // kintone 見積提示_テーブル内_値引き値F_R2.js
+
+        /**
+ * 見積提示_テーブル内_値引き値F.js（フル・強制可視＆監視版）
+ * - 値引き入力（保存はマイナス）、+行追加でも値が消えない
+ * - 金額0でも詳細/印刷に値引きを表示
+ * - 透明化対策（color / -webkit-text-fill-color）+ 監視で即再適用
+ */
+
+(function(){
+    'use strict';
+  
+    const AMOUNT_HEADER_TEXT   = '金額';
+    const QUANTITY_HEADER_TEXT = '数量';
+    const DISCOUNT_HEADER_TEXT = '値引き';
+    const DISCOUNT_CODE        = '値引き値_見積_inT_js';
+  
+    const EVENTS = [
+      'app.record.create.show','app.record.edit.show',
+      'app.record.detail.show','app.record.print.show'
+    ];
+  
+    // ===== utils =====
+    function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+    const toNum = v => {
+      if (v == null) return NaN;
+      if (typeof v === 'number') return v;
+      const s = String(v).replace(/[^\d.\-]/g,'').replace(/,/g,'').trim();
+      if (!s) return NaN;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const fmt = v => { const n = toNum(v); if(!Number.isFinite(n)) return ''; return (n<0?'-':'') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  
+    // ===== 可視化・透明化対策 CSS =====
+    (function ensureVisibleCss(){
+      if (document.getElementById('__ug_discount_visible_css')) return;
+      const st = document.createElement('style');
+      st.id = '__ug_discount_visible_css';
+      st.textContent = `
+        #record-gaia .ug-discount-line {
+          opacity: 1 !important;
+          visibility: visible !important;
+          mix-blend-mode: normal !important;
+        }
+        #record-gaia .ug-discount-text {
+          color: #000 !important;
+          -webkit-text-fill-color: #000 !important;
+          opacity: 1 !important;
+          visibility: visible !important;
+          mix-blend-mode: normal !important;
+          text-indent: 0 !important;
+        }
+        #record-gaia .ug-discount-line input {
+          color: #333 !important;
+          -webkit-text-fill-color: #333 !important;
+          caret-color: #333 !important;
+          opacity: 1 !important;
+          background: #fff !important;
+          mix-blend-mode: normal !important;
+          filter: none !important;
+          text-shadow: none !important;
+        }
+        /* 親が display:none 等でも復元できるように */
+        .ug-discount-force-show, .ug-discount-force-show * {
+          display: block !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+          color: #000 !important;
+          -webkit-text-fill-color: #000 !important;
+          text-indent: 0 !important;
+          filter: none !important;
+          mix-blend-mode: normal !important;
+        }
+        td.ug-discount-force-show, th.ug-discount-force-show { display: table-cell !important; }
+        tr.ug-discount-force-show { display: table-row !important; }
+      `;
+      document.head.appendChild(st);
+    })();
+  
+    // numberスピン非表示＆IME抑止
+    (function ensureNoSpinCss(){
+      if (document.getElementById('__ug_nospin_css')) return;
+      const st = document.createElement('style');
+      st.id='__ug_nospin_css';
+      st.textContent = `
+        input.ug-num::-webkit-outer-spin-button,
+        input.ug-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input.ug-num[type=number] { -moz-appearance:textfield; }
+        input.ug-num { ime-mode: disabled; }
+      `;
+      document.head.appendChild(st);
+    })();
+  
+    const getApp = () => (kintone.app?.record?.get?.()) || null;
+    const setApp = (appObj) => { kintone.app?.record?.set?.(appObj); };
+  
+    function ensureStack(td){
+      let stack = td.querySelector('.ug-amount-stack');
+      if (stack) return stack;
+      stack = document.createElement('div');
+      stack.className = 'ug-amount-stack';
+      const orig = document.createElement('div');
+      orig.className = 'ug-amount-original';
+      while (td.firstChild) orig.appendChild(td.firstChild);
+      stack.appendChild(orig);
+      td.appendChild(stack);
+      return stack;
+    }
+  
+    function getCellByHeadIndex(tr, headIdx){
+      if (headIdx < 0 || !tr) return null;
+      let col = 0;
+      for (const td of Array.from(tr.cells)) {
+        const span = Number(td.colSpan || 1);
+        if (col <= headIdx && headIdx < col + span) return td;
+        col += span;
+      }
+      return null;
+    }
+  
+    function findSubtableElement(){
+      const tables = [...document.querySelectorAll('#record-gaia table, #print-gaia table, .print-area-gaia table')];
+      for (const tbl of tables) {
+        const ths = [...tbl.querySelectorAll('thead tr th')].map(th => (th.innerText||th.textContent||'').trim());
+        if (ths.length && ths.some(h => /金額/.test(h.replace(/\s+/g,'')))) {
+          if (tbl.tBodies && tbl.tBodies[0]) return tbl;
+        }
+      }
+      return null;
+    }
+  
+    function hideColumnByIdx(table, idx){
+      if (idx < 0) return;
+      const nth = idx + 1;
+      const uid = table.getAttribute('data-ug-uid') || ('ug_'+Math.random().toString(36).slice(2));
+      table.setAttribute('data-ug-uid', uid);
+      const styleId = '__ug_hide_'+uid+'_'+nth;
+      if (!document.getElementById(styleId)){
+        const st = document.createElement('style');
+        st.id = styleId;
+        st.textContent =
+          `#record-gaia table[data-ug-uid="${uid}"] thead tr th:nth-child(${nth}),`+
+          `#record-gaia table[data-ug-uid="${uid}"] tbody tr td:nth-child(${nth}){display:none!important;}`;
+        document.head.appendChild(st);
+      }
+    }
+  
+    // ===== main =====
+    function placeDiscount(ev){
+      const record = ev.record;
+      const mode =
+        ev.type.includes('create') ? 'create' :
+        ev.type.includes('edit')   ? 'edit'   :
+        ev.type.includes('detail') ? 'detail' : 'print';
+  
+      const subKey = Object.keys(record).find(k => record[k]?.type === 'SUBTABLE');
+      if (!subKey) return;
+      const rows = record[subKey].value || [];
+      if (!rows.length) return;
+  
+      const table = findSubtableElement();
+      if (!table || !table.tBodies || !table.tBodies[0]) return;
+  
+      const labels = Array.from(table.querySelectorAll('thead tr th'))
+        .map(th => (th.innerText||th.textContent||'').trim());
+      const amountIdx   = labels.findIndex(t => /金額/.test(t.replace(/\s+/g,'')));
+      const discountIdx = labels.findIndex(t => /値引き/.test(t.replace(/\s+/g,'')));
+      const qtyIdx      = labels.findIndex(t => /数量/.test(t.replace(/\s+/g,'')));
+      if (amountIdx < 0) return;
+  
+      hideColumnByIdx(table, discountIdx);
+  
+      const trs = Array.from(table.tBodies[0].rows);
+      trs.forEach((tr, i) => {
+        const tdAmount = getCellByHeadIndex(tr, amountIdx);
+        if (!tdAmount) return;
+        const stack = ensureStack(tdAmount);
+  
+        let line = stack.querySelector('.ug-discount-line');
+        if (!line){
+          line = document.createElement('div');
+          line.className = 'ug-discount-line';
+          stack.appendChild(line);
+        } else {
+          line.innerHTML = '';
+        }
+  
+        const rowObj = rows[i]?.value || {};
+        const curVal = rowObj[DISCOUNT_CODE]?.value ?? '';
+  
+        if (mode==='create' || mode==='edit'){
+          // 編集UI
+          const qtyCell  = (qtyIdx >= 0) ? getCellByHeadIndex(tr, qtyIdx) : null;
+          const qtyInput = qtyCell ? qtyCell.querySelector('input,textarea,select') : null;
+          const qtyOuter = qtyCell ? qtyCell.querySelector('.input-outer-cybozu') : null;
+  
+          line.style.setProperty('display', 'flex', 'important');
+          line.style.setProperty('align-items', 'center', 'important');
+          line.style.setProperty('gap', '4px', 'important');
+          line.style.setProperty('opacity','1','important');
+          line.style.setProperty('visibility','visible','important');
+  
+          const minusSign = document.createElement('span');
+          minusSign.textContent = '-';
+          minusSign.style.cssText = 'color: #333; font-size: 14px; font-weight: 600; flex-shrink: 0;';
+          line.appendChild(minusSign);
+  
+          let inp, outer;
+          if (!qtyOuter) {
+            inp = document.createElement('input');
+            line.appendChild(inp);
+          } else {
+            outer = document.createElement('span');
+            outer.className = qtyOuter.className || 'input-outer-cybozu';
+            outer.style.display = 'block';
+            outer.style.width   = '100%';
+            outer.style.flex    = '1';
+            inp = document.createElement('input');
+            outer.appendChild(inp);
+            line.appendChild(outer);
+          }
+  
+          inp.type = 'number';
+          [
+            ['color','#333'], ['-webkit-text-fill-color','#333'], ['caret-color','#333'],
+            ['opacity','1'], ['background-color','#fff'], ['mix-blend-mode','normal'],
+            ['filter','none'], ['text-shadow','none'], ['position','relative'], ['z-index','1']
+          ].forEach(([k,v])=>inp.style.setProperty(k, v, 'important'));
+  
+          inp.className = (qtyInput ? qtyInput.className : 'input-text-cybozu input-number-cybozu') + ' ug-num';
+          inp.setAttribute('inputmode','decimal');
+          inp.setAttribute('step','1');
+          inp.setAttribute('autocomplete','off');
+          inp.setAttribute('min', '0');
+          inp.setAttribute('max', '999999999');
+          inp.style.textAlign = 'right';
+          inp.style.width = '100%';
+  
+          const numValue = toNum(curVal);
+          if (Number.isFinite(numValue)) inp.value = String(Math.abs(numValue));
+  
+          if (qtyInput){
+            const cs = getComputedStyle(qtyInput);
+            [
+              'height','font','fontSize','lineHeight',
+              'paddingTop','paddingRight','paddingBottom','paddingLeft',
+              'borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth',
+              'borderTopStyle','borderRightStyle','borderBottomStyle','borderLeftStyle',
+              'borderTopColor','borderRightColor','borderBottomColor','borderLeftColor',
+              'borderRadius','boxSizing','boxShadow','backgroundColor','color'
+            ].forEach(k => { inp.style[k] = cs[k]; });
+          }
+  
+          const syncToRecord = () => {
+            const raw = inp.value.replace(/,/g,'').trim();
+            const num = Number(raw);
+            let val = '';
+            if (raw !== '' && Number.isFinite(num) && num > 0) val = String(-Math.abs(num));
+            else if (num === 0) val = '';
+            const app = kintone.app?.record?.get?.();
+            if (!app || !app.record) return;
+  
+            const subKeys = Object.keys(app.record).filter(k => app.record[k]?.type === 'SUBTABLE');
+            let targetKey = null;
+            for (const key of subKeys) {
+              const rows = app.record[key].value || [];
+              if (rows[i]?.value && (DISCOUNT_CODE in rows[i].value)) { targetKey = key; break; }
+              if (targetKey === null) targetKey = key;
+            }
+            if (!targetKey) return;
+  
+            const arr = app.record[targetKey].value || [];
+            if (!arr[i]) return;
+            if (!arr[i].value[DISCOUNT_CODE]) arr[i].value[DISCOUNT_CODE] = { type: 'NUMBER', value: '' };
+            arr[i].value[DISCOUNT_CODE].value = val;
+  
+            kintone.app.record.set(app);
+          };
+  
+          inp.addEventListener('input',  syncToRecord);
+          inp.addEventListener('change', syncToRecord);
+          inp.addEventListener('blur',   syncToRecord);
+          inp.addEventListener('keydown', (e) => {
+            const ctrl = e.ctrlKey || e.metaKey;
+            const allowed = ['Backspace','Delete','Tab','Escape','Enter','Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+            if (allowed.includes(e.key)) return;
+            if (ctrl && ['a','c','v','x','z','y'].includes(e.key.toLowerCase())) return;
+            if (e.key === '-' || e.key === 'Subtract') { e.preventDefault(); return; }
+            if (e.key === '.') { const cur = inp.value.replace(/,/g,''); if (cur.includes('.')) e.preventDefault(); return; }
+            if (/^\d$/.test(e.key)) return;
+            e.preventDefault();
+          });
+          inp.addEventListener('wheel', (e) => { if (document.activeElement === inp) e.preventDefault(); }, { passive:false });
+  
+        } else {
+          // ===== 詳細/印刷：テキスト表示 =====
+          let v = rowObj[DISCOUNT_CODE]?.value ?? '';
+  
+          // 値引き列からも拾うフォールバック
+          if (v === '' || v == null) {
+            const discCell = (discountIdx >= 0) ? getCellByHeadIndex(tr, discountIdx) : null;
+            if (discCell) {
+              const s = (discCell.innerText || discCell.textContent || '').trim();
+              if (s) v = s;
+            }
+          }
+  
+          const span = document.createElement('span');
+          span.className = 'ug-discount-text';
+          span.textContent = fmt(v);
+  
+          // 可視化（透明化も上書き）
+          [
+            ['display','block'], ['width','100%'], ['text-align','right'], ['box-sizing','border-box'],
+            ['color','#000'], ['-webkit-text-fill-color','#000'], ['opacity','1'], ['mix-blend-mode','normal']
+          ].forEach(([k,val]) => span.style.setProperty(k, val, 'important'));
+  
+          line.appendChild(span);
+  
+          const has = Number.isFinite(toNum(v)) && toNum(v) !== 0;
+          line.style.setProperty('display', has ? 'block' : 'none', 'important');
+        }
+      });
+    }
+  
+    function alignByMargins(){
+      const tbl = findSubtableElement();
+      if(!tbl || !tbl.tBodies || !tbl.tBodies[0]) return;
+  
+      const ths=[...tbl.querySelectorAll('thead tr th')];
+      const labels=ths.map(th=>(th.innerText||th.textContent||'').trim());
+      const aIdx=labels.findIndex(t=>/金額/.test(t.replace(/\s+/g,'')));
+      if(aIdx<0) return;
+  
+      [...tbl.tBodies[0].rows].forEach(tr=>{
+        const td= getCellByHeadIndex(tr, aIdx); if(!td) return;
+        const stack=td.querySelector('.ug-amount-stack');
+        const line =td.querySelector('.ug-discount-line');
+        if(!stack||!line) return;
+  
+        const ref = td.querySelector('.input-outer-cybozu')
+                 || td.querySelector('.control-value-gaia')
+                 || td.querySelector('input,textarea,select')
+                 || stack.firstElementChild || td;
+  
+        const rr=ref.getBoundingClientRect();
+        const sr=stack.getBoundingClientRect();
+        const ml=Math.max(0, Math.round(rr.left  - sr.left));
+        const mr=Math.max(0, Math.round(sr.right - rr.right));
+  
+        line.style.setProperty('margin-left',  ml+'px','important');
+        line.style.setProperty('margin-right', mr+'px','important');
+        line.style.setProperty('width','auto','important');
+        line.style.setProperty('max-width','none','important');
+        line.style.setProperty('box-sizing','border-box','important');
+      });
+    }
+  
+    function run(ev){
+      let tries = 0;
+      const tick = () => {
+        const ready = !!findSubtableElement();
+        if (!ready && (++tries) < 20) { setTimeout(tick, 50); return; }
+        placeDiscount(ev);
+        setTimeout(alignByMargins, 0);
+        // 初回：既存生成物にも色を強制
+        enforceAllDiscountColors();
+        // 念押しリトライ（DOM構築が遅いケース）
+        setTimeout(enforceAllDiscountColors, 50);
+        setTimeout(enforceAllDiscountColors, 150);
+        setTimeout(enforceAllDiscountColors, 350);
+      };
+      tick();
+    }
+  
+    // ====== ここが“監視して即再適用”のコア ======
+    let colorObserver = null;
+    function enforceColor(el){
+      if (!el) return;
+      el.style.setProperty('color', '#000', 'important');
+      el.style.setProperty('-webkit-text-fill-color', '#000', 'important');
+      el.style.setProperty('opacity', '1', 'important');
+      el.style.setProperty('mix-blend-mode', 'normal', 'important');
+      el.style.removeProperty('text-indent');
+    }
+    function isTransparent(el){
+      const cs = getComputedStyle(el);
+      return cs.color === 'rgba(0, 0, 0, 0)';
+    }
+    function enforceAllDiscountColors(){
+      document.querySelectorAll('.ug-discount-text').forEach(el => {
+        if (isTransparent(el)) enforceColor(el);
+        // 親が隠されても復帰
+        const td = el.closest('td'); const tr = el.closest('tr');
+        if (td && getComputedStyle(td).display === 'none') td.classList.add('ug-discount-force-show');
+        if (tr && getComputedStyle(tr).display === 'none') tr.classList.add('ug-discount-force-show');
+      });
+    }
+    function startColorObserver(){
+      stopColorObserver();
+      const root = document.getElementById('record-gaia') || document.body;
+      colorObserver = new MutationObserver((mutations)=>{
+        let need = false;
+        for (const m of mutations) {
+          if (m.type === 'attributes') {
+            const el = m.target;
+            if (el.classList?.contains('ug-discount-text')) {
+              if (isTransparent(el)) enforceColor(el);
+            }
+            need = true;
+          } else if (m.type === 'childList') {
+            need = true;
+          } else if (m.type === 'characterData') {
+            need = true;
+          }
+        }
+        if (need) enforceAllDiscountColors();
+      });
+      colorObserver.observe(root, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+        attributeFilter: ['style','class']
+      });
+    }
+    function stopColorObserver(){
+      if (colorObserver) { colorObserver.disconnect(); colorObserver = null; }
+    }
+  
+    // ===== イベント設定 =====
+    kintone.events.on(EVENTS, function(ev){
+      setTimeout(() => { run(ev); startColorObserver(); }, 100);
+      window.addEventListener('resize', ()=>setTimeout(alignByMargins, 0), {once:false});
+      return ev;
+    });
+  
+    // テーブル変更時に再描画
+    kintone.events.on([
+      'app.record.create.change.見積項目_T',
+      'app.record.edit.change.見積項目_T'
+    ], function(ev){
+      setTimeout(() => { run(ev); }, 100);
+      return ev;
+    });
+  
+    // 保存直前の最終同期
+    kintone.events.on(['app.record.create.submit','app.record.edit.submit'], function(ev){
+      try {
+        const record = ev.record;
+        const subKey = Object.keys(record).find(k => record[k]?.type === 'SUBTABLE');
+        if (!subKey) return ev;
+  
+        const tbl = findSubtableElement();
+        if (!tbl) return ev;
+  
+        const labels=[...tbl.querySelectorAll('thead tr th')].map(th=>(th.innerText||th.textContent||'').trim());
+        const amountIdx = labels.findIndex(t=>/金額/.test(t.replace(/\s+/g,'')));
+  
+        const rows = record[subKey].value || [];
+        const trs = [...tbl.tBodies[0].rows];
+  
+        trs.forEach((tr, i) => {
+          const tdAmount = getCellByHeadIndex(tr, amountIdx);
+          const line = tdAmount?.querySelector('.ug-discount-line');
+          const inp  = line?.querySelector('input');
+          if (!inp || !rows[i]) return;
+  
+          const raw = inp.value.replace(/,/g,'').trim();
+          const num = Number(raw);
+  
+          let val = '';
+          if (raw !== '' && Number.isFinite(num) && num > 0) {
+            val = String(-Math.abs(num)); // 必ずマイナス値
+          } else if (num === 0) {
+            val = ''; // 0は空として扱う
+          }
+  
+          if (!rows[i].value[DISCOUNT_CODE]) {
+            rows[i].value[DISCOUNT_CODE] = { type:'NUMBER', value:'' };
+          }
+          rows[i].value[DISCOUNT_CODE].value = val;
+        });
+  
+        return ev;
+      } catch(e){
+        console.warn('保存時の同期失敗', e);
+        return ev;
+      } finally {
+        // 監視は編集終了で不要に
+        stopColorObserver();
+      }
+    });
+  
+  })();
+  
+  (function(){
+    'use strict';
+    // 値引きフィールドを背面に配置するCSS上書き
+    const stId = '__ug_discount_back_css';
+    if (!document.getElementById(stId)) {
+      const st = document.createElement('style');
+      st.id = stId;
+      st.textContent = `
+        /* 値引き入力を背面に配置 */
+        #record-gaia .ug-num {
+          position: relative !important;
+          z-index: 0 !important;      /* ← 背面へ */
+          mix-blend-mode: multiply !important; /* 印刷時などの重なりも自然に */
+        }
+  
+        /* 値引きコンテナも下げる */
+        #record-gaia .ug-discount-line {
+          position: relative !important;
+          z-index: 0 !important;
+        }
+  
+        /* 金額セルスタック全体も調整（重なりを抑える） */
+        #record-gaia .ug-amount-stack {
+          position: relative !important;
+          z-index: 0 !important;
+        }
+      `;
+      document.head.appendChild(st);
+    }
+  })();
+(() => {
+  'use strict';
+
+  /*** 設定ここから（必要なら調整） ***/
+  const MASTER_APP_ID = 89;           // マスタアプリID
+  const THIS_APP_ID   = 87; // 199のはず。ゲストスペースなら別途対応
+  // 見積管理アプリ（87側）のフィールドコード
+  const F_USER_IN_199 = '営業担当者';         // ユーザー選択
+  const F_BRANCH_199  = '営業所';  // 営業所
+  const F_ADDR_199    = '営業所住所';  // 営業所住所
+
+  // マスタ（89側）のフィールドコード
+  const F_USER_IN_207 = '営業担当者';        // ユーザー選択（同じユーザーを保持）
+  const F_BRANCH_207  = '営業所';           // ドロップダウン
+  const F_ADDR_207    = '営業所住所'; // ドロップダウン（営業所住所）
+  /*** 設定ここまで ***/
+
+  // 文字列をクエリ用にエスケープ（" を \" に）
+  const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+
+  // マスタから 1 件取得（ユーザーコードで検索）
+  async function fetchMasterByUserCode(userCode) {
+    const query = `${F_USER_IN_207} in ("${esc(userCode)}") limit 1`;
+    const params = { app: MASTER_APP_ID, query };
+    const resp = await kintone.api(kintone.api.url('/k/v1/records.json', true), 'GET', params);
+    return resp.records && resp.records[0] ? resp.records[0] : null;
+  }
+
+  // 工事管理レコードに反映
+  function applyToCurrentRecord(eventRecord, masterRec) {
+    if (masterRec) {
+      eventRecord[F_BRANCH_199].value = masterRec[F_BRANCH_207]?.value ?? '';
+      eventRecord[F_ADDR_199].value   = masterRec[F_ADDR_207]?.value ?? '';
+    } else {
+      // 見つからなかったらクリア
+      eventRecord[F_BRANCH_199].value = '';
+      eventRecord[F_ADDR_199].value   = '';
+    }
+    kintone.app.record.set({ record: eventRecord });
+  }
+
+  // ユーザー選択の現在値からユーザーコードを取り出す（先頭のみ使用）
+  function getSelectedUserCode(eventRecord) {
+    const users = eventRecord[F_USER_IN_199]?.value;
+    if (!Array.isArray(users) || users.length === 0) return null;
+    // ユーザー選択の各要素は {code: "ログイン名", name: "表示名"} 形式
+    return users[0]?.code || null;
+  }
+
+  // 変更時のメイン処理
+  async function handleUserChange(e) {
+    try {
+      const userCode = getSelectedUserCode(e.record);
+      if (!userCode) {
+        applyToCurrentRecord(e.record, null);
+        return;
+      }
+      const masterRec = await fetchMasterByUserCode(userCode);
+      applyToCurrentRecord(e.record, masterRec);
+      if (!masterRec) {
+        // マスタ未登録時は軽く通知（必要なければ削除OK）
+        kintone.app.record.setFieldShown(F_BRANCH_199, true); // 触って再描画を促す保険
+        // kintoneのUIに出す場合は event.error でもOK（create/edit.showのとき）
+        // e.error = 'マスタに該当ユーザーが見つかりません。';
+      }
+    } catch (err) {
+      console.error('マスタ取得エラー', err);
+      // 必要ならエラー時のデフォルト挙動
+      // e.error = 'マスタ取得に失敗しました。ネットワークや権限を確認してください。';
+    }
+  }
+
+  // フォーム表示時（既存値があるときの自動反映）
+  kintone.events.on(
+    ['app.record.create.show', 'app.record.edit.show'],
+    async (e) => { await handleUserChange(e); return e; }
+  );
+
+  // ユーザー選択変更時（作成/編集/一覧インライン編集）
+  kintone.events.on(
+    [
+      `app.record.create.change.${F_USER_IN_199}`,
+      `app.record.edit.change.${F_USER_IN_199}`,
+      `app.record.index.edit.change.${F_USER_IN_199}`
+    ],
+    async (e) => { await handleUserChange(e); return e; }
+  );
+
+})();
+  
+      })();
+
+      (function () {
+        // kintone 見積提示_ユーザードロップダウン自動入力_R.js
+        (() => {
+            'use strict';
+          
+            /*** 設定ここから（必要なら調整） ***/
+            const MASTER_APP_ID = 89;           // マスタアプリID
+            const THIS_APP_ID   = 87; // 199のはず。ゲストスペースなら別途対応
+            // 見積管理アプリ（87側）のフィールドコード
+            const F_USER_IN_199 = '営業担当者';         // ユーザー選択
+            const F_BRANCH_199  = '営業所';  // 営業所
+            const F_ADDR_199    = '営業所住所';  // 営業所住所
+          
+            // マスタ（89側）のフィールドコード
+            const F_USER_IN_207 = '営業担当者';        // ユーザー選択（同じユーザーを保持）
+            const F_BRANCH_207  = '営業所';           // ドロップダウン
+            const F_ADDR_207    = '営業所住所'; // ドロップダウン（営業所住所）
+            /*** 設定ここまで ***/
+          
+            // 文字列をクエリ用にエスケープ（" を \" に）
+            const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          
+            // マスタから 1 件取得（ユーザーコードで検索）
+            async function fetchMasterByUserCode(userCode) {
+              const query = `${F_USER_IN_207} in ("${esc(userCode)}") limit 1`;
+              const params = { app: MASTER_APP_ID, query };
+              const resp = await kintone.api(kintone.api.url('/k/v1/records.json', true), 'GET', params);
+              return resp.records && resp.records[0] ? resp.records[0] : null;
+            }
+          
+            // 工事管理レコードに反映
+            function applyToCurrentRecord(eventRecord, masterRec) {
+              if (masterRec) {
+                eventRecord[F_BRANCH_199].value = masterRec[F_BRANCH_207]?.value ?? '';
+                eventRecord[F_ADDR_199].value   = masterRec[F_ADDR_207]?.value ?? '';
+              } else {
+                // 見つからなかったらクリア
+                eventRecord[F_BRANCH_199].value = '';
+                eventRecord[F_ADDR_199].value   = '';
+              }
+              kintone.app.record.set({ record: eventRecord });
+            }
+          
+            // ユーザー選択の現在値からユーザーコードを取り出す（先頭のみ使用）
+            function getSelectedUserCode(eventRecord) {
+              const users = eventRecord[F_USER_IN_199]?.value;
+              if (!Array.isArray(users) || users.length === 0) return null;
+              // ユーザー選択の各要素は {code: "ログイン名", name: "表示名"} 形式
+              return users[0]?.code || null;
+            }
+          
+            // 変更時のメイン処理
+            async function handleUserChange(e) {
+              try {
+                const userCode = getSelectedUserCode(e.record);
+                if (!userCode) {
+                  applyToCurrentRecord(e.record, null);
+                  return;
+                }
+                const masterRec = await fetchMasterByUserCode(userCode);
+                applyToCurrentRecord(e.record, masterRec);
+                if (!masterRec) {
+                  // マスタ未登録時は軽く通知（必要なければ削除OK）
+                  kintone.app.record.setFieldShown(F_BRANCH_199, true); // 触って再描画を促す保険
+                  // kintoneのUIに出す場合は event.error でもOK（create/edit.showのとき）
+                  // e.error = 'マスタに該当ユーザーが見つかりません。';
+                }
+              } catch (err) {
+                console.error('マスタ取得エラー', err);
+                // 必要ならエラー時のデフォルト挙動
+                // e.error = 'マスタ取得に失敗しました。ネットワークや権限を確認してください。';
+              }
+            }
+          
+            // フォーム表示時（既存値があるときの自動反映）
+            kintone.events.on(
+              ['app.record.create.show', 'app.record.edit.show'],
+              async (e) => { await handleUserChange(e); return e; }
+            );
+          
+            // ユーザー選択変更時（作成/編集/一覧インライン編集）
+            kintone.events.on(
+              [
+                `app.record.create.change.${F_USER_IN_199}`,
+                `app.record.edit.change.${F_USER_IN_199}`,
+                `app.record.index.edit.change.${F_USER_IN_199}`
+              ],
+              async (e) => { await handleUserChange(e); return e; }
+            );
+          
+          })();
+          
+      })();
+
+  
+  })();

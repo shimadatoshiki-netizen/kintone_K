@@ -1,0 +1,27 @@
+{
+    "appId": 289,
+    "appName": "見積り",
+    "appDir": "289_見積り",
+    "env": "dev",
+    "target": "print-only-replace",
+    "removeDesktopJsByName": [
+      "kintone 見積提示_印刷時文字列以降非表示.js",
+      "kintone 見積提示_印刷時文字列以降非表示_2.js",
+      "kintone 見積提示_押印切替ボタン.js",
+      "kintone 見積提示_印鑑位置_R.js",
+      "pc-print.js"
+    ],
+    "removeDesktopCssByName": [
+      "kintone見積提示アプリ_ユーザー画像消し.css",
+      "kintone見積提示_ユーザー文字色水色→黒.css",
+      "kintone見積提示_ユーザー文字色水色→黒（テーブル内）.css",
+      "kintone見積提示_BtoBBtoC非表示.css",
+      "pc-print.css"
+    ],
+    "addDesktopJsFromSrc": [
+      "src/pc-print.js"
+    ],
+    "addDesktopCssFromSrc": [
+      "src/pc-print.css"
+    ]
+  }

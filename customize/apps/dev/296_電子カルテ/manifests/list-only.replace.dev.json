@@ -1,0 +1,15 @@
+{
+  "appId": 296,
+  "appName": "電子カルテ",
+  "appDir": "296_電子カルテ",
+  "env": "dev",
+  "target": "list-only-replace",
+  "removeDesktopJsByName": [
+    "kintone カルテ検索.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-list.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

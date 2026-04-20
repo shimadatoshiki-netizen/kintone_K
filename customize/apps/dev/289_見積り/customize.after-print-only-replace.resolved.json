@@ -1,0 +1,55 @@
+{
+  "app": 289,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260420161441E7C37029F4874AF2BFBB8EA8F9DBC038291",
+          "name": "pc-detail.js",
+          "contentType": "application/octet-stream",
+          "size": "14232"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260420161446029FA108BF464FE5B938580ACAE88DAB254",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "107298"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-print.js",
+        "file": {
+          "fileKey": "4822d004-63be-4558-beca-dc4f05a5d0d0"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260420161441149FA54A32CB4D35AD8C5D1ABD02272B085",
+          "name": "pc-detail.css",
+          "contentType": "application/octet-stream",
+          "size": "46849"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-print.css",
+        "file": {
+          "fileKey": "393dbd28-f944-4b84-97d1-14d0c47626ba"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

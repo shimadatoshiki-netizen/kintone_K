@@ -1,0 +1,16 @@
+{
+    "appId": 290,
+    "appName": "点検・アフター",
+    "appDir": "290_点検・アフター",
+    "env": "dev",
+    "target": "main-only-replace",
+    "removeDesktopJsByName": [
+      "kintone 連続登録(アクション含む)点検.js",
+      "kintone 日付変換(テーブル外).js"
+    ],
+    "removeDesktopCssByName": [],
+    "addDesktopJsFromSrc": [
+      "src/pc-main.js"
+    ],
+    "addDesktopCssFromSrc": []
+  }

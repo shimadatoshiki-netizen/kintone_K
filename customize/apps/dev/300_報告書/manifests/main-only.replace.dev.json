@@ -1,0 +1,16 @@
+{
+    "appId": 300,
+    "appName": "報告書",
+    "appDir": "300_報告書",
+    "env": "dev",
+    "target": "main-only-replace",
+    "removeDesktopJsByName": [
+      "kintone 工事報告書提示_写真添付.js",
+      "kintone 工事報告書提示_施工内容文字列同期.js"
+    ],
+    "removeDesktopCssByName": [],
+    "addDesktopJsFromSrc": [
+      "src/pc-main.js"
+    ],
+    "addDesktopCssFromSrc": []
+  }

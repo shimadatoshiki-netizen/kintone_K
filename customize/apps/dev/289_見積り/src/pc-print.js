@@ -1,0 +1,360 @@
+(function () {
+    'use strict';
+   /*
+    統合元:
+    - kintone 見積提示_印刷時文字列以降非表示.js
+    - kintone 見積提示_印刷時文字列以降非表示_2.js
+    - kintone 見積提示_押印切替ボタン.js
+    - kintone 見積提示_印鑑位置_R.js
+  */
+    console.log('pc-print.js loaded');
+  
+    // =========================
+    // 元: kintone 見積提示_印刷時文字列以降非表示.js
+    // =========================
+  
+    (function () {
+        'use strict';
+      
+        const SPLIT_FIELD = 'print_separator';
+      
+        /*** 1) 編集・新規・詳細で split フィールド自体を非表示 ***/
+        kintone.events.on([
+          'app.record.create.show',
+          'app.record.edit.show',
+          'app.record.detail.show'
+        ], function (event) {
+          try { kintone.app.record.setFieldShown(SPLIT_FIELD, false); } catch (e) {}
+          return event;
+        });
+      
+        /*** 2) 印刷プレビューでは split 以降を全て非表示（区切り自身も含む） ***/
+        function flattenLayout(layout, out = []) {
+          for (const block of layout) {
+            switch (block.type) {
+              case 'ROW':
+                for (const col of block.fields) {
+                  if (col.type === 'SUBTABLE') {
+                    out.push(col.code);
+                    for (const sub of col.fields) out.push(sub.code);
+                  } else if (col.type === 'GROUP') {
+                    if (col.layout) flattenLayout(col.layout, out);
+                  } else if (col.code) {
+                    out.push(col.code);
+                  }
+                }
+                break;
+              case 'GROUP':
+                if (block.layout) flattenLayout(block.layout, out);
+                break;
+              case 'SUBTABLE':
+                out.push(block.code);
+                for (const sub of block.fields) out.push(sub.code);
+                break;
+              default:
+                break;
+            }
+          }
+          return out;
+        }
+      
+        function hideFields(codes) {
+          for (const code of codes) {
+            try { kintone.app.record.setFieldShown(code, false); } catch (e) {}
+          }
+        }
+      
+        kintone.events.on('app.record.print.show', async function (event) {
+          const app = kintone.app.getId();
+          if (!app) return event;
+      
+          // 念のため区切り自身もまず非表示
+          try { kintone.app.record.setFieldShown(SPLIT_FIELD, false); } catch (e) {}
+      
+          try {
+            const res = await kintone.api(kintone.api.url('/k/v1/app/form/layout', true), 'GET', { app });
+            const ordered = flattenLayout(res.layout || []);
+            const splitIdx = ordered.indexOf(SPLIT_FIELD);
+      
+            if (splitIdx >= 0) {
+              hideFields(ordered.slice(splitIdx)); // 区切り以降すべて（区切り自身含む）
+            } else {
+              // 保険：event.recordの順で
+              const recordCodes = Object.keys(event.record || {});
+              const idx = recordCodes.indexOf(SPLIT_FIELD);
+              if (idx >= 0) hideFields(recordCodes.slice(idx));
+            }
+      
+            // さらに保険：Split=59 指定があるなら 59番目以降も消す（0始まりで58以降）
+            if (ordered.length >= 59) hideFields(ordered.slice(58));
+          } catch (e) {
+            // レイアウト取得失敗時の保険
+            const recordCodes = Object.keys(event.record || {});
+            const idx = recordCodes.indexOf(SPLIT_FIELD);
+            if (idx >= 0) hideFields(recordCodes.slice(idx));
+          }
+      
+          return event;
+        });
+      })();
+        
+  
+    // =========================
+    // 元: kintone 見積提示_印刷時文字列以降非表示_2.js
+    // =========================
+  
+    (function () {
+        'use strict';
+      
+        const EXACT_LABELS = new Set([
+          '※以降は印刷画面で非表示',
+          '●販売価格算出',
+          '●諸雑費等 算出',
+          '●粗利益/粗利益率 算出',
+          '（コミッション無）',
+          '（コミッション有）',
+          '算出根拠：税抜きの売上－（人件費+紹介料+薬剤費+保険代+車代+ベイトシステム代+交通費+付属コミッション）×4％or10％or15％＝粗利',
+          '粗利（円） ＝C−E',
+          '粗利（円） ＝C−F',
+          '粗利率（%） ＝（C−E） ÷ C × 100'
+        ]);
+        const ALLOWED_TAGS = new Set(['DIV','FONT','B','P','LABEL','TD','TH']);
+        const norm = s => (s||'').replace(/\s+/g,' ').replace(/\u00A0/g,' ').replace(/\u3000/g,' ').trim();
+      
+        function allDocs() {
+          const arr = [document];
+          document.querySelectorAll('iframe').forEach(ifr=>{ try{ if(ifr.contentDocument) arr.push(ifr.contentDocument); }catch(e){} });
+          return arr;
+        }
+      
+        kintone.events.on('app.record.print.show', function (event) {
+          let hidden = 0;
+          allDocs().forEach(doc=>{
+            doc.querySelectorAll('div, font, b, p, label, td, th').forEach(el=>{
+              if (el.closest('[data-field-code]')) return;
+              if (el.querySelector('[data-field-code]')) return;
+              if (!ALLOWED_TAGS.has(el.tagName)) return;
+      
+              const text = norm(el.textContent);
+              if (!text || !EXACT_LABELS.has(text)) return;
+      
+              // 要素単体のみ非表示（親を消さない）
+              el.style.setProperty('display','none','important');
+              hidden++;
+            });
+          });
+          console.log('[K205 DEBUG] hidden labels (persist exact)=', hidden);
+          return event;
+        });
+      })();
+        
+  
+    // =========================
+    // 元: kintone 見積提示_押印切替ボタン.js
+    // =========================
+  
+    (function () {
+        'use strict';
+      
+        const TARGET_LABEL_TEXT = '代表取締役　國方 浩二';
+        const SEAL_ID = 'k205-seal-img';
+        const SPACE_CODE = 'seal_button';
+        const STATE_KEY = 'k205_seal_state'; // '1'=ON, '0'=OFF
+      
+        function normalize(s) {
+          return (s || '')
+            .replace(/\s+/g, ' ')
+            .replace(/　/g, ' ')
+            .trim();
+        }
+      
+        function findElementByText(root, targetText) {
+          const target = normalize(targetText);
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            const t = normalize(node.textContent);
+            if (t === target) return node;
+          }
+          return null;
+        }
+      
+        function readState() {
+          const v = sessionStorage.getItem(STATE_KEY);
+          return (v === null) ? true : (v === '1');
+        }
+      
+        function writeState(isOn) {
+          sessionStorage.setItem(STATE_KEY, isOn ? '1' : '0');
+        }
+      
+        function getSealEl() {
+          return document.getElementById(SEAL_ID);
+        }
+      
+        function applyPrintState(isOn) {
+          const seal = getSealEl();
+          if (!seal) return;
+          seal.style.setProperty('display', isOn ? 'block' : 'none', 'important');
+        }
+      
+        function clearPrintState() {
+          const seal = getSealEl();
+          if (!seal) return;
+          seal.style.setProperty('display', 'none', 'important');
+        }
+      
+        function attachSeal() {
+          if (document.getElementById(SEAL_ID)) return true;
+      
+          const el = findElementByText(document.body, TARGET_LABEL_TEXT);
+          if (!el) return false;
+      
+          el.classList.add('k205-seal-anchor');
+      
+          const seal = document.createElement('div');
+          seal.id = SEAL_ID;
+          seal.className = 'k205-seal-img';
+      
+          el.appendChild(seal);
+          return true;
+        }
+      
+        function setButtonStyle(btn, isOn) {
+          btn.textContent = isOn ? '🟢 電子印：ON' : '⚪ 電子印：OFF';
+          btn.style.padding = '6px 12px';
+          btn.style.borderRadius = '6px';
+          btn.style.cursor = 'pointer';
+          btn.style.border = '1px solid #999';
+          btn.style.background = isOn ? '#4CAF50' : '#ddd';
+          btn.style.color = isOn ? '#fff' : '#000';
+        }
+      
+        function mountPrintButton() {
+          const space = kintone.app.record.getSpaceElement(SPACE_CODE);
+          if (!space) return;
+      
+          space.innerHTML = '';
+      
+          let isOn = readState();
+      
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'k205-seal-toggle-btn';
+          setButtonStyle(btn, isOn);
+      
+          btn.addEventListener('click', function () {
+            isOn = !isOn;
+            writeState(isOn);
+            applyPrintState(isOn);
+            setButtonStyle(btn, isOn);
+          });
+      
+          space.appendChild(btn);
+        }
+      
+        function retryInit(maxTry, intervalMs) {
+          let count = 0;
+          const timer = setInterval(function () {
+            count += 1;
+      
+            const attached = attachSeal();
+            const spaceReady = !!kintone.app.record.getSpaceElement(SPACE_CODE);
+      
+            if (attached && spaceReady) {
+              clearInterval(timer);
+      
+              const isOn = readState();
+              mountPrintButton();
+              applyPrintState(isOn);
+            }
+      
+            if (count >= maxTry) {
+              clearInterval(timer);
+            }
+          }, intervalMs);
+        }
+      
+        kintone.events.on([
+          'app.record.detail.show',
+          'app.record.create.show',
+          'app.record.edit.show'
+        ], function (event) {
+          const oldSeal = document.getElementById(SEAL_ID);
+          if (oldSeal) oldSeal.remove();
+      
+          const space = kintone.app.record.getSpaceElement(SPACE_CODE);
+          if (space) space.innerHTML = '';
+      
+          return event;
+        });
+      
+        kintone.events.on('app.record.print.show', function (event) {
+          retryInit(30, 300);
+          return event;
+        });
+      
+      })();
+     // =========================
+    // 元: kintone 見積提示_印鑑位置_R.js
+    // =========================
+    (function () {
+        'use strict';
+      
+        const TARGET_LABEL_TEXT = '代表取締役　國方 浩二';
+        const SEAL_ID = 'k205-seal-img';
+      
+        function normalize(s) {
+          return (s || '')
+            .replace(/\s+/g, ' ')
+            .replace(/　/g, ' ')
+            .trim();
+        }
+      
+        function findElementByText(root, targetText) {
+          const target = normalize(targetText);
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT, null);
+          let node;
+          while ((node = walker.nextNode())) {
+            const t = normalize(node.textContent);
+            if (t === target) return node;
+          }
+          return null;
+        }
+      
+        function attachSeal() {
+          if (document.getElementById(SEAL_ID)) return true;
+      
+          const el = findElementByText(document.body, TARGET_LABEL_TEXT);
+          if (!el) return false;
+      
+          const anchor = el;
+          anchor.classList.add('k205-seal-anchor');
+      
+          const seal = document.createElement('div');
+          seal.id = SEAL_ID;
+          seal.className = 'k205-seal-img';
+      
+          anchor.appendChild(seal);
+          return true;
+        }
+      
+        function retryAttach(maxTry, intervalMs) {
+          let count = 0;
+          const timer = setInterval(function () {
+            count += 1;
+            if (attachSeal() || count >= maxTry) {
+              clearInterval(timer);
+            }
+          }, intervalMs);
+        }
+      
+        // 印刷画面でだけ印鑑を生成
+        kintone.events.on('app.record.print.show', function (event) {
+          retryAttach(30, 300);
+          return event;
+        });
+      
+      })();
+
+  })();
