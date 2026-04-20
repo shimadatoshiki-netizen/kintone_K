@@ -6,7 +6,7 @@
      */
   
     // ★ 見積提示アプリのアプリID
-    const EST_APP_ID = 141; // ←実際のIDに変更
+    const EST_APP_ID = 289; // ←実際のIDに変更
   
     // ★ プロセス管理のステータス名
     const TARGET_STATUS = '現地調査済み';

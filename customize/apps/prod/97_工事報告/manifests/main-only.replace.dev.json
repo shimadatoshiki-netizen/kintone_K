@@ -1,0 +1,23 @@
+{
+  "appId": 294,
+  "appName": "工事報告",
+  "appDir": "294_工事報告",
+  "env": "dev",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [
+    "kintone 工事管理_請求金額入力時 警告ダイアログ.js",
+    "kintone 工事管理_入金テーブル.js",
+    "kintone 工事管理_請求パターン.js",
+    "kintone 工事管理_予実テーブル編集.js",
+    "kintone 工事管理_工事予定テーブル日時変換.js",
+    "kintone 工事管理_請求締め日+着日 自動計算.js",
+    "kintone 工事管理_保証テーブル内プルダウン数値化.js",
+    "kintone 工事管理_コミッション_仮プルダウン数値化.js",
+    "kintone 工事管理_コミッションプルダウン数値化.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

@@ -1,0 +1,25 @@
+{
+  "appId": 141,
+  "appName": "見積り",
+    "appDir": "289_見積り",
+    "env": "dev",
+  "target": "detail-only-replace",
+  "removeDesktopJsByName": [
+      "kintone 見積提示_文字サイズ・位置変更_R.js",
+    "kintone 見積提示_枠消し+下線_R.js",
+    "kintone 見積提示_お値引き非表示_R.js",
+    "kintone 見積提示_印鑑位置_R.js",
+      "kintone 見積提示_お値引き赤色（）_R.js"
+  ],
+  "removeDesktopCssByName": [
+      "kintone見積提示アプリ_枠消し＋下線2.css",
+    "kintone見積提示_印鑑_R.css",
+      "kintone見積提示アプリ_お値引き赤色（）.css"
+  ],
+  "addDesktopJsFromSrc": [
+    "src/pc-detail.js"
+  ],
+  "addDesktopCssFromSrc": [
+    "src/pc-detail.css"
+  ]
+}

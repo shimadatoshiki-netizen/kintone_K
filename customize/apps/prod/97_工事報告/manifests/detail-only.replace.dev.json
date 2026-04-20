@@ -1,0 +1,16 @@
+{
+  "appId": 294,
+  "appName": "工事報告",
+  "appDir": "294_工事報告",
+  "env": "dev",
+  "target": "detail-only-replace",
+  "removeDesktopJsByName": [
+    "kintone 工事管理_見積アクションボタン乗っ取りBtoBBtoC.js",
+    "kintone 工事管理_テーブルHTML.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-detail.js"
+  ],
+  "addDesktopCssFromSrc": []
+}
