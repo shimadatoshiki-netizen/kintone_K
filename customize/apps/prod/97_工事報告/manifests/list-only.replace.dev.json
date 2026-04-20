@@ -1,8 +1,8 @@
 {
-  "appId": 294,
+  "appId": 97,
   "appName": "工事報告",
   "appDir": "294_工事報告",
-  "env": "dev",
+  "env": "prod",
   "target": "list-only-replace",
   "removeDesktopJsByName": [
     "kintone 工事管理_検索テーブル.js"

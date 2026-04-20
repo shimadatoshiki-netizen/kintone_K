@@ -57,6 +57,11 @@ IIFEはそのまま使う
 
 
 ■ 5. 反映
+
+npm run deploy:all:dev
+
+npm run deploy:all:prod
+
 prepare
 node scripts/prepare-customize-replacement.mjs dev XXX_アプリ名/manifests/detail-only.replace.dev.json
 apply

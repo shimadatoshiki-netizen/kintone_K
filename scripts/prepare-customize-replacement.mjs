@@ -14,8 +14,8 @@ const BASE_URL = process.env.KINTONE_BASE_URL;
 const USERNAME = process.env.KINTONE_USERNAME;
 const PASSWORD = process.env.KINTONE_PASSWORD;
 
-const APPS_DEV_DIR = path.join(ROOT, "customize", "apps", "dev");
-const MANIFEST_PATH = path.join(APPS_DEV_DIR, MANIFEST_ARG);
+const APPS_DIR = path.join(ROOT, "customize", "apps", ENV_NAME);
+const MANIFEST_PATH = path.join(APPS_DIR, MANIFEST_ARG);
 
 function authHeader() {
   return Buffer.from(`${USERNAME}:${PASSWORD}`).toString("base64");
@@ -114,6 +114,10 @@ function buildOutputPath(appDir, target) {
 }
 
 async function main() {
+  if (!MANIFEST_ARG) {
+    throw new Error("manifest の相対パスを指定してください。");
+  }
+
   if (!fs.existsSync(MANIFEST_PATH)) {
     throw new Error(`manifest が見つかりません: ${MANIFEST_PATH}`);
   }
@@ -130,7 +134,7 @@ async function main() {
     throw new Error("manifest に appDir がありません。");
   }
 
-  const appDir = path.join(APPS_DEV_DIR, appDirName);
+  const appDir = path.join(APPS_DIR, appDirName);
 
   if (!fs.existsSync(appDir)) {
     throw new Error(`appDir が見つかりません: ${appDir}`);

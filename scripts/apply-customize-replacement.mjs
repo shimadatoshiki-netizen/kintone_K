@@ -10,7 +10,7 @@ const ENV_NAME = process.argv[2] || "dev";
 const MANIFEST_ARG = process.argv[3];
 
 if (!MANIFEST_ARG) {
-  console.error("使い方: node scripts/apply-customize-replacement.mjs <env> <manifestRelativePathFromAppsDev>");
+  console.error("使い方: node scripts/apply-customize-replacement.mjs <env> <manifestRelativePathFromAppsEnv>");
   process.exit(1);
 }
 
@@ -26,8 +26,8 @@ if (!BASE_URL || !USERNAME || !PASSWORD) {
   process.exit(1);
 }
 
-const APPS_DEV_DIR = path.join(ROOT, "customize", "apps", "dev");
-const MANIFEST_PATH = path.join(APPS_DEV_DIR, MANIFEST_ARG);
+const APPS_DIR = path.join(ROOT, "customize", "apps", ENV_NAME);
+const MANIFEST_PATH = path.join(APPS_DIR, MANIFEST_ARG);
 
 function authHeaders(extra = {}) {
   return {
@@ -114,7 +114,7 @@ async function main() {
     throw new Error("manifest に appDir がありません。");
   }
 
-  const appDir = path.join(APPS_DEV_DIR, appDirName);
+  const appDir = path.join(APPS_DIR, appDirName);
 
   if (!fs.existsSync(appDir)) {
     throw new Error(`appDir が見つかりません: ${appDir}`);

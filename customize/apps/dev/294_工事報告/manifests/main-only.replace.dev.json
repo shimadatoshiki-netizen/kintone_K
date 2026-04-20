@@ -1,7 +1,7 @@
 {
   "appId": 294,
   "appName": "工事報告",
-  "appDir": "294_工事報告",
+  "appDir": "workreport",
   "env": "dev",
   "target": "main-only-replace",
   "removeDesktopJsByName": [
