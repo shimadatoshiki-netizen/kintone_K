@@ -5,6 +5,7 @@
   "scripts": {
     "export:dev": "node scripts/export-all-apps.mjs --env=dev",
     "export:prod": "node scripts/export-all-apps.mjs --env=prod",
+
     "build:ai:dev": "node scripts/build-ai-light.mjs --env=dev",
     "build:ai:prod": "node scripts/build-ai-light.mjs --env=prod",
     "build:search:dev": "node scripts/build-search-fields.mjs --env=dev",
@@ -13,32 +14,50 @@
     "build:customize:prod": "node scripts/build-customize-inventory.mjs --env=prod",
     "build:inventory:dev": "node scripts/build-customize-inventory-full.mjs --env=dev",
     "build:inventory:prod": "node scripts/build-customize-inventory-full.mjs --env=prod",
+
     "build:replace:289:dev": "node scripts/build-replaced-customize.mjs --env=dev --app=289_見積り --target=print-only",
+
     "prepare:dev:estimate:print": "node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/print-only.replace.dev.json",
     "apply:dev:estimate:print": "node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/print-only.replace.dev.json",
     "deploy:dev:estimate:print": "npm run prepare:dev:estimate:print && npm run apply:dev:estimate:print",
+
     "prepare:dev:estimate:main": "node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/main-only.replace.dev.json",
-"apply:dev:estimate:main": "node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/main-only.replace.dev.json",
-"deploy:dev:estimate:main": "npm run prepare:dev:estimate:main && npm run apply:dev:estimate:main",
-"prepare:dev:estimate:detail": "node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json",
-"apply:dev:estimate:detail": "node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json",
-"deploy:dev:estimate:detail": "npm run prepare:dev:estimate:detail && npm run apply:dev:estimate:detail",
-"prepare:dev:report:list": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json",
-"apply:dev:report:list": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json",
-"deploy:dev:report:list": "npm run prepare:dev:report:list && npm run apply:dev:report:list",
-"prepare:dev:report:main": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json",
-"apply:dev:report:main": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json",
-"deploy:dev:report:main": "npm run prepare:dev:report:main && npm run apply:dev:report:main",
-"prepare:dev:report:detail": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json",
-"apply:dev:report:detail": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json",
-"deploy:dev:report:detail": "npm run prepare:dev:report:detail && npm run apply:dev:report:detail",
-"prepare:dev:karte:main": "node scripts/prepare-customize-replacement.mjs dev 296_電子カルテ/manifests/main-only.replace.dev.json",
-"apply:dev:karte:main": "node scripts/apply-customize-replacement.mjs dev 296_電子カルテ/manifests/main-only.replace.dev.json",
-"deploy:dev:karte:main": "npm run prepare:dev:karte:main && npm run apply:dev:karte:main",
-"prepare:dev:karte:list": "node scripts/prepare-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json",
-"apply:dev:karte:list": "node scripts/apply-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json",
-"deploy:dev:karte:list": "npm run prepare:dev:karte:list && npm run apply:dev:karte:list",
-"diff:env": "node scripts/diff-dev-prod.mjs"
+    "apply:dev:estimate:main": "node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/main-only.replace.dev.json",
+    "deploy:dev:estimate:main": "npm run prepare:dev:estimate:main && npm run apply:dev:estimate:main",
+
+    "prepare:dev:estimate:detail": "node scripts/prepare-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json",
+    "apply:dev:estimate:detail": "node scripts/apply-customize-replacement.mjs dev 289_見積り/manifests/detail-only.replace.dev.json",
+    "deploy:dev:estimate:detail": "npm run prepare:dev:estimate:detail && npm run apply:dev:estimate:detail",
+
+    "prepare:dev:workreport:list": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json",
+    "apply:dev:workreport:list": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/list-only.replace.dev.json",
+    "deploy:dev:workreport:list": "npm run prepare:dev:workreport:list && npm run apply:dev:workreport:list",
+
+    "prepare:dev:workreport:main": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json",
+    "apply:dev:workreport:main": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/main-only.replace.dev.json",
+    "deploy:dev:workreport:main": "npm run prepare:dev:workreport:main && npm run apply:dev:workreport:main",
+
+    "prepare:dev:workreport:detail": "node scripts/prepare-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json",
+    "apply:dev:workreport:detail": "node scripts/apply-customize-replacement.mjs dev 294_工事報告/manifests/detail-only.replace.dev.json",
+    "deploy:dev:workreport:detail": "npm run prepare:dev:workreport:detail && npm run apply:dev:workreport:detail",
+
+    "prepare:dev:report:main": "node scripts/prepare-customize-replacement.mjs dev 300_報告書/manifests/main-only.replace.dev.json",
+    "apply:dev:report:main": "node scripts/apply-customize-replacement.mjs dev 300_報告書/manifests/main-only.replace.dev.json",
+    "deploy:dev:report:main": "npm run prepare:dev:report:main && npm run apply:dev:report:main",
+
+    "prepare:dev:aftercare:main": "node scripts/prepare-customize-replacement.mjs dev 290_点検・アフター/manifests/main-only.replace.dev.json",
+    "apply:dev:aftercare:main": "node scripts/apply-customize-replacement.mjs dev 290_点検・アフター/manifests/main-only.replace.dev.json",
+    "deploy:dev:aftercare:main": "npm run prepare:dev:aftercare:main && npm run apply:dev:aftercare:main",
+
+    "prepare:dev:karte:main": "node scripts/prepare-customize-replacement.mjs dev 296_電子カルテ/manifests/main-only.replace.dev.json",
+    "apply:dev:karte:main": "node scripts/apply-customize-replacement.mjs dev 296_電子カルテ/manifests/main-only.replace.dev.json",
+    "deploy:dev:karte:main": "npm run prepare:dev:karte:main && npm run apply:dev:karte:main",
+
+    "prepare:dev:karte:list": "node scripts/prepare-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json",
+    "apply:dev:karte:list": "node scripts/apply-customize-replacement.mjs dev 296_電子カルテ/manifests/list-only.replace.dev.json",
+    "deploy:dev:karte:list": "npm run prepare:dev:karte:list && npm run apply:dev:karte:list",
+
+    "diff:env": "node scripts/diff-dev-prod.mjs"
   },
   "keywords": [],
   "author": "",
