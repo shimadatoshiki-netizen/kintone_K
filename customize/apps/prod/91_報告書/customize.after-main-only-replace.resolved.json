@@ -1,5 +1,5 @@
 {
-  "app": 290,
+  "app": 300,
   "scope": "ALL",
   "desktop": {
     "js": [
@@ -7,7 +7,7 @@
         "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "845a91d6-5cb5-4ae0-aec9-fad30ddd48d5"
+          "fileKey": "d8eb7899-3b34-43ac-b022-a7f65cfea9c7"
         }
       }
     ],

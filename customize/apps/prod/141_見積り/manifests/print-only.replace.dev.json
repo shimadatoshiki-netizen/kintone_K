@@ -2,7 +2,7 @@
     "appId": 141,
     "appName": "見積り",
     "appDir": "289_見積り",
-    "env": "dev",
+    "env": "prod",
     "target": "print-only-replace",
     "removeDesktopJsByName": [
       "kintone 見積提示_印刷時文字列以降非表示.js",

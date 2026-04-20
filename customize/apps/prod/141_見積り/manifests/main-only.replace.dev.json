@@ -2,7 +2,7 @@
   "appId": 141,
   "appName": "見積り",
   "appDir": "289_見積り",
-  "env": "dev",
+  "env": "prod",
   "target": "main-only-replace",
   "removeDesktopJsByName": [
     "kintone 見積提示_文字黒色_R.js",
