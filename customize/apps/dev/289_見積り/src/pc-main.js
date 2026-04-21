@@ -2455,3 +2455,51 @@
 
   
   })();
+
+  // ===== 金額表示切替 =====
+  (function () {
+    'use strict';
+  
+    const FIELD_MODE = '税込み_税抜_js';
+    const FIELD_TOTAL_EXCL = '合計';
+    const FIELD_TOTAL_INCL = '税込み金額';
+    const FIELD_DISPLAY = '御見積金額_税込';
+  
+    function toNumber(value) {
+      if (value === null || value === undefined || value === '') return 0;
+      return Number(String(value).replace(/,/g, '')) || 0;
+    }
+  
+    function setEstimateAmount(record) {
+      const mode = record[FIELD_MODE] && record[FIELD_MODE].value
+        ? record[FIELD_MODE].value
+        : '';
+  
+      const totalExcl = toNumber(record[FIELD_TOTAL_EXCL] && record[FIELD_TOTAL_EXCL].value);
+      const totalIncl = toNumber(record[FIELD_TOTAL_INCL] && record[FIELD_TOTAL_INCL].value);
+  
+      if (mode === '（税抜）' || mode === '（税抜き）') {
+        record[FIELD_DISPLAY].value = totalExcl;
+      } else {
+        record[FIELD_DISPLAY].value = totalIncl;
+      }
+  
+      return record;
+    }
+  
+    kintone.events.on([
+      'app.record.create.show',
+      'app.record.edit.show',
+      `app.record.create.change.${FIELD_MODE}`,
+      `app.record.edit.change.${FIELD_MODE}`,
+      `app.record.create.change.${FIELD_TOTAL_EXCL}`,
+      `app.record.edit.change.${FIELD_TOTAL_EXCL}`,
+      `app.record.create.change.${FIELD_TOTAL_INCL}`,
+      `app.record.edit.change.${FIELD_TOTAL_INCL}`,
+      'app.record.create.submit',
+      'app.record.edit.submit'
+    ], function (event) {
+      event.record = setEstimateAmount(event.record);
+      return event;
+    });
+  })();
