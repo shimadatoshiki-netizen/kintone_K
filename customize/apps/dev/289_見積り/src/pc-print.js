@@ -358,3 +358,110 @@
       })();
 
   })();
+
+  (function () {
+    'use strict';
+  
+    function normalize(s) {
+      return (s || '')
+        .replace(/\s+/g, ' ')
+        .replace(/\u00A0/g, ' ')
+        .replace(/\u3000/g, ' ')
+        .trim();
+    }
+  
+    const STATUS_TEXTS = [
+      'ステータスの履歴',
+      'ステータスの変更はありません。'
+    ];
+  
+    function isStatusOnlyText(text) {
+      const normalized = normalize(text);
+      if (!normalized) return false;
+  
+      const removed = normalize(
+        STATUS_TEXTS.reduce((acc, t) => acc.split(t).join(''), normalized)
+      );
+  
+      return removed === '';
+    }
+  
+    function hideStatusSection() {
+      // 1) チェックボックス行を消す
+      document.querySelectorAll('label').forEach((label) => {
+        const text = normalize(label.textContent);
+        if (text.includes('ステータスの履歴を印刷する')) {
+          label.style.setProperty('display', 'none', 'important');
+  
+          const wrap =
+            label.closest('div') ||
+            label.parentElement;
+  
+          if (wrap && !wrap.querySelector('[data-field-code]')) {
+            wrap.style.setProperty('display', 'none', 'important');
+            wrap.style.setProperty('border', 'none', 'important');
+            wrap.style.setProperty('border-top', 'none', 'important');
+            wrap.style.setProperty('border-bottom', 'none', 'important');
+          }
+        }
+      });
+  
+      // 2) ステータス履歴テキストを含む要素を探す
+      document.querySelectorAll('div, span, p, b, h1, h2, h3, h4, h5, h6, td, th').forEach((el) => {
+        const text = normalize(el.textContent);
+  
+        if (!STATUS_TEXTS.includes(text)) return;
+        if (el.closest('[data-field-code]')) return;
+  
+        // テキスト自体を消す
+        el.style.setProperty('display', 'none', 'important');
+  
+        // 3) 親の中で「ステータス文言しか持っていないブロック」を上にたどって消す
+        let node = el.parentElement;
+        let lastSafe = null;
+  
+        while (node && node !== document.body) {
+          if (node.querySelector('[data-field-code]')) break;
+  
+          const nodeText = normalize(node.textContent);
+          if (!nodeText) {
+            lastSafe = node;
+            node = node.parentElement;
+            continue;
+          }
+  
+          if (isStatusOnlyText(nodeText)) {
+            lastSafe = node;
+            node = node.parentElement;
+            continue;
+          }
+  
+          break;
+        }
+  
+        if (lastSafe) {
+          lastSafe.style.setProperty('display', 'none', 'important');
+          lastSafe.style.setProperty('border', 'none', 'important');
+          lastSafe.style.setProperty('border-top', 'none', 'important');
+          lastSafe.style.setProperty('border-bottom', 'none', 'important');
+          lastSafe.style.setProperty('margin', '0', 'important');
+          lastSafe.style.setProperty('padding', '0', 'important');
+          lastSafe.style.setProperty('height', '0', 'important');
+          lastSafe.style.setProperty('min-height', '0', 'important');
+        }
+      });
+    }
+  
+    kintone.events.on('app.record.print.show', function (event) {
+      let count = 0;
+      const timer = setInterval(() => {
+        hideStatusSection();
+        count += 1;
+        if (count >= 30) {
+          clearInterval(timer);
+        }
+      }, 200);
+  
+      return event;
+    });
+  })();
