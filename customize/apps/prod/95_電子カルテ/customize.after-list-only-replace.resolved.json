@@ -5,9 +5,18 @@
     "js": [
       {
         "type": "FILE",
+        "file": {
+          "fileKey": "20260422132738C72E1B17AD644216854D3F666747A03D277",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "3168"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-list.js",
         "file": {
-          "fileKey": "355b392a-8543-493f-861b-30cf10629b8e"
+          "fileKey": "52aa91a5-4eef-4af0-a491-064961191023"
         }
       }
     ],

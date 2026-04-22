@@ -1,0 +1,14 @@
+{
+    "appId": 296,
+    "appName": "電子カルテ",
+    "appDir": "296_電子カルテ",
+    "env": "dev",
+    "target": "main-only-replace",
+    "removeDesktopJsByName": [
+    ],
+    "removeDesktopCssByName": [],
+    "addDesktopJsFromSrc": [
+      "src/pc-main.js"
+    ],
+    "addDesktopCssFromSrc": []
+  }
