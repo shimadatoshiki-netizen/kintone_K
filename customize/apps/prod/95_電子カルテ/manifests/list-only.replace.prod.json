@@ -1,11 +1,11 @@
 {
-  "appId": 97,
-  "appName": "工事報告",
-  "appDir": "294_工事報告",
+  "appId": 95,
+  "appName": "電子カルテ",
+  "appDir": "95_電子カルテ",
   "env": "prod",
   "target": "list-only-replace",
   "removeDesktopJsByName": [
-    "kintone 工事管理_検索テーブル.js"
+    "kintone カルテ検索.js"
   ],
   "removeDesktopCssByName": [],
   "addDesktopJsFromSrc": [

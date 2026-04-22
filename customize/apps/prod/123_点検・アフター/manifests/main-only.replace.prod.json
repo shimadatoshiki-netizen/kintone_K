@@ -1,7 +1,7 @@
 {
     "appId": 123,
     "appName": "点検・アフター",
-    "appDir": "290_点検・アフター",
+    "appDir": "123_点検・アフター",
     "env": "prod",
     "target": "main-only-replace",
     "removeDesktopJsByName": [

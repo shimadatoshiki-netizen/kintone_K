@@ -1,7 +1,7 @@
 {
     "appId": 141,
     "appName": "見積り",
-    "appDir": "289_見積り",
+    "appDir": "141_見積り",
     "env": "prod",
     "target": "print-only-replace",
     "removeDesktopJsByName": [
