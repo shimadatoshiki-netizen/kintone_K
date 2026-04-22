@@ -1,7 +1,7 @@
 {
     "appId": 91,
     "appName": "報告書",
-    "appDir": "300_報告書",
+    "appDir": "91_報告書",
     "env": "prod",
     "target": "main-only-replace",
     "removeDesktopJsByName": [
