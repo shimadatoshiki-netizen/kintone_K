@@ -450,6 +450,31 @@
           lastSafe.style.setProperty('min-height', '0', 'important');
         }
       });
+
+      // 4) ステータス履歴テーブル自体を消す
+document.querySelectorAll('table').forEach((table) => {
+  const text = normalize(table.textContent);
+
+  if (
+    text.includes('日時') &&
+    text.includes('作業した人') &&
+    text.includes('ステータス')
+  ) {
+    table.style.setProperty('display', 'none', 'important');
+
+    // 周囲の枠も消す
+    let parent = table.parentElement;
+    while (parent && parent !== document.body) {
+      if (parent.querySelector('[data-field-code]')) break;
+
+      parent.style.setProperty('border', 'none', 'important');
+      parent.style.setProperty('margin', '0', 'important');
+      parent.style.setProperty('padding', '0', 'important');
+
+      parent = parent.parentElement;
+    }
+  }
+});
     }
   
     kintone.events.on('app.record.print.show', function (event) {
