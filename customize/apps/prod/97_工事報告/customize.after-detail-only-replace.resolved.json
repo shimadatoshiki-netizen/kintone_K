@@ -6,89 +6,26 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "20260330231915752642BC0E924D489281607171CDC17A255",
-          "name": "kintone 工事管理_請求_パターン分.js",
-          "contentType": "text/javascript",
-          "size": "4647"
+          "fileKey": "202604220151051FBFE2C2E08B45E79BA508F876D874B3303",
+          "name": "pc-list.js",
+          "contentType": "application/octet-stream",
+          "size": "9354"
         }
       },
       {
         "type": "FILE",
         "file": {
-          "fileKey": "2026033023191573D7B5A7FF8849A684093404CE4EC2FB294",
-          "name": "kintone 工事管理_請求入力必須警告ダイアログ.js",
-          "contentType": "text/javascript",
-          "size": "2517"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "2026033023191574BB8DD5FACE47559E06455125BC35CF243",
-          "name": "kintone 工事管理_入金テーブル.js",
-          "contentType": "text/javascript",
-          "size": "4054"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "20260330231915A51F649F61DE4782BC8A5BFA6C26EFEE111",
-          "name": "kintone 工事管理 請求締め日+着日 自動入力.js",
-          "contentType": "text/javascript",
-          "size": "8272"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "202603302319155718C32C5C01489899965A2E8D5D32B7302",
-          "name": "kintone 工事管理_保証テーブル内ドロップダウン数値化.js",
-          "contentType": "text/javascript",
-          "size": "3309"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "2026033023191599B94ECC8F404C89B1F10E3CA73FA813302",
-          "name": "kintone 工事管理_工事予定テーブル日時変換.js",
-          "contentType": "text/javascript",
-          "size": "3712"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "202603302319157960833D5F1548398F1806AD546FD020304",
-          "name": "kintone 工事管理_コミッション_予_ドロップダウン数値化.js",
-          "contentType": "text/javascript",
-          "size": "2970"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "20260330231915D587932BAD6644D0A0564C5A80239500291",
-          "name": "kintone 工事管理_コミッションドロップダウン数値化.js",
-          "contentType": "text/javascript",
-          "size": "2962"
-        }
-      },
-      {
-        "type": "FILE",
-        "file": {
-          "fileKey": "20260330231915F1791D19AA4F45098394E14C3D575693309",
-          "name": "kintone 工事管理_予実テーブル編集.js",
-          "contentType": "text/javascript",
-          "size": "1922"
+          "fileKey": "20260422015111FA398A1E262B40DC8D61E56A5EA47106061",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "36789"
         }
       },
       {
         "type": "FILE",
         "name": "pc-detail.js",
         "file": {
-          "fileKey": "46064091-03a0-48af-9d16-780a6394f0d4"
+          "fileKey": "665c83f3-a7d2-4637-a45e-a2f213fe8ea6"
         }
       }
     ],
