@@ -6,7 +6,7 @@
   const STYLE_ID = 'karte-keyword-condition-search-style';
 
   const MAIN_APP_ID = kintone.app.getId();
-  const RELATED_APP_ID = 95;
+  const RELATED_APP_ID = 97;
 
   const CONDITION_OPTIONS = [
     { label: 'カルテ番号', key: 'カルテ番号', source: 'main', code: '$id', valueType: 'number', match: 'eq', enabled: true },
