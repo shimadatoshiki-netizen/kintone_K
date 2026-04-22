@@ -1,0 +1,66 @@
+{
+  "app": 141,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260422021013B943FFBC6E3A4E4EB56F2FE9AD08276E035",
+          "name": "pc-detail.js",
+          "contentType": "application/octet-stream",
+          "size": "13521"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202604220210195F24C2A797FF442FBAB85BB05AAE1749180",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "112084"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260422021022CFD02A6D2A8F42F29B6C96B7D5140CCC153",
+          "name": "pc-print.js",
+          "contentType": "application/octet-stream",
+          "size": "15999"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list.js",
+        "file": {
+          "fileKey": "cff2592a-16ed-455e-9212-331152b0e6c9"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "2026042202101317AF4AE25E664EA3852B119019A896D7352",
+          "name": "pc-detail.css",
+          "contentType": "application/octet-stream",
+          "size": "46849"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260422021022946AC75111E04C7080ACCC2CC8F6876D267",
+          "name": "pc-print.css",
+          "contentType": "application/octet-stream",
+          "size": "47996"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+    "appId": 141,
+    "appName": "見積り",
+    "appDir": "141_見積り",
+    "env": "dev",
+    "target": "list-only-replace",
+    "removeDesktopJsByName": [
+    ],
+    "removeDesktopCssByName": [],
+    "addDesktopJsFromSrc": [
+      "src/pc-list.js"
+    ],
+    "addDesktopCssFromSrc": []
+  }
+  
