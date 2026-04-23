@@ -1,7 +1,7 @@
 (function() {
     'use strict';
   
-    const STORAGE_KEY = 'estimate_advanced_search_v1';
+    const STORAGE_KEY = 'estimate_advanced_search_v2';
     const UI_ID = 'estimate-advanced-search';
     const STYLE_ID = 'estimate-advanced-search-style';
   
@@ -11,6 +11,7 @@
       recordNo: 'レコード番号',
       estimateNo: '見積番号',
       customerName: '顧客名',
+      siteName: '現場名',
       siteAddress: '現場場所',
       billingName: '請求先ご氏名',
       billingDisplay: '顧客名_御中',
@@ -133,7 +134,14 @@
       const b2bB2c = normalizeText(state.b2bB2c || '');
   
       if (customerName) {
-        parts.push(FIELDS.customerName + ' like "' + escapeQueryValue(customerName) + '"');
+        const safe = escapeQueryValue(customerName);
+        parts.push(
+          '(' +
+            FIELDS.customerName + ' like "' + safe + '"' +
+            ' or ' +
+            FIELDS.siteName + ' like "' + safe + '"' +
+          ')'
+        );
       }
   
       if (siteAddress) {
@@ -416,7 +424,7 @@
               type="text"
               id="k-customerName"
               class="k-input"
-              placeholder="顧客名"
+              placeholder="顧客名または現場名"
               value="${escapeHtml(state.customerName || '')}"
             >
           </div>

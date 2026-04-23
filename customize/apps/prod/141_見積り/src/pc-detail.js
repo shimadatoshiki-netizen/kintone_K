@@ -382,3 +382,76 @@
     })();
 
 })();
+
+
+(function () {
+  'use strict';
+
+  // =========================
+  // detail.js 本体
+  // =========================
+  kintone.events.on('app.record.detail.show', function (event) {
+    console.log('pc-detail.js loaded');
+
+    // ←ここはそのまま
+    return event;
+  });
+
+})();
+
+
+// =========================
+// ★ 調整金 非表示（ここは外に出す）
+// =========================
+(function () {
+  'use strict';
+
+  const LABEL_FIELD_CODE = '調整金';
+  const VALUE_FIELD_CODE = '調整金_js';
+
+  const EVENTS = [
+    'app.record.detail.show',
+    'app.record.print.show'
+  ];
+
+  function isEmptyOrZero(value) {
+    if (!value) return true;
+    const n = Number(String(value).replace(/,/g, ''));
+    return !n;
+  }
+
+  function hideRow(keyword) {
+    document.querySelectorAll('.row-gaia').forEach(row => {
+      const text = row.textContent.replace(/\s+/g, '');
+      if (text.includes(keyword)) {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function showRow(keyword) {
+    document.querySelectorAll('.row-gaia').forEach(row => {
+      const text = row.textContent.replace(/\s+/g, '');
+      if (text.includes(keyword)) {
+        row.style.display = '';
+      }
+    });
+  }
+
+  function toggle(record) {
+    const val = record?.[VALUE_FIELD_CODE]?.value;
+
+    if (isEmptyOrZero(val)) {
+      hideRow('調整金');
+    } else {
+      showRow('調整金');
+    }
+  }
+
+  kintone.events.on(EVENTS, function (event) {
+    setTimeout(() => toggle(event.record), 100);
+    setTimeout(() => toggle(event.record), 300);
+    return event;
+  });
+
+})();
