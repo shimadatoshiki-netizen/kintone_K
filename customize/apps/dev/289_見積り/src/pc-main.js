@@ -2629,152 +2629,148 @@
   });
 })();
 
-  //丸め区分反映
-  (function () {
-    'use strict';
-  
-    const CONFIG = {
-      // ===== アプリ/フィールド設定 =====
-      CUSTOMER_APP_ID: 295, // ← 顧客情報アプリIDに置換
-  
-      estimateCustomerId: '顧客ID',           // 見積りアプリ側
-      estimateRoundingType: '丸め区分_見積用', // 見積りアプリ側（追加した非表示フィールド）
-  
-      customerCustomerId: '顧客ID',           // 顧客情報アプリ側
-      customerRoundingType: '丸め区分',       // 顧客情報アプリ側
-  
-      table: '見積項目_T',
-      unitPrice: '単価_見積_inT_js',
-      quantity: '数量_見積_inT_js',
-      subtotal: '小計_見積_inT',
-  
-      defaultRoundingType: '四捨五入'
-    };
-  
-    function toNumber(value) {
-      if (value === null || value === undefined || value === '') return 0;
-      const n = Number(String(value).replace(/,/g, ''));
-      return Number.isFinite(n) ? n : 0;
-    }
-  
-    function escapeForQuery(value) {
-      return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-    }
-  
-    function applyRounding(value, roundingType) {
-      switch (roundingType) {
-        case '切り上げ':
-          return Math.ceil(value);
-        case '切り捨て':
-          return Math.floor(value);
-        case '四捨五入':
-        default:
-          return Math.round(value);
-      }
-    }
-  
-    function recalcSubtotals(record) {
-      const table = record[CONFIG.table];
-      if (!table || !Array.isArray(table.value)) return;
-  
-      const roundingType =
-        record[CONFIG.estimateRoundingType]?.value || CONFIG.defaultRoundingType;
-  
-      table.value.forEach((row) => {
-        const rowValue = row.value || {};
-        const unit = toNumber(rowValue[CONFIG.unitPrice]?.value);
-        const qty = toNumber(rowValue[CONFIG.quantity]?.value);
-        const raw = unit * qty;
-        const rounded = applyRounding(raw, roundingType);
-  
-        if (rowValue[CONFIG.subtotal]) {
-          rowValue[CONFIG.subtotal].value = rounded;
-        }
-      });
-    }
-  
-    async function fetchCustomerRoundingType(customerId) {
-      if (!customerId) return null;
-  
-      const query =
-        `${CONFIG.customerCustomerId} = "${escapeForQuery(customerId)}" limit 1`;
-  
-      const resp = await kintone.api(
-        kintone.api.url('/k/v1/records', true),
-        'GET',
-        {
-          app: CONFIG.CUSTOMER_APP_ID,
-          query,
-          fields: [CONFIG.customerCustomerId, CONFIG.customerRoundingType]
-        }
-      );
-  
-      const rec = resp.records && resp.records[0];
-      if (!rec) return null;
-  
-      return rec[CONFIG.customerRoundingType]?.value || null;
-    }
-  
-    async function syncRoundingTypeFromCustomer(record) {
-      const customerId = record[CONFIG.estimateCustomerId]?.value;
-      if (!record[CONFIG.estimateRoundingType]) return;
-  
-      if (!customerId) {
-        record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
-        return;
-      }
-  
-      try {
-        const roundingType = await fetchCustomerRoundingType(customerId);
-        record[CONFIG.estimateRoundingType].value =
-          roundingType || CONFIG.defaultRoundingType;
-      } catch (error) {
-        console.error('[estimate rounding] 顧客情報取得失敗', error);
-        record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
-      }
-    }
-  
-    const showEvents = [
-      'app.record.create.show',
-      'app.record.edit.show'
-    ];
-  
-    kintone.events.on(showEvents, async function (event) {
-      await syncRoundingTypeFromCustomer(event.record);
-      recalcSubtotals(event.record);
-      return event;
-    });
-  
-    const customerIdChangeEvents = [
-      `app.record.create.change.${CONFIG.estimateCustomerId}`,
-      `app.record.edit.change.${CONFIG.estimateCustomerId}`
-    ];
-  
-    kintone.events.on(customerIdChangeEvents, async function (event) {
-      await syncRoundingTypeFromCustomer(event.record);
-      recalcSubtotals(event.record);
-      return event;
-    });
-  
-    const calcEvents = [
-      `app.record.create.change.${CONFIG.unitPrice}`,
-      `app.record.edit.change.${CONFIG.unitPrice}`,
-      `app.record.create.change.${CONFIG.quantity}`,
-      `app.record.edit.change.${CONFIG.quantity}`,
-      `app.record.create.change.${CONFIG.estimateRoundingType}`,
-      `app.record.edit.change.${CONFIG.estimateRoundingType}`,
-      `app.record.create.change.${CONFIG.table}`,
-      `app.record.edit.change.${CONFIG.table}`,
-      'app.record.create.submit',
-      'app.record.edit.submit'
-    ];
-  
-    kintone.events.on(calcEvents, function (event) {
-      recalcSubtotals(event.record);
-      return event;
-    });
-  })();
+  // 丸め区分反映 + 消費税丸め
+(function () {
+  'use strict';
 
+  const CONFIG = {
+    CUSTOMER_APP_ID: 295,
+
+    // 見積りアプリ側
+    estimateCustomerId: '顧客ID',
+    estimateRoundingType: '丸め区分_見積用',
+    estimateSubtotal: '合計',
+    estimateTax: '消費税', // ← 赤枠の消費税フィールドコードに置換
+    taxRate: 0.1,
+
+    // 顧客情報アプリ側
+    customerCustomerId: '顧客ID',
+    customerRoundingType: '丸め区分',
+
+    defaultRoundingType: '四捨五入'
+  };
+
+  function toNumber(value) {
+    if (value === null || value === undefined || value === '') return 0;
+    const n = Number(String(value).replace(/,/g, ''));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function escapeForQuery(value) {
+    return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function applyRounding(value, roundingType) {
+    switch (roundingType) {
+      case '切り上げ':
+        return Math.ceil(value);
+      case '切り捨て':
+        return Math.floor(value);
+      case '四捨五入':
+      default:
+        return Math.round(value);
+    }
+  }
+
+  function recalcTax(record) {
+    if (!record[CONFIG.estimateTax]) return;
+
+    const subtotal = toNumber(record[CONFIG.estimateSubtotal]?.value);
+    const roundingType =
+      record[CONFIG.estimateRoundingType]?.value || CONFIG.defaultRoundingType;
+
+    const rawTax = subtotal * CONFIG.taxRate;
+    const roundedTax = applyRounding(rawTax, roundingType);
+
+    record[CONFIG.estimateTax].value = roundedTax;
+  }
+
+  async function fetchCustomerRoundingType(customerId) {
+    if (!customerId) return null;
+
+    const query =
+      `${CONFIG.customerCustomerId} = "${escapeForQuery(customerId)}" limit 1`;
+
+    const resp = await kintone.api(
+      kintone.api.url('/k/v1/records', true),
+      'GET',
+      {
+        app: CONFIG.CUSTOMER_APP_ID,
+        query,
+        fields: [CONFIG.customerCustomerId, CONFIG.customerRoundingType]
+      }
+    );
+
+    const rec = resp.records && resp.records[0];
+    if (!rec) return null;
+
+    return rec[CONFIG.customerRoundingType]?.value || null;
+  }
+
+  async function syncRoundingTypeFromCustomer(record) {
+    const customerId = record[CONFIG.estimateCustomerId]?.value;
+    if (!record[CONFIG.estimateRoundingType]) return;
+
+    if (!customerId) {
+      record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
+      return;
+    }
+
+    try {
+      const roundingType = await fetchCustomerRoundingType(customerId);
+      record[CONFIG.estimateRoundingType].value =
+        roundingType || CONFIG.defaultRoundingType;
+    } catch (error) {
+      console.error('[estimate rounding] 顧客情報取得失敗', error);
+      record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
+    }
+  }
+
+  // 初期表示
+  kintone.events.on([
+    'app.record.create.show',
+    'app.record.edit.show'
+  ], async function (event) {
+    await syncRoundingTypeFromCustomer(event.record);
+    recalcTax(event.record);
+    return event;
+  });
+
+  // 顧客ID変更時
+  kintone.events.on([
+    `app.record.create.change.${CONFIG.estimateCustomerId}`,
+    `app.record.edit.change.${CONFIG.estimateCustomerId}`
+  ], async function (event) {
+    await syncRoundingTypeFromCustomer(event.record);
+    recalcTax(event.record);
+    return event;
+  });
+
+  // 丸め区分・合計変更時
+  kintone.events.on([
+    `app.record.create.change.${CONFIG.estimateRoundingType}`,
+    `app.record.edit.change.${CONFIG.estimateRoundingType}`,
+    `app.record.create.change.${CONFIG.estimateSubtotal}`,
+    `app.record.edit.change.${CONFIG.estimateSubtotal}`,
+    'app.record.create.change.見積項目_T',
+    'app.record.edit.change.見積項目_T',
+    'app.record.create.change.お値引き_その他_js',
+    'app.record.edit.change.お値引き_その他_js',
+    'app.record.create.change.紹介料',
+    'app.record.edit.change.紹介料',
+    'app.record.create.change.交通費',
+    'app.record.edit.change.交通費',
+    'app.record.create.change.コミッション率_js',
+    'app.record.edit.change.コミッション率_js',
+    'app.record.create.change.コミッション_手入力',
+    'app.record.edit.change.コミッション_手入力',
+    'app.record.create.submit',
+    'app.record.edit.submit'
+  ], function (event) {
+    recalcTax(event.record);
+    return event;
+  });
+})();
   
   //検索用作業者・更新者自動入力
 

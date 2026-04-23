@@ -1,0 +1,64 @@
+
+■ 1. Git保存
+git status
+git add .
+git commit -m "アプリ名: list/detail/main統合"
+
+
+■ 2. 反映
+
+/全体
+npm run deploy:all:dev
+
+npm run deploy:all:prod
+
+
+/各アプリ（dev_開発環境）
+npm run deploy:289:dev
+
+npm run deploy:290:dev
+
+npm run deploy:294:dev
+
+npm run deploy:300:dev
+
+
+/各アプリ（prod_本番環境）
+npm run deploy:91:prod
+
+npm run deploy:95:prod
+
+npm run deploy:97:prod
+
+npm run deploy:123:prod
+
+npm run deploy:141:prod
+
+
+
+prepare
+node scripts/prepare-customize-replacement.mjs dev XXX_アプリ名/manifests/detail-only.replace.dev.json
+apply
+node scripts/apply-customize-replacement.mjs dev XXX_アプリ名/manifests/detail-only.replace.dev.json
+
+prepare
+node scripts/prepare-customize-replacement.mjs dev XXX_アプリ名/manifests/list-only.replace.dev.json
+apply
+node scripts/apply-customize-replacement.mjs dev XXX_アプリ名/manifests/list-only.replace.dev.json
+
+prepare
+node scripts/prepare-customize-replacement.mjs dev XXX_アプリ名/manifests/main-only.replace.dev.json
+apply
+node scripts/apply-customize-replacement.mjs dev XXX_アプリ名/manifests/main-only.replace.dev.json
+
+prepare
+node scripts/prepare-customize-replacement.mjs dev XXX_アプリ名/manifests/print-only.replace.dev.json
+apply
+node scripts/apply-customize-replacement.mjs dev XXX_アプリ名/manifests/print-only.replace.dev.json
+
+
+■ ① dev
+npm run export:dev
+
+■ ② prod
+npm run export:prod
