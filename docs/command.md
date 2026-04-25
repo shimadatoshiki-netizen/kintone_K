@@ -62,3 +62,6 @@ npm run export:dev
 
 ■ ② prod
 npm run export:prod
+
+
+npm run batch:update:289:dev
