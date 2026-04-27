@@ -5,15 +5,18 @@ const dotenv = require('dotenv');
 const envName = process.argv[2] || 'dev';
 dotenv.config({ path: path.resolve(process.cwd(), `.env.${envName}`) });
 
-const ESTIMATE_APP_ID = '289';
-const CUSTOMER_APP_ID = '295';
+const ESTIMATE_APP_ID = process.env.KINTONE_APP_ID_ESTIMATE;
+const CUSTOMER_APP_ID = process.env.KINTONE_APP_ID_CUSTOMER;
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const GUEST_SPACE_ID = process.env.KINTONE_GUEST_SPACE_ID || '';
 
-const ESTIMATE_API_TOKEN = process.env.KINTONE_API_TOKEN_289;
+const ESTIMATE_API_TOKEN =
+  process.env[`KINTONE_API_TOKEN_${ESTIMATE_APP_ID}`];
+
 const CUSTOMER_API_TOKEN =
-  process.env.KINTONE_API_TOKEN_295 || process.env.KINTONE_API_TOKEN_CUSTOMER;
+  process.env[`KINTONE_API_TOKEN_${CUSTOMER_APP_ID}`] ||
+  process.env.KINTONE_API_TOKEN_CUSTOMER;
 
 const DEFAULT_ROUNDING = '四捨五入';
 const TAX_RATE = 0.1;
@@ -228,11 +231,17 @@ async function main() {
     if (!BASE_URL) {
       throw new Error(`KINTONE_BASE_URL が未設定です (.env.${envName})`);
     }
+    if (!ESTIMATE_APP_ID) {
+      throw new Error(`KINTONE_APP_ID_ESTIMATE が未設定です (.env.${envName})`);
+    }
+    if (!CUSTOMER_APP_ID) {
+      throw new Error(`KINTONE_APP_ID_CUSTOMER が未設定です (.env.${envName})`);
+    }
     if (!ESTIMATE_API_TOKEN) {
-      throw new Error(`KINTONE_API_TOKEN_289 が未設定です (.env.${envName})`);
+      throw new Error(`KINTONE_API_TOKEN_${ESTIMATE_APP_ID} が未設定です (.env.${envName})`);
     }
     if (!CUSTOMER_API_TOKEN) {
-      throw new Error(`KINTONE_API_TOKEN_295 が未設定です (.env.${envName})`);
+      throw new Error(`KINTONE_API_TOKEN_${CUSTOMER_APP_ID} が未設定です (.env.${envName})`);
     }
 
     console.log(`env = ${envName}`);

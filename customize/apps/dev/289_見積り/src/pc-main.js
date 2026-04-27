@@ -2966,142 +2966,185 @@
     });
   })();
 
+ 
   (function () {
     'use strict';
   
     const PRODUCT_APP_ID = 303;
     const PRODUCT_QUERY_FIELD = '文字列__1行__0';
+    const PRODUCT_COST_TABLE = '原価内訳_T';
   
-    // ここは仮。次に実コードへ置換
-    const PRODUCT_COST_TABLE_CODE = '原価内訳_T';
+    const ESTIMATE_ITEM_TABLE = '見積項目_T';
+    const ESTIMATE_PRODUCT_FIELD = '商品名_見積_inT_js';
+    const ESTIMATE_QTY_FIELD = '数量_見積_inT_js';
   
-    const COST_FIELD_CODES = {
+    const PRODUCT_COST_FIELDS = {
       category: '諸雑費等分類',
-      unit: '単位',
-      cost: '原価単価',
+      costCode: '原価コード',
+      costName: '原価名',
       qty: '数量'
     };
   
-    const ESTIMATE_ITEM_TABLE_CODE = '見積項目_T';
-    const ESTIMATE_ITEM_PRODUCT_CODE = '商品名_見積_inT_js';
-    const ESTIMATE_ITEM_QTY_CODE = '数量_見積_inT_js';
-  
     const TABLE_MAP = {
-      '材料費': { table: '諸雑費計算_T', cost: '原価_inT_js', qty: '数量_inT_js', unit: '単位_inT_js' },
-      '人件費': { table: '人件費計算_T', cost: '原価_inT_js_0', qty: '数量_inT_js_0', unit: '単位_inT_js_0' },
-      '薬剤代': { table: '薬剤代計算_T', cost: '原価_inT_js_1', qty: '数量_inT_js_1', unit: '単位_inT_js_1' },
-      '保険代': { table: '保険代計算_T', cost: '原価_inT_js_2', qty: '数量_inT_js_2', unit: '単位_inT_js_2' },
-      '車代': { table: '車代計算_T', cost: '原価_inT_js_3', qty: '数量_inT_js_3', unit: '単位_inT_js_3' },
-      'ベイトシステム代': { table: 'ベイトシステム代計算_T', cost: '原価_inT_js_4', qty: '数量_inT_js_4', unit: '単位_inT_js_4' },
-      '付属手当': { table: '付属手当計算_T', cost: '原価_inT_js_5', qty: '数量_inT_js_5', unit: '単位_inT_js_5' },
-      'その他': { table: '諸雑費計算_T', cost: '原価_inT_js', qty: '数量_inT_js', unit: '単位_inT_js' }
+      '材料費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
+      'その他': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
+      '床下改善商品': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
+      '外注費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
+  
+      '人件費': { table: '人件費計算_T', lookup: '登録単価_inT_js_0', qty: '数量_inT_js_0' },
+      '薬剤代': { table: '薬剤代計算_T', lookup: '登録単価_inT_js_1', qty: '数量_inT_js_1' },
+      '保険代': { table: '保険代計算_T', lookup: '登録単価_inT_js_2', qty: '数量_inT_js_2' },
+      '車代': { table: '車代計算_T', lookup: '登録単価_inT_js_3', qty: '数量_inT_js_3' },
+      'ベイトシステム代': { table: 'ベイトシステム代計算_T', lookup: '登録単価_inT_js_4', qty: '数量_inT_js_4' },
+      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5', qty: '数量_inT_js_5' }
     };
   
-    function escapeForQuery(value) {
+    function escapeQuery(value) {
       return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     }
   
     function toNumber(value, fallback = 0) {
-      const n = Number(value);
+      if (value === null || value === undefined || value === '') return fallback;
+      const n = Number(String(value).replace(/,/g, ''));
       return Number.isFinite(n) ? n : fallback;
     }
   
-    function clearCostTables(record) {
-      const done = new Set();
-      Object.values(TABLE_MAP).forEach((cfg) => {
-        if (!done.has(cfg.table) && record[cfg.table]) {
-          record[cfg.table].value = [];
-          done.add(cfg.table);
+    function buildLookupName(costCode, costName) {
+      if (!costCode || !costName) return '';
+      return `${costCode}｜${costName}`;
+    }
+  
+    async function fetchProduct(productName) {
+      const query = `${PRODUCT_QUERY_FIELD} = "${escapeQuery(productName)}" limit 1`;
+  
+      const resp = await kintone.api(
+        kintone.api.url('/k/v1/records', true),
+        'GET',
+        {
+          app: PRODUCT_APP_ID,
+          query
         }
+      );
+  
+      return resp.records && resp.records.length ? resp.records[0] : null;
+    }
+  
+    function clearTargetTables(record) {
+      const done = new Set();
+  
+      Object.values(TABLE_MAP).forEach((cfg) => {
+        if (done.has(cfg.table)) return;
+        if (record[cfg.table]) record[cfg.table].value = [];
+        done.add(cfg.table);
       });
     }
   
-    function pushCostRow(record, category, unit, cost, qty) {
+    function pushCostRow(record, category, lookupName, qty) {
       const cfg = TABLE_MAP[category];
-      if (!cfg || !record[cfg.table]) {
-        console.warn('[原価連携] 未対応分類', category);
+  
+      if (!cfg) {
+        console.warn('[原価展開] 未対応分類:', category);
+        return;
+      }
+  
+      if (!record[cfg.table]) {
+        console.warn('[原価展開] テーブルなし:', cfg.table);
         return;
       }
   
       record[cfg.table].value.push({
         value: {
-          [cfg.cost]: { value: cost },
-          [cfg.qty]: { value: qty },
-          [cfg.unit]: { value: unit || '' }
+          [cfg.lookup]: {
+            type: 'SINGLE_LINE_TEXT',
+            value: lookupName,
+            lookup: true
+          },
+          [cfg.qty]: {
+            type: 'NUMBER',
+            value: qty
+          }
         }
       });
     }
   
-    async function fetchProductRecord(productKeyValue) {
-      const query = `${PRODUCT_QUERY_FIELD} = "${escapeForQuery(productKeyValue)}" limit 1`;
-      console.log('[原価連携] product query:', query);
+    async function rebuildCostTables() {
+      const current = kintone.app.record.get();
+      const record = current.record;
   
-      const resp = await kintone.api(
-        kintone.api.url('/k/v1/records', true),
-        'GET',
-        { app: PRODUCT_APP_ID, query }
-      );
+      clearTargetTables(record);
   
-      console.log('[原価連携] product resp:', resp);
-      return resp.records && resp.records.length ? resp.records[0] : null;
-    }
-  
-    async function rebuildCostTables(event) {
-      const record = event.record;
-      const estimateRows = record[ESTIMATE_ITEM_TABLE_CODE]?.value || [];
-  
-      clearCostTables(record);
+      const estimateRows = record[ESTIMATE_ITEM_TABLE]?.value || [];
   
       for (const estimateRow of estimateRows) {
-        const rowValue = estimateRow.value || {};
-        const productKeyValue = rowValue[ESTIMATE_ITEM_PRODUCT_CODE]?.value;
-        const estimateQty = toNumber(rowValue[ESTIMATE_ITEM_QTY_CODE]?.value, 1);
+        const row = estimateRow.value || {};
+        const productName = row[ESTIMATE_PRODUCT_FIELD]?.value;
+        const estimateQty = toNumber(row[ESTIMATE_QTY_FIELD]?.value, 1);
   
-        console.log('[原価連携] 明細行', { productKeyValue, estimateQty });
+        if (!productName) continue;
   
-        if (!productKeyValue) continue;
-  
-        const product = await fetchProductRecord(productKeyValue);
-        console.log('===== 商品レコード全体 =====');
-console.log(JSON.stringify(product, null, 2));
-        if (!product) continue;
-  
-        console.log('[原価連携] product keys=', Object.keys(product));
-        console.log('[原価連携] product full=', product);
-  
-        const costRows = product[PRODUCT_COST_TABLE_CODE]?.value || [];
-        console.log('[原価連携] 原価行', costRows);
-  
-        for (const costRow of costRows) {
-          const v = costRow.value || {};
-          const category = v[COST_FIELD_CODES.category]?.value || '';
-          const unit = v[COST_FIELD_CODES.unit]?.value || '';
-          const unitCost = toNumber(v[COST_FIELD_CODES.cost]?.value, 0);
-          const baseQty = toNumber(v[COST_FIELD_CODES.qty]?.value, 1);
-          const finalQty = estimateQty * baseQty;
-  
-          pushCostRow(record, category, unit, unitCost, finalQty);
+        const product = await fetchProduct(productName);
+        if (!product) {
+          console.warn('[原価展開] 商品マスタ未取得:', productName);
+          continue;
         }
+  
+        const costRows = product[PRODUCT_COST_TABLE]?.value || [];
+  
+        costRows.forEach((costRow) => {
+          const v = costRow.value || {};
+  
+          const category = v[PRODUCT_COST_FIELDS.category]?.value || '';
+          const costCode = v[PRODUCT_COST_FIELDS.costCode]?.value || '';
+          const costName = v[PRODUCT_COST_FIELDS.costName]?.value || '';
+          const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
+  
+          const lookupName = buildLookupName(costCode, costName);
+          if (!lookupName) return;
+  
+          pushCostRow(record, category, lookupName, estimateQty * baseQty);
+        });
       }
   
-      return event;
+      kintone.app.record.set({ record });
     }
   
     kintone.events.on([
-      'app.record.create.change.商品名_見積_inT_js',
-      'app.record.edit.change.商品名_見積_inT_js',
-      'app.record.create.change.数量_見積_inT_js',
-      'app.record.edit.change.数量_見積_inT_js'
-    ], async function (event) {
-      try {
-        return await rebuildCostTables(event);
-      } catch (error) {
-        console.error('[原価連携] エラー', error);
-        event.error = '原価連携でエラーが発生しました。コンソールを確認してください。';
-        return event;
-      }
+      'app.record.create.show',
+      'app.record.edit.show'
+    ], function (event) {
+      const space = kintone.app.record.getSpaceElement('cost_expand_button_space');
+      if (!space) return event;
+  
+      if (document.getElementById('cost-expand-button')) return event;
+  
+      const button = document.createElement('button');
+      button.id = 'cost-expand-button';
+      button.type = 'button';
+      button.textContent = '原価内訳を展開';
+      button.style.padding = '8px 14px';
+      button.style.margin = '8px 0';
+      button.style.border = '1px solid #999';
+      button.style.borderRadius = '6px';
+      button.style.background = '#fff';
+      button.style.cursor = 'pointer';
+  
+      button.onclick = async function () {
+        button.disabled = true;
+        button.textContent = '原価展開中...';
+  
+        try {
+          await rebuildCostTables();
+          button.textContent = '原価内訳を展開';
+        } catch (error) {
+          console.error('[原価展開] エラー:', error);
+          alert('原価内訳の展開でエラーが発生しました。コンソールを確認してください。');
+          button.textContent = '原価内訳を展開';
+        } finally {
+          button.disabled = false;
+        }
+      };
+  
+      space.appendChild(button);
+      return event;
     });
   })();
-
-
- 

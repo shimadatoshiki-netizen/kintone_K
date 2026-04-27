@@ -64,4 +64,11 @@ npm run export:dev
 npm run export:prod
 
 
+■ レコード更新
+npm run batch:update:289:dev:dry
+npm run batch:update:289:dev:one
 npm run batch:update:289:dev
+
+npm run batch:update:289:prod:dry
+npm run batch:update:289:prod:one
+npm run batch:update:289:prod
