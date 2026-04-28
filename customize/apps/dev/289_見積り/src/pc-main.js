@@ -2966,7 +2966,6 @@
     });
   })();
 
- 
   (function () {
     'use strict';
   
@@ -2980,8 +2979,7 @@
   
     const PRODUCT_COST_FIELDS = {
       category: '諸雑費等分類',
-      costCode: '原価コード',
-      costName: '原価名',
+      lookupName: 'genka_lookup_name_inT',
       qty: '数量'
     };
   
@@ -2996,7 +2994,9 @@
       '保険代': { table: '保険代計算_T', lookup: '登録単価_inT_js_2', qty: '数量_inT_js_2' },
       '車代': { table: '車代計算_T', lookup: '登録単価_inT_js_3', qty: '数量_inT_js_3' },
       'ベイトシステム代': { table: 'ベイトシステム代計算_T', lookup: '登録単価_inT_js_4', qty: '数量_inT_js_4' },
-      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5', qty: '数量_inT_js_5' }
+  
+      // ここが今回の重要修正
+      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5_0', qty: '数量_inT_js_5' }
     };
   
     function escapeQuery(value) {
@@ -3009,9 +3009,42 @@
       return Number.isFinite(n) ? n : fallback;
     }
   
-    function buildLookupName(costCode, costName) {
-      if (!costCode || !costName) return '';
-      return `${costCode}｜${costName}`;
+    function emptyValueFor(field) {
+      if (!field) return '';
+      if (Array.isArray(field.value)) return [];
+      return '';
+    }
+  
+    function cloneBlankRow(templateRow) {
+      const newRow = {
+        id: null,
+        value: {}
+      };
+  
+      Object.keys(templateRow.value || {}).forEach(function (fieldCode) {
+        const field = templateRow.value[fieldCode];
+  
+        newRow.value[fieldCode] = {
+          type: field.type,
+          value: emptyValueFor(field)
+        };
+  
+        if (field.lookup !== undefined) {
+          newRow.value[fieldCode].lookup = false;
+        }
+      });
+  
+      return newRow;
+    }
+  
+    function clearTargetTables(record) {
+      const done = new Set();
+  
+      Object.values(TABLE_MAP).forEach(function (cfg) {
+        if (done.has(cfg.table)) return;
+        if (record[cfg.table]) record[cfg.table].value = [];
+        done.add(cfg.table);
+      });
     }
   
     async function fetchProduct(productName) {
@@ -3022,24 +3055,22 @@
         'GET',
         {
           app: PRODUCT_APP_ID,
-          query
+          query: query
         }
       );
   
       return resp.records && resp.records.length ? resp.records[0] : null;
     }
   
-    function clearTargetTables(record) {
-      const done = new Set();
-  
-      Object.values(TABLE_MAP).forEach((cfg) => {
-        if (done.has(cfg.table)) return;
-        if (record[cfg.table]) record[cfg.table].value = [];
-        done.add(cfg.table);
-      });
+    function getTemplateRow(record, tableCode) {
+      const table = record[tableCode];
+      if (!table || !Array.isArray(table.value) || table.value.length === 0) {
+        return null;
+      }
+      return table.value[0];
     }
   
-    function pushCostRow(record, category, lookupName, qty) {
+    function pushCostRow(record, category, lookupName, qty, templateRows) {
       const cfg = TABLE_MAP[category];
   
       if (!cfg) {
@@ -3052,24 +3083,41 @@
         return;
       }
   
-      record[cfg.table].value.push({
-        value: {
-          [cfg.lookup]: {
-            type: 'SINGLE_LINE_TEXT',
-            value: lookupName,
-            lookup: true
-          },
-          [cfg.qty]: {
-            type: 'NUMBER',
-            value: qty
-          }
-        }
-      });
+      const templateRow = templateRows[cfg.table];
+      if (!templateRow) {
+        console.warn('[原価展開] テンプレート行なし:', cfg.table);
+        return;
+      }
+  
+      const newRow = cloneBlankRow(templateRow);
+  
+      if (!newRow.value[cfg.lookup]) {
+        console.warn('[原価展開] lookupフィールドなし:', cfg.table, cfg.lookup);
+        return;
+      }
+  
+      if (!newRow.value[cfg.qty]) {
+        console.warn('[原価展開] 数量フィールドなし:', cfg.table, cfg.qty);
+        return;
+      }
+  
+      newRow.value[cfg.lookup].value = lookupName || '';
+      newRow.value[cfg.lookup].lookup = true;
+      newRow.value[cfg.qty].value = qty;
+  
+      record[cfg.table].value.push(newRow);
     }
   
     async function rebuildCostTables() {
       const current = kintone.app.record.get();
       const record = current.record;
+  
+      const templateRows = {};
+      Object.values(TABLE_MAP).forEach(function (cfg) {
+        if (!templateRows[cfg.table]) {
+          templateRows[cfg.table] = getTemplateRow(record, cfg.table);
+        }
+      });
   
       clearTargetTables(record);
   
@@ -3083,6 +3131,7 @@
         if (!productName) continue;
   
         const product = await fetchProduct(productName);
+  
         if (!product) {
           console.warn('[原価展開] 商品マスタ未取得:', productName);
           continue;
@@ -3090,22 +3139,23 @@
   
         const costRows = product[PRODUCT_COST_TABLE]?.value || [];
   
-        costRows.forEach((costRow) => {
+        costRows.forEach(function (costRow) {
           const v = costRow.value || {};
   
           const category = v[PRODUCT_COST_FIELDS.category]?.value || '';
-          const costCode = v[PRODUCT_COST_FIELDS.costCode]?.value || '';
-          const costName = v[PRODUCT_COST_FIELDS.costName]?.value || '';
+          const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
           const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
   
-          const lookupName = buildLookupName(costCode, costName);
-          if (!lookupName) return;
+          if (!lookupName) {
+            console.warn('[原価展開] genka_lookup_name_inT が空:', productName, v);
+            return;
+          }
   
-          pushCostRow(record, category, lookupName, estimateQty * baseQty);
+          pushCostRow(record, category, lookupName, estimateQty * baseQty, templateRows);
         });
       }
   
-      kintone.app.record.set({ record });
+      kintone.app.record.set({ record: record });
     }
   
     kintone.events.on([

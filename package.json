@@ -61,8 +61,15 @@
     "batch:update:289:prod:dry": "node scripts/batch-update.js prod --dry-run",
     "batch:update:289:prod:one": "node scripts/batch-update.js prod --one",
     "batch:update:289:prod": "node scripts/batch-update.js prod",
-    "diff:env": "node scripts/diff-dev-prod.mjs"
-    
+    "diff:env": "node scripts/diff-dev-prod.mjs",
+    "batch:genka-lookup:dev:dry": "node scripts/batch-update-genka-lookup-name.mjs dev --dry-run",
+    "batch:genka-lookup:dev": "node scripts/batch-update-genka-lookup-name.mjs dev",
+    "batch:genka-lookup:prod:dry": "node scripts/batch-update-genka-lookup-name.mjs prod --dry-run",
+    "batch:genka-lookup:prod": "node scripts/batch-update-genka-lookup-name.mjs prod",
+    "batch:product-cost-lookup:dev:dry": "node scripts/batch-product-cost-lookup.mjs dev --dry-run",
+    "batch:product-cost-lookup:dev": "node scripts/batch-product-cost-lookup.mjs dev",
+    "batch:product-cost-lookup:prod:dry": "node scripts/batch-product-cost-lookup.mjs prod --dry-run",
+    "batch:product-cost-lookup:prod": "node scripts/batch-product-cost-lookup.mjs prod"
   },
   "dependencies": {
     "axios": "^1.15.2",

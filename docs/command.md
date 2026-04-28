@@ -72,3 +72,10 @@ npm run batch:update:289:dev
 npm run batch:update:289:prod:dry
 npm run batch:update:289:prod:one
 npm run batch:update:289:prod
+
+npm run batch:product-cost-lookup:dev
+npm run batch:product-cost-lookup:prod:dry
+ → 問題なければ 
+ npm run batch:product-cost-lookup:prod
+  の順で実行してください。
+
