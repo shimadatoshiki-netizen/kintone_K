@@ -1,0 +1,15 @@
+{
+  "appId": 96,
+  "appName": "顧客情報",
+  "appDir": "96_顧客情報",
+  "env": "prod",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [
+    "kintone 顧客情報_検索用自動入力.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

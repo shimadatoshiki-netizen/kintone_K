@@ -1,0 +1,16 @@
+{
+  "appId": 295,
+  "appName": "顧客情報",
+  "appDir": "295_顧客情報",
+  "env": "dev",
+  "target": "list-only-replace",
+  "removeDesktopJsByName": [
+    "kintone 顧客情報_検索R.js",
+    "kintone 顧客情報_検索R2.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-list.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

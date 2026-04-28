@@ -1,7 +1,7 @@
 (function() {
     'use strict';
   
-    const STORAGE_KEY = 'estimate_advanced_search_v2';
+    const STORAGE_KEY = 'estimate_advanced_search_v1';
     const UI_ID = 'estimate-advanced-search';
     const STYLE_ID = 'estimate-advanced-search-style';
   
@@ -11,7 +11,6 @@
       recordNo: 'レコード番号',
       estimateNo: '見積番号',
       customerName: '顧客名',
-      siteName: '現場名',
       siteAddress: '現場場所',
       billingName: '請求先ご氏名',
       billingDisplay: '顧客名_御中',
@@ -26,6 +25,24 @@
       period: '工期',
       taxMode: '税込み_税抜_js',
       b2bB2c: 'BtoB_BtoC'
+    };
+
+    /**
+     * DROP_DOWN と同じ選択肢（apps/dev/289_見積り/fields.json と合わせる。アプリ側で項目を変えたらここも更新）
+     */
+    var DROPDOWN_CHOICES = {
+      estimateStatus: ['見積中', '受注', '失注'],
+      office: [
+        '徳島支店',
+        '松山支店',
+        '岡山支店',
+        '高松本社',
+        '小豆島営業所',
+        '新居浜営業所',
+        '香川西営業所'
+      ],
+      taxMode: ['（税抜）', '（税込み）'],
+      b2bB2c: ['NET', '直接']
     };
   
     function escapeQueryValue(value) {
@@ -84,16 +101,31 @@
         };
         if (fields && fields.length) params.fields = fields;
   
-        const resp = await kintone.api(
-          kintone.api.url('/k/v1/records.json', true),
-          'GET',
-          params
-        );
+        try {
+          const resp = await kintone.api(
+            kintone.api.url('/k/v1/records.json', true),
+            'GET',
+            params
+          );
   
-        all.push.apply(all, resp.records || []);
+          all.push.apply(all, resp.records || []);
   
-        if (!resp.records || resp.records.length < 500) break;
-        offset += 500;
+          if (!resp.records || resp.records.length < 500) break;
+          offset += 500;
+        } catch (e) {
+          // GAIA_IQ10 は buildMatchedIds 側で「0件」扱いする（コンソールは warn のみ）
+          if (String(e && e.code) !== 'GAIA_IQ10') {
+            console.error('[estimate-search] GET /k/v1/records.json failed', {
+              app: app,
+              query: params.query,
+              fields: fields,
+              error: e && (e.message || String(e)),
+              code: e && e.code,
+              errors: e && e.errors
+            });
+          }
+          throw e;
+        }
       }
   
       return all;
@@ -110,6 +142,82 @@
     function getViewId() {
       const params = new URLSearchParams(location.search);
       return params.get('view') || '';
+    }
+
+    /** ドロップダウン検索: 一覧の選択肢で絞り込み（未選択はクエリに含めない） */
+    function estimateSearchSelectHtml(selectId, choices, unsetLabel, savedRaw) {
+      var normalized = normalizeText(savedRaw || '');
+      var resolved = '';
+      var i = 0;
+      if (normalized) {
+        for (i = 0; i < choices.length; i += 1) {
+          if (choices[i] === normalized) {
+            resolved = normalized;
+            break;
+          }
+        }
+      }
+
+      var lines = [];
+      lines.push('<select id="' + selectId + '" class="k-select">');
+      lines.push(
+        '<option value=""' + (resolved ? '' : ' selected') + '>' +
+          escapeHtml(unsetLabel) +
+        '</option>'
+      );
+      for (i = 0; i < choices.length; i += 1) {
+        var opt = choices[i];
+        var sel = resolved === opt ? ' selected' : '';
+        lines.push(
+          '<option value="' + escapeHtml(opt) + '"' + sel + '>' +
+            escapeHtml(opt) +
+          '</option>'
+        );
+      }
+      lines.push('</select>');
+      return lines.join('');
+    }
+
+    /** 値が無いときは text+placeholder → フォーカスで date に切替え（ブラウザの日付入力） */
+    function estimateDetailDateInputMarkup(id, value, placeholder) {
+      var v = String(value || '').trim();
+      if (v) {
+        return '<input type="date" id="' + id + '" class="k-date" value="' + escapeHtml(v) + '">';
+      }
+      return (
+        '<input type="text" id="' + id + '" class="k-date k-date-toggle"' +
+        ' autocomplete="off"' +
+        ' placeholder="' + escapeHtml(placeholder) + '"' +
+        ' value="">'
+      );
+    }
+
+    function wireEstimateDateToggleInputs() {
+      var defs = [
+        { id: 'k-estimateDateFrom', ph: '見積日（開始）≥' },
+        { id: 'k-estimateDateTo', ph: '見積日（終了）≤' },
+        { id: 'k-orderDateFrom', ph: '受注日（開始）≥' },
+        { id: 'k-orderDateTo', ph: '受注日（終了）≤' },
+        { id: 'k-period', ph: '工期（1日＝）' }
+      ];
+
+      defs.forEach(function(def) {
+        var el = document.getElementById(def.id);
+        if (!el) return;
+
+        el.addEventListener('focus', function() {
+          if (el.type === 'text') {
+            el.type = 'date';
+          }
+        });
+
+        el.addEventListener('blur', function() {
+          if (el.type === 'date' && !String(el.value || '').trim()) {
+            el.type = 'text';
+            el.placeholder = def.ph;
+          }
+        });
+      });
     }
   
     async function buildMatchedIds(state) {
@@ -134,14 +242,7 @@
       const b2bB2c = normalizeText(state.b2bB2c || '');
   
       if (customerName) {
-        const safe = escapeQueryValue(customerName);
-        parts.push(
-          '(' +
-            FIELDS.customerName + ' like "' + safe + '"' +
-            ' or ' +
-            FIELDS.siteName + ' like "' + safe + '"' +
-          ')'
-        );
+        parts.push(FIELDS.customerName + ' like "' + escapeQueryValue(customerName) + '"');
       }
   
       if (siteAddress) {
@@ -205,12 +306,13 @@
         parts.push(FIELDS.orderDate + ' <= "' + escapeQueryValue(orderDateTo) + '"');
       }
   
+      /* ドロップダウン系は = も可だが、組織選択・グループ選択等は = 不可（GAIA_IQ03）のため単一値でも in を使う */
       if (estimateStatus) {
-        parts.push(FIELDS.estimateStatus + ' = "' + escapeQueryValue(estimateStatus) + '"');
+        parts.push(FIELDS.estimateStatus + ' in ("' + escapeQueryValue(estimateStatus) + '")');
       }
   
       if (office) {
-        parts.push(FIELDS.office + ' = "' + escapeQueryValue(office) + '"');
+        parts.push(FIELDS.office + ' in ("' + escapeQueryValue(office) + '")');
       }
   
       if (person) {
@@ -226,17 +328,32 @@
       }
   
       if (taxMode) {
-        parts.push(FIELDS.taxMode + ' = "' + escapeQueryValue(taxMode) + '"');
+        parts.push(FIELDS.taxMode + ' in ("' + escapeQueryValue(taxMode) + '")');
       }
   
       if (b2bB2c) {
-        parts.push(FIELDS.b2bB2c + ' = "' + escapeQueryValue(b2bB2c) + '"');
+        parts.push(FIELDS.b2bB2c + ' in ("' + escapeQueryValue(b2bB2c) + '")');
       }
   
       if (!parts.length) return null;
   
       const query = parts.join(' and ');
-      const records = await fetchAllRecords(APP_ID, query, [FIELDS.recordNo]);
+  
+      /** GAIA_IQ10: DROP_DOWN 等で「一覧に無い選択肢」を = した場合など、kintone はクエリ全体を無効として返す。0件ヒットとして扱う */
+      let records;
+      try {
+        records = await fetchAllRecords(APP_ID, query, [FIELDS.recordNo]);
+      } catch (e) {
+        var errCode = e && e.code;
+        if (String(errCode) === 'GAIA_IQ10') {
+          console.warn('[estimate-search] query rejected (GAIA_IQ10) → show zero hits', {
+            app: APP_ID,
+            query: query
+          });
+          return [];
+        }
+        throw e;
+      }
   
       return unique(records.map(function(r) {
         return r[FIELDS.recordNo] && r[FIELDS.recordNo].value !== undefined && r[FIELDS.recordNo].value !== null
@@ -424,7 +541,7 @@
               type="text"
               id="k-customerName"
               class="k-input"
-              placeholder="顧客名または現場名"
+              placeholder="顧客名"
               value="${escapeHtml(state.customerName || '')}"
             >
           </div>
@@ -464,27 +581,27 @@
           </div>
   
           <div class="k-field">
-            <input type="date" id="k-estimateDateFrom" class="k-date" value="${escapeHtml(state.estimateDateFrom || '')}">
+            ${estimateDetailDateInputMarkup('k-estimateDateFrom', state.estimateDateFrom, '見積日（開始）≥')}
           </div>
   
           <div class="k-field">
-            <input type="date" id="k-estimateDateTo" class="k-date" value="${escapeHtml(state.estimateDateTo || '')}">
+            ${estimateDetailDateInputMarkup('k-estimateDateTo', state.estimateDateTo, '見積日（終了）≤')}
           </div>
   
           <div class="k-field">
-            <input type="date" id="k-orderDateFrom" class="k-date" value="${escapeHtml(state.orderDateFrom || '')}">
+            ${estimateDetailDateInputMarkup('k-orderDateFrom', state.orderDateFrom, '受注日（開始）≥')}
           </div>
   
           <div class="k-field">
-            <input type="date" id="k-orderDateTo" class="k-date" value="${escapeHtml(state.orderDateTo || '')}">
+            ${estimateDetailDateInputMarkup('k-orderDateTo', state.orderDateTo, '受注日（終了）≤')}
           </div>
   
           <div class="k-field">
-            <input type="text" id="k-estimateStatus" class="k-input" value="${escapeHtml(state.estimateStatus || '')}" placeholder="見積ステータス">
+            ${estimateSearchSelectHtml('k-estimateStatus', DROPDOWN_CHOICES.estimateStatus, '見積ステータス（指定なし）', state.estimateStatus)}
           </div>
   
           <div class="k-field">
-            <input type="text" id="k-office" class="k-input" value="${escapeHtml(state.office || '')}" placeholder="営業所">
+            ${estimateSearchSelectHtml('k-office', DROPDOWN_CHOICES.office, '営業所（指定なし）', state.office)}
           </div>
   
           <div class="k-field">
@@ -496,15 +613,15 @@
           </div>
   
           <div class="k-field">
-            <input type="date" id="k-period" class="k-date" value="${escapeHtml(state.period || '')}">
+            ${estimateDetailDateInputMarkup('k-period', state.period, '工期（1日＝）')}
           </div>
   
           <div class="k-field">
-            <input type="text" id="k-taxMode" class="k-input" value="${escapeHtml(state.taxMode || '')}" placeholder="税込み/税抜">
+            ${estimateSearchSelectHtml('k-taxMode', DROPDOWN_CHOICES.taxMode, '税込み／税抜（指定なし）', state.taxMode)}
           </div>
   
           <div class="k-field">
-            <input type="text" id="k-b2bB2c" class="k-input" value="${escapeHtml(state.b2bB2c || '')}" placeholder="NET/直接">
+            ${estimateSearchSelectHtml('k-b2bB2c', DROPDOWN_CHOICES.b2bB2c, 'NET／直接（指定なし）', state.b2bB2c)}
           </div>
         </div>
       `;
@@ -550,7 +667,12 @@
         if (ids === '__ERROR__') return;
         moveToListWithIds(ids);
       } catch (e) {
-        console.error(e);
+        console.error('[estimate-search] submitSearch failed', {
+          app: APP_ID,
+          error: e && (e.message || String(e)),
+          code: e && e.code,
+          errors: e && e.errors
+        });
         alert('検索中にエラーが発生しました。コンソールを確認してください。');
       }
     }
@@ -587,11 +709,14 @@
           }
         });
   
-        const eventName = (el.type === 'date') ? 'change' : 'input';
-        el.addEventListener(eventName, function() {
-          saveState(getFormState());
+        ['input', 'change'].forEach(function(evName) {
+          el.addEventListener(evName, function() {
+            saveState(getFormState());
+          });
         });
       });
+  
+      wireEstimateDateToggleInputs();
   
       const toggleEl = document.getElementById('k-toggle-detail');
       const panelEl = document.getElementById('k-detail-panel');

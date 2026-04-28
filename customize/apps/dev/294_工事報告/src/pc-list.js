@@ -78,16 +78,30 @@
       };
       if (fields && fields.length) params.fields = fields;
 
-      const resp = await kintone.api(
-        kintone.api.url('/k/v1/records.json', true),
-        'GET',
-        params
-      );
+      try {
+        const resp = await kintone.api(
+          kintone.api.url('/k/v1/records.json', true),
+          'GET',
+          params
+        );
 
-      all.push.apply(all, resp.records || []);
+        all.push.apply(all, resp.records || []);
 
-      if (!resp.records || resp.records.length < 500) break;
-      offset += 500;
+        if (!resp.records || resp.records.length < 500) break;
+        offset += 500;
+      } catch (e) {
+        if (String(e && e.code) !== 'GAIA_IQ10') {
+          console.error('[workreport-search] GET /k/v1/records.json failed', {
+            app: app,
+            query: params.query,
+            fields: fields,
+            error: e && (e.message || String(e)),
+            code: e && e.code,
+            errors: e && e.errors
+          });
+        }
+        throw e;
+      }
     }
 
     return all;
@@ -184,8 +198,9 @@
       );
     }
 
+    /* 工事種別は DROP_DOWN だが単一選択でも in が安全（一覧外や GAIA_IQ03 を避ける） */
     if (workType) {
-      parts.push(FIELDS.workType + ' like "' + escapeQueryValue(workType) + '"');
+      parts.push(FIELDS.workType + ' in ("' + escapeQueryValue(workType) + '")');
     }
 
     if (builderName) {
@@ -203,7 +218,19 @@
     if (!parts.length) return null;
 
     const query = parts.join(' and ');
-    const records = await fetchAllRecords(APP_ID, query, [FIELDS.id]);
+    let records;
+    try {
+      records = await fetchAllRecords(APP_ID, query, [FIELDS.id]);
+    } catch (e) {
+      if (String(e && e.code) === 'GAIA_IQ10') {
+        console.warn('[workreport-search] query rejected (GAIA_IQ10) → show zero hits', {
+          app: APP_ID,
+          query: query
+        });
+        return [];
+      }
+      throw e;
+    }
 
     return unique(records.map(function(r) {
       return r[FIELDS.id] && r[FIELDS.id].value !== undefined && r[FIELDS.id].value !== null
@@ -518,7 +545,12 @@
       const ids = await buildMatchedIds(state);
       moveToListWithIds(ids);
     } catch (e) {
-      console.error(e);
+      console.error('[workreport-search] submitSearch failed', {
+        app: APP_ID,
+        error: e && (e.message || String(e)),
+        code: e && e.code,
+        errors: e && e.errors
+      });
       alert('検索中にエラーが発生しました。コンソールを確認してください。');
     }
   }

@@ -20,6 +20,10 @@ npm run deploy:290:dev
 
 npm run deploy:294:dev
 
+npm run deploy:295:dev
+
+npm run deploy:296:dev
+
 npm run deploy:300:dev
 
 
@@ -27,6 +31,8 @@ npm run deploy:300:dev
 npm run deploy:91:prod
 
 npm run deploy:95:prod
+
+npm run deploy:96:prod
 
 npm run deploy:97:prod
 

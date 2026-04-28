@@ -1,0 +1,29 @@
+{
+  "app": 296,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202604280455268273A792DA2442399A8C39D3F222D991319",
+          "name": "pc-list.js",
+          "contentType": "application/octet-stream",
+          "size": "27326"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-main.js",
+        "file": {
+          "fileKey": "0ae71c30-5459-4810-9532-eb6a57a87153"
+        }
+      }
+    ],
+    "css": []
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

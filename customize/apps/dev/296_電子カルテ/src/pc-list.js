@@ -18,17 +18,17 @@
     { label: '備考欄', key: '備考欄', source: 'main', code: '備考欄', valueType: 'text', match: 'like', enabled: true },
 
     { label: '工事名', key: '工事名', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '工事名', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '請求先（電話番号）', key: '請求先（電話番号）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '請求先電話番号', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '請求先（氏名）', key: '請求先（氏名）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '請求先氏名', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '請求先（住所）', key: '請求先（住所）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '請求先住所', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
+    { label: '請求先（電話番号）', key: '請求先（電話番号）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '電話番号', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
+    { label: '請求先（氏名）', key: '請求先（氏名）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '請求先ご氏名', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
+    { label: '請求先（住所）', key: '請求先（住所）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '文字列__複数行__0', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
     { label: '工事先（顧客名）', key: '工事先（顧客名）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '顧客名', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
     { label: '工事先（顧客名カナ）', key: '工事先（顧客名カナ）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: 'フリガナ', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
     { label: '工事先（電話番号）', key: '工事先（電話番号）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '電話番号', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '工事先（現場住所）', key: '工事先（現場住所）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '現場住所', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '受注情報（工事完了日）', key: '受注情報（工事完了日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '工事完了日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'date', enabled: true },
-    { label: '支払い条件（締日）', key: '支払い条件（締日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '締日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '支払い条件（着日）', key: '支払い条件（着日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '着日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
-    { label: '支払い条件（支払日）', key: '支払い条件（支払日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '支払日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
+    { label: '工事先（現場住所）', key: '工事先（現場住所）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '現場場所', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'text', match: 'like', enabled: true },
+    { label: '受注情報（工事完了日）', key: '受注情報（工事完了日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '工事終了日_js', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'date', enabled: true },
+    { label: '支払い条件（締日）', key: '支払い条件（締日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '請求締日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'dropDown', enabled: true },
+    { label: '支払い条件（着日）', key: '支払い条件（着日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '着日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'dateSingle', enabled: true },
+    { label: '支払い条件（支払日）', key: '支払い条件（支払日）', source: 'related', relatedApp: RELATED_APP_ID, relatedCode: '支払日', joinMainCode: '工事ID', joinRelatedCode: '工事ID', valueType: 'dropDown', enabled: true },
 
     { label: 'コミッション未払い（入金済み）', key: 'コミッション未払い（入金済み）', source: 'rule', enabled: false },
     { label: 'コミッション支払い済', key: 'コミッション支払い済', source: 'rule', enabled: false },
@@ -42,7 +42,6 @@
     'カルテ番号',
     '更新者表示名',
     '作成者表示名',
-    '作業者表示名',
     '工事ID',
     '顧客ID',
     '顧客名',
@@ -62,22 +61,15 @@
 
   const FREEWORD_RELATED_FIELDS = [
     '工事名',
-    '請求先電話番号',
-    '請求先氏名',
     '請求先ご氏名',
-    '請求先住所',
     '建設業者担当者',
     '受注者氏名',
     '顧客名',
     'フリガナ',
     '電話番号',
-    '現場住所',
-    '現場場所',
-    'その他の場合入力',
     '文字列__複数行__0',
-    '締日',
-    '着日',
-    '支払日'
+    '現場場所',
+    'その他の場合入力'
   ];
 
   function escapeQueryValue(value) {
@@ -170,19 +162,49 @@
       };
       if (fields && fields.length) params.fields = fields;
 
-      const resp = await kintone.api(
-        kintone.api.url('/k/v1/records.json', true),
-        'GET',
-        params
-      );
+      try {
+        const resp = await kintone.api(
+          kintone.api.url('/k/v1/records.json', true),
+          'GET',
+          params
+        );
 
-      all.push.apply(all, resp.records || []);
+        all.push.apply(all, resp.records || []);
 
-      if (!resp.records || resp.records.length < 500) break;
-      offset += 500;
+        if (!resp.records || resp.records.length < 500) break;
+        offset += 500;
+      } catch (e) {
+        if (String(e && e.code) !== 'GAIA_IQ10') {
+          console.error('[karte-search] GET /k/v1/records.json failed', {
+            app: app,
+            query: params.query,
+            fields: fields,
+            error: e && (e.message || String(e)),
+            code: e && e.code,
+            errors: e && e.errors
+          });
+        }
+        throw e;
+      }
     }
 
     return all;
+  }
+
+  /** ユーザー入力由来のクエリで GAIA_IQ10（無効クエリ）のときは 0 件扱い */
+  async function fetchRecordsCatchIQ10(app, query, fields) {
+    try {
+      return await fetchAllRecords(app, query, fields);
+    } catch (e) {
+      if (String(e && e.code) === 'GAIA_IQ10') {
+        console.warn('[karte-search] query rejected (GAIA_IQ10) → zero hits', {
+          app: app,
+          query: query
+        });
+        return [];
+      }
+      throw e;
+    }
   }
 
   function createConditionOptionsHtml(selectedKey) {
@@ -209,7 +231,7 @@
 
     if (!orParts.length) return [];
 
-    const records = await fetchAllRecords(
+    const records = await fetchRecordsCatchIQ10(
       MAIN_APP_ID,
       '(' + orParts.join(' or ') + ')',
       ['$id']
@@ -228,7 +250,7 @@
 
     if (!orParts.length) return [];
 
-    const records = await fetchAllRecords(
+    const records = await fetchRecordsCatchIQ10(
       RELATED_APP_ID,
       '(' + orParts.join(' or ') + ')',
       ['工事ID']
@@ -252,7 +274,7 @@
     const inQuery = buildInQuery(joinMainCode, ids, numberLike);
     if (inQuery === '__NO_MATCH__') return [];
 
-    const records = await fetchAllRecords(
+    const records = await fetchRecordsCatchIQ10(
       MAIN_APP_ID,
       '(' + inQuery + ')',
       ['$id']
@@ -322,17 +344,27 @@
       if (dateFrom) parts.push(option.relatedCode + ' >= "' + escapeQueryValue(dateFrom) + '"');
       if (dateTo) parts.push(option.relatedCode + ' <= "' + escapeQueryValue(dateTo) + '"');
       relatedQuery = parts.join(' and ');
+    } else if (option.valueType === 'dropDown') {
+      const v = normalizeText(value || '');
+      if (!v) return [];
+      relatedQuery = option.relatedCode + ' = "' + escapeQueryValue(v) + '"';
+    } else if (option.valueType === 'dateSingle') {
+      const v = normalizeText(value || '');
+      if (!v) return [];
+      relatedQuery = option.relatedCode + ' = "' + escapeQueryValue(v) + '"';
+    } else if (option.match === 'eq') {
+      const v = normalizeText(value || '');
+      if (!v) return [];
+      relatedQuery = option.relatedCode + ' = "' + escapeQueryValue(v) + '"';
     } else {
-      if (!value) return [];
-      const safe = escapeQueryValue(value);
-      relatedQuery = option.match === 'eq'
-        ? option.relatedCode + ' = "' + safe + '"'
-        : option.relatedCode + ' like "' + safe + '"';
+      const v = normalizeText(value || '');
+      if (!v) return [];
+      relatedQuery = option.relatedCode + ' like "' + escapeQueryValue(v) + '"';
     }
 
     if (!relatedQuery) return [];
 
-    const relatedRecords = await fetchAllRecords(
+    const relatedRecords = await fetchRecordsCatchIQ10(
       option.relatedApp,
       relatedQuery,
       [option.joinRelatedCode]
@@ -379,19 +411,28 @@
 
       if (!query) return null;
 
-      const records = await fetchAllRecords(MAIN_APP_ID, query, ['$id']);
+      const records = await fetchRecordsCatchIQ10(MAIN_APP_ID, query, ['$id']);
       return unique(records.map(function(r) {
         return r.$id && r.$id.value ? String(r.$id.value) : '';
       }));
     }
 
     if (option.source === 'related') {
-      return buildRelatedMainIds(
-        option,
-        normalizeText(state.conditionValue || ''),
-        state.conditionDateFrom || '',
-        state.conditionDateTo || ''
-      );
+      try {
+        return await buildRelatedMainIds(
+          option,
+          normalizeText(state.conditionValue || ''),
+          state.conditionDateFrom || '',
+          state.conditionDateTo || ''
+        );
+      } catch (e) {
+        console.warn('[karte-search] related condition search failed; treated as no match', {
+          relatedApp: option.relatedApp,
+          relatedCode: option.relatedCode,
+          error: e && (e.message || String(e))
+        });
+        return [];
+      }
     }
 
     return null;
@@ -654,6 +695,10 @@
       valueInput.placeholder = 'この項目はまだ要定義です';
     } else if (option.valueType === 'number') {
       valueInput.placeholder = '数字を入力';
+    } else if (option.valueType === 'dropDown') {
+      valueInput.placeholder = 'ドロップダウンの選択肢と完全一致';
+    } else if (option.valueType === 'dateSingle') {
+      valueInput.placeholder = '日付（YYYY-MM-DD）';
     } else {
       valueInput.placeholder = '検索値を入力';
     }
@@ -686,7 +731,13 @@
 
       moveToListWithIds(ids);
     } catch (e) {
-      console.error(e);
+      console.error('[karte-search] submitSearch failed', {
+        app: MAIN_APP_ID,
+        relatedAppUsed: RELATED_APP_ID,
+        error: e && (e.message || String(e)),
+        code: e && e.code,
+        errors: e && e.errors
+      });
       alert('検索中にエラーが発生しました。コンソールを確認してください。');
     }
   }
