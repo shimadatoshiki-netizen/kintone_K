@@ -1,0 +1,13 @@
+{
+  "appId": 86,
+  "appName": "商品マスタ",
+  "appDir": "86_商品マスタ",
+  "env": "prod",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

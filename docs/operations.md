@@ -2,6 +2,27 @@
 
 ---
 
+# ■ 商品マスタ（dev 303 / 本番 86）
+
+- **`apps/dev/303_商品マスタ` をソース・オブ・トゥルース（フィールド・レイアウト・一覧の正）とする。**
+- **本番アプリ 86** のフォームは **dev 303 と同一構成**に揃える（フィールドコード・型・並び）。
+- カスタマイズ JS の反映（`npm run deploy:303:dev` / `deploy:86:prod`）と、フォーム設定の同期は別。差分確認は `npm run export:dev` と `npm run export:prod` の出力比較が有効。
+
+詳細は `customize/apps/dev/303_商品マスタ/NOTES.md` を参照。
+
+## 原価マスタ・商品マスタのルックアップ用文字列（一括更新）
+
+見積のルックアップは「原価コード｜原価名」形式の文字列で突き合わせる。PC の入力支援や CSV でコード・名だけ入れたあと、一括で揃える。
+
+| 処理 | dev アプリ | prod アプリ | npm |
+|------|------------|-------------|-----|
+| 原価マスタの `genka_lookup_name` | 307 | 212 | `batch:genka-lookup:dev` / `batch:genka-lookup:prod` |
+| 商品マスタ `原価内訳_T` の `genka_lookup_name_inT` | 303 | 86 | `batch:product-cost-lookup:dev` / `batch:product-cost-lookup:prod` |
+
+どちらも **dry-run あり**。`.env.dev` / `.env.prod` を読む。実装は `scripts/batch-update-genka-lookup-name.mjs` と `scripts/batch-product-cost-lookup.mjs`。コマンド一覧は `docs/command.md`。
+
+---
+
 # ■ 1. 新しいアプリを作る
 
 ## フォルダコピー（ベース流用）

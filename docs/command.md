@@ -26,6 +26,10 @@ npm run deploy:296:dev
 
 npm run deploy:300:dev
 
+npm run deploy:307:dev
+
+npm run deploy:303:dev
+
 
 /各アプリ（prod_本番環境）
 npm run deploy:91:prod
@@ -39,6 +43,10 @@ npm run deploy:97:prod
 npm run deploy:123:prod
 
 npm run deploy:141:prod
+
+npm run deploy:212:prod
+
+npm run deploy:86:prod
 
 
 
@@ -70,6 +78,14 @@ npm run export:dev
 npm run export:prod
 
 
+■ フォーム定義（商品マスタ dev→本番 86）
+npm run sync:form:prod:303-to-86
+※ `apps/dev/303_商品マスタ` を正とし、本番アプリ 86 に反映。詳細は customize/apps/dev/303_商品マスタ/NOTES.md
+
+■ フォーム API が CB_IL02 のときの切り分け（本番・app 86）
+npm run diagnose:form:prod:86
+
+
 ■ レコード更新
 npm run batch:update:289:dev:dry
 npm run batch:update:289:dev:one
@@ -79,9 +95,21 @@ npm run batch:update:289:prod:dry
 npm run batch:update:289:prod:one
 npm run batch:update:289:prod
 
+■ 原価マスタ・商品マスタ（genka_lookup_name / genka_lookup_name_inT 一括）
+※ dev: 原価 307・商品 303 / prod: 原価 212・商品 86（スクリプトが env ごとに切替）
+
+■ DEV（参考）
+npm run batch:genka-lookup:dev:dry
+npm run batch:genka-lookup:dev
+npm run batch:product-cost-lookup:dev:dry
 npm run batch:product-cost-lookup:dev
+
+■ PROD（本番）
+npm run batch:genka-lookup:prod:dry
+npm run batch:genka-lookup:prod
 npm run batch:product-cost-lookup:prod:dry
- → 問題なければ 
- npm run batch:product-cost-lookup:prod
-  の順で実行してください。
+npm run batch:product-cost-lookup:prod
+
+認証: `.env.prod` に `KINTONE_USERNAME` + `KINTONE_PASSWORD`、または各アプリ用の `KINTONE_API_TOKEN_212`・`KINTONE_API_TOKEN_86`（数字はアプリ ID）。
+順序の目安: まず原価マスタ（ルックアップ先文字列）→ 商品マスタ（サブテーブル各行）。どちらも先に `--dry-run` で件数・サンプルを確認。
 

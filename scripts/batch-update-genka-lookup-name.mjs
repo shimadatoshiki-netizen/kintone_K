@@ -1,13 +1,17 @@
 /**
  * 原価マスタ: genka_lookup_name = genka_code + 全角「｜」+ genka_name を一括生成・更新
+ * アプリ ID: dev → 307（.env.dev） / prod → 212（.env.prod）
  * Usage: node scripts/batch-update-genka-lookup-name.mjs <dev|prod> [--dry-run]
  */
 import path from 'node:path';
 import axios from 'axios';
 import dotenv from 'dotenv';
 
-// --- 原価マスタ 307 専用（他アプリに流用する際はここを差し替え） ---
-const GENKA_MASTER_APP_ID = 307;
+/** dev: 307 / prod: 212（見積のルックアップ先と同一） */
+const GENKA_MASTER_APP_IDS = {
+  dev: 307,
+  prod: 212,
+};
 const FIELDS = {
   code: 'genka_code',
   name: 'genka_name',
@@ -37,6 +41,12 @@ if (envName !== 'dev' && envName !== 'prod') {
 }
 
 dotenv.config({ path: path.resolve(process.cwd(), `.env.${envName}`) });
+
+const GENKA_MASTER_APP_ID = GENKA_MASTER_APP_IDS[envName];
+if (GENKA_MASTER_APP_ID == null) {
+  console.error('GENKA_MASTER_APP_IDS に未定義の env:', envName);
+  process.exit(1);
+}
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const GUEST_SPACE_ID = process.env.KINTONE_GUEST_SPACE_ID || '';

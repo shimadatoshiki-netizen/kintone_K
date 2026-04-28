@@ -2629,32 +2629,42 @@
   });
 })();
 
- // 丸め区分反映 + 消費税丸め（自動追従）
+// 丸め区分反映 + 消費税丸め
+// - 新規作成時：丸め区分が空なら四捨五入
+// - 顧客IDを入力・変更した時：顧客情報アプリから丸め区分を反映
+// - 編集画面を開いただけでは丸め区分を上書きしない
+// - 丸め区分を手動変更した場合はその値を優先
+// - イベント処理中に kintone.app.record.get() を呼ばない
 (function () {
   'use strict';
 
   const CONFIG = {
     CUSTOMER_APP_ID: 295,
 
-    // 見積りアプリ側
     estimateCustomerId: '顧客ID',
     estimateRoundingType: '丸め区分_見積用',
     estimateSubtotal: '合計',
-    estimateTax: '消費税', // ← 実フィールドコードに置換
+    estimateTax: '消費税',
     taxRate: 0.1,
 
-    // 顧客情報アプリ側
     customerCustomerId: '顧客ID',
     customerRoundingType: '丸め区分',
 
     defaultRoundingType: '四捨五入'
   };
 
-  let syncTimer = null;
-  let intervalId = null;
-  let observer = null;
-  let syncing = false;
-  let lastSignature = '';
+  const AMOUNT_CHANGELIST = [
+    CONFIG.estimateSubtotal,
+    '見積項目_T',
+    'お値引き_その他_js',
+    '紹介料',
+    '交通費',
+    'コミッション率_js',
+    'コミッション_手入力'
+  ];
+
+  let editAmountBaseline = null;
+  let taxDeferTimer = null;
 
   function toNumber(value) {
     if (value === null || value === undefined || value === '') return 0;
@@ -2664,6 +2674,12 @@
 
   function escapeForQuery(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function getCustomerId(record) {
+    const v = record[CONFIG.estimateCustomerId]?.value;
+    if (v === null || v === undefined) return '';
+    return String(v).trim();
   }
 
   function applyRounding(value, roundingType) {
@@ -2689,47 +2705,37 @@
     const roundingType =
       record[CONFIG.estimateRoundingType]?.value || CONFIG.defaultRoundingType;
 
-    const rawTax = subtotal * CONFIG.taxRate;
-    return applyRounding(rawTax, roundingType);
+    return applyRounding(subtotal * CONFIG.taxRate, roundingType);
   }
 
-  function syncTaxToCurrentForm() {
-    if (syncing) return;
+  function applyTaxToRecord(record) {
+    if (!record || !record[CONFIG.estimateTax]) return;
 
-    const appObj = kintone.app.record.get();
-    if (!appObj || !appObj.record) return;
+    record[CONFIG.estimateTax].value = calcRoundedTax(record);
+    disableTaxField(record);
+  }
 
-    const record = appObj.record;
-    if (!record[CONFIG.estimateTax]) return;
-
-    const subtotal = toNumber(record[CONFIG.estimateSubtotal]?.value);
-    const roundingType =
-      record[CONFIG.estimateRoundingType]?.value || CONFIG.defaultRoundingType;
-    const desiredTax = calcRoundedTax(record);
-    const currentTax = toNumber(record[CONFIG.estimateTax]?.value);
-
-    const signature = `${subtotal}|${roundingType}|${currentTax}`;
-    if (signature === lastSignature && currentTax === desiredTax) return;
-    lastSignature = signature;
-
-    if (currentTax === desiredTax) {
-      disableTaxField(record);
-      return;
-    }
-
-    syncing = true;
+  function safeJson(v) {
     try {
-      record[CONFIG.estimateTax].value = desiredTax;
-      record[CONFIG.estimateTax].disabled = true;
-      kintone.app.record.set(appObj);
-    } finally {
-      syncing = false;
+      return JSON.stringify(v ?? null);
+    } catch (e) {
+      return '';
     }
   }
 
-  function scheduleSync(delay) {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(syncTaxToCurrentForm, delay);
+  function buildAmountBaselineSignature(record) {
+    if (!record) return '';
+
+    return [
+      toNumber(record[CONFIG.estimateSubtotal]?.value),
+      String(record[CONFIG.estimateRoundingType]?.value || ''),
+      safeJson(record['見積項目_T']?.value),
+      toNumber(record['お値引き_その他_js']?.value),
+      toNumber(record['紹介料']?.value),
+      toNumber(record['交通費']?.value),
+      String(record['コミッション率_js']?.value ?? ''),
+      toNumber(record['コミッション_手入力']?.value)
+    ].join('\x1e');
   }
 
   async function fetchCustomerRoundingType(customerId) {
@@ -2743,8 +2749,11 @@
       'GET',
       {
         app: CONFIG.CUSTOMER_APP_ID,
-        query,
-        fields: [CONFIG.customerCustomerId, CONFIG.customerRoundingType]
+        query: query,
+        fields: [
+          CONFIG.customerCustomerId,
+          CONFIG.customerRoundingType
+        ]
       }
     );
 
@@ -2755,8 +2764,9 @@
   }
 
   async function syncRoundingTypeFromCustomer(record) {
-    const customerId = record[CONFIG.estimateCustomerId]?.value;
     if (!record[CONFIG.estimateRoundingType]) return;
+
+    const customerId = getCustomerId(record);
 
     if (!customerId) {
       record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
@@ -2773,94 +2783,210 @@
     }
   }
 
-  function startAutoSync() {
-    if (!intervalId) {
-      intervalId = window.setInterval(syncTaxToCurrentForm, 500);
-    }
+  // setTimeout 後だけ kintone.app.record.get() を使う
+  function scheduleLatestFormSync(delay) {
+    setTimeout(async function () {
+      try {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
 
-    if (!observer) {
-      const root = document.getElementById('record-gaia') || document.body;
-      observer = new MutationObserver(() => {
-        scheduleSync(0);
-        scheduleSync(100);
-        scheduleSync(300);
-      });
-      observer.observe(root, {
-        childList: true,
-        subtree: true,
-        characterData: true
-      });
-    }
+        await syncRoundingTypeFromCustomer(appObj.record);
+        applyTaxToRecord(appObj.record);
 
-    window.addEventListener('input', handleInputLikeEvent, true);
-    window.addEventListener('change', handleInputLikeEvent, true);
+        kintone.app.record.set(appObj);
+      } catch (e) {
+        console.error('[estimate rounding] delayed sync', e);
+      }
+    }, delay);
   }
 
-  function handleInputLikeEvent() {
-    scheduleSync(0);
-    scheduleSync(100);
-    scheduleSync(300);
+  // 合計など計算フィールド反映待ち用
+  function scheduleDeferredTaxRecalcFromForm() {
+    clearTimeout(taxDeferTimer);
+
+    taxDeferTimer = setTimeout(function () {
+      try {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
+
+        applyTaxToRecord(appObj.record);
+        kintone.app.record.set(appObj);
+      } catch (e) {
+        console.error('[estimate rounding] deferred tax', e);
+      }
+    }, 180);
   }
 
-  // 初期表示
-  kintone.events.on([
-    'app.record.create.show',
-    'app.record.edit.show'
-  ], async function (event) {
+  // 新規作成時
+  kintone.events.on('app.record.create.show', async function (event) {
+    editAmountBaseline = null;
     disableTaxField(event.record);
+
+    if (
+      !event.record[CONFIG.estimateRoundingType] ||
+      !event.record[CONFIG.estimateTax]
+    ) {
+      return event;
+    }
+
+    // まず event.record だけで処理
     await syncRoundingTypeFromCustomer(event.record);
-    event.record[CONFIG.estimateTax].value = calcRoundedTax(event.record);
-    disableTaxField(event.record);
+    applyTaxToRecord(event.record);
 
-    startAutoSync();
-    scheduleSync(0);
-    scheduleSync(150);
-    scheduleSync(400);
-
-    return event;
-  });
-
-  // 顧客ID変更時
-  kintone.events.on([
-    `app.record.create.change.${CONFIG.estimateCustomerId}`,
-    `app.record.edit.change.${CONFIG.estimateCustomerId}`
-  ], async function (event) {
-    disableTaxField(event.record);
-    await syncRoundingTypeFromCustomer(event.record);
-    event.record[CONFIG.estimateTax].value = calcRoundedTax(event.record);
-    disableTaxField(event.record);
-
-    scheduleSync(0);
-    scheduleSync(150);
-    scheduleSync(400);
+    // 他アプリからのアクション転記が後から入る場合のため、遅延で最新フォームを読む
+    scheduleLatestFormSync(300);
+    scheduleLatestFormSync(700);
+    scheduleLatestFormSync(1200);
 
     return event;
   });
 
-  // 丸め区分変更時
-  kintone.events.on([
-    `app.record.create.change.${CONFIG.estimateRoundingType}`,
-    `app.record.edit.change.${CONFIG.estimateRoundingType}`
-  ], function (event) {
+  // 編集表示時は既存値を維持
+  kintone.events.on('app.record.edit.show', function (event) {
     disableTaxField(event.record);
-    event.record[CONFIG.estimateTax].value = calcRoundedTax(event.record);
+    editAmountBaseline = buildAmountBaselineSignature(event.record);
+    return event;
+  });
+
+  // 顧客IDを手入力・変更した時
+  // 顧客IDを手入力・変更した時
+// 顧客IDを手入力・変更した時
+kintone.events.on([
+  `app.record.create.change.${CONFIG.estimateCustomerId}`,
+  `app.record.edit.change.${CONFIG.estimateCustomerId}`
+], function (event) {
+  disableTaxField(event.record);
+
+  if (
+    !event.record[CONFIG.estimateRoundingType] ||
+    !event.record[CONFIG.estimateTax]
+  ) {
+    return event;
+  }
+
+  const customerId = getCustomerId(event.record);
+
+  if (!customerId) {
+    event.record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
+    applyTaxToRecord(event.record);
+    return event;
+  }
+
+  fetchCustomerRoundingType(customerId)
+    .then(function (roundingType) {
+      setTimeout(function () {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
+
+        appObj.record[CONFIG.estimateRoundingType].value =
+          roundingType || CONFIG.defaultRoundingType;
+
+        applyTaxToRecord(appObj.record);
+
+        kintone.app.record.set(appObj);
+      }, 0);
+    })
+    .catch(function (error) {
+      console.error('[estimate rounding] change 顧客ID', error);
+    });
+
+  return event;
+});
+
+  // 丸め区分を直接変更した時
+ // 顧客IDを手入力・変更した時
+kintone.events.on([
+  `app.record.create.change.${CONFIG.estimateCustomerId}`,
+  `app.record.edit.change.${CONFIG.estimateCustomerId}`
+], function (event) {
+  disableTaxField(event.record);
+
+  if (
+    !event.record[CONFIG.estimateRoundingType] ||
+    !event.record[CONFIG.estimateTax]
+  ) {
+    return event;
+  }
+
+  const customerId = getCustomerId(event.record);
+
+  if (!customerId) {
+    event.record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
+    applyTaxToRecord(event.record);
+    return event;
+  }
+
+  fetchCustomerRoundingType(customerId)
+    .then(function (roundingType) {
+      setTimeout(function () {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
+
+        appObj.record[CONFIG.estimateRoundingType].value =
+          roundingType || CONFIG.defaultRoundingType;
+
+        applyTaxToRecord(appObj.record);
+
+        kintone.app.record.set(appObj);
+      }, 0);
+    })
+    .catch(function (error) {
+      console.error('[estimate rounding] change 顧客ID', error);
+    });
+
+  return event;
+});
+
+  // 金額関係が変わった時だけ再計算
+  (function registerAmountHandlers() {
+    const events = [];
+
+    AMOUNT_CHANGELIST.forEach(function (code) {
+      events.push(
+        'app.record.create.change.' + code,
+        'app.record.edit.change.' + code
+      );
+    });
+
+    kintone.events.on(events, function (event) {
+      disableTaxField(event.record);
+
+      if (event.record[CONFIG.estimateTax]) {
+        applyTaxToRecord(event.record);
+        scheduleDeferredTaxRecalcFromForm();
+      }
+
+      return event;
+    });
+  })();
+
+  // 新規保存時は計算
+  kintone.events.on('app.record.create.submit', function (event) {
     disableTaxField(event.record);
 
-    scheduleSync(0);
-    scheduleSync(150);
-    scheduleSync(400);
+    if (event.record[CONFIG.estimateTax]) {
+      applyTaxToRecord(event.record);
+    }
 
     return event;
   });
 
-  // 保存時
-  kintone.events.on([
-    'app.record.create.submit',
-    'app.record.edit.submit'
-  ], function (event) {
+  // 編集保存時は、金額系が変わっていないなら消費税を維持
+  kintone.events.on('app.record.edit.submit', function (event) {
     disableTaxField(event.record);
-    event.record[CONFIG.estimateTax].value = calcRoundedTax(event.record);
-    disableTaxField(event.record);
+
+    if (!event.record[CONFIG.estimateTax]) return event;
+
+    const currentSignature = buildAmountBaselineSignature(event.record);
+
+    if (
+      editAmountBaseline !== null &&
+      currentSignature === editAmountBaseline
+    ) {
+      return event;
+    }
+
+    applyTaxToRecord(event.record);
     return event;
   });
 })();

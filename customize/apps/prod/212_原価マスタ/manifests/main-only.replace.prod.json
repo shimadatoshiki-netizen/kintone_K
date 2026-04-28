@@ -1,0 +1,15 @@
+{
+  "appId": 212,
+  "appName": "原価マスタ",
+  "appDir": "212_原価マスタ",
+  "env": "prod",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [
+    "原価マスタ_lookup用.js"
+  ],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

@@ -1,13 +1,17 @@
 /**
- * 商品マスタ 303: 原価内訳_T 各行の genka_lookup_name_inT = 原価コード + 全角「｜」+ 原価名
+ * 商品マスタ: 原価内訳_T 各行の genka_lookup_name_inT = 原価コード + 全角「｜」+ 原価名
+ * アプリ ID: dev → 303 / prod → 86
  * Usage: node scripts/batch-product-cost-lookup.mjs <dev|prod> [--dry-run]
  */
 import path from 'node:path';
 import axios from 'axios';
 import dotenv from 'dotenv';
 
-// --- 商品マスタ 303 専用 ---
-const PRODUCT_MASTER_APP_ID = 303;
+/** dev: 303 / prod: 86（見積から参照する商品マスタ） */
+const PRODUCT_MASTER_APP_IDS = {
+  dev: 303,
+  prod: 86,
+};
 const SUBTABLE = '原価内訳_T';
 const SUB_FIELDS = {
   code: '原価コード',
@@ -38,6 +42,12 @@ if (envName !== 'dev' && envName !== 'prod') {
 }
 
 dotenv.config({ path: path.resolve(process.cwd(), `.env.${envName}`) });
+
+const PRODUCT_MASTER_APP_ID = PRODUCT_MASTER_APP_IDS[envName];
+if (PRODUCT_MASTER_APP_ID == null) {
+  console.error('PRODUCT_MASTER_APP_IDS に未定義の env:', envName);
+  process.exit(1);
+}
 
 const BASE_URL = process.env.KINTONE_BASE_URL;
 const GUEST_SPACE_ID = process.env.KINTONE_GUEST_SPACE_ID || '';
