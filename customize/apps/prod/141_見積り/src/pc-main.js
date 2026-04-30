@@ -3382,10 +3382,143 @@
       'ベイトシステム代': { table: 'ベイトシステム代計算_T', lookup: '登録単価_inT_js_4', qty: '数量_inT_js_4' },
   
       // ここが今回の重要修正
-      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5_0', qty: '数量_inT_js_5' }
+      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5', qty: '数量_inT_js_5' }
     };
 
     const LABOR_CATEGORY = '人件費';
+
+    /** マスタ「諸雑費等分類」の表記ゆれを TABLE_MAP キーへ寄せる */
+    const COST_CATEGORY_ALIASES = {
+      ベイトシステム代計算: 'ベイトシステム代',
+      薬剤費: '薬剤代'
+    };
+
+    function normalizeCostDropdownLabel(raw) {
+      return String(raw ?? '').replace(/\u3000/g, ' ').trim();
+    }
+
+    function resolveCostCategoryKey(rawCat) {
+      const c = normalizeCostDropdownLabel(rawCat);
+      if (!c) {
+        return '';
+      }
+      if (TABLE_MAP[c]) {
+        return c;
+      }
+      const mapped = COST_CATEGORY_ALIASES[c];
+      if (mapped && TABLE_MAP[mapped]) {
+        return mapped;
+      }
+      return c;
+    }
+
+    function escapeRegexForCost(s) {
+      return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    /** 末尾の「inT_js_<suffix>」（suffix に _ を含む場合あり）のみ取得。インデックス無しフィールドは null */
+    function extractInTJsSuffix(fieldCode) {
+      const m = /inT_js_(.+)$/.exec(fieldCode || '');
+      return m ? m[1] : null;
+    }
+
+    /**
+     * 参照テンプレート行のフィールドコードを展開先行へ写す。
+     * 参照は lookup / qty のインデックスが同一（人件費・保険など）であること。
+     */
+    function mapRefFieldCodeToTarget(fieldCode, refCfg, tgtCfg) {
+      if (fieldCode === refCfg.lookup) return tgtCfg.lookup;
+      if (fieldCode === refCfg.qty) return tgtCfg.qty;
+
+      const srcL = extractInTJsSuffix(refCfg.lookup);
+      const srcQ = extractInTJsSuffix(refCfg.qty);
+
+      if (srcL === null || srcQ === null || srcL !== srcQ) {
+        return fieldCode;
+      }
+
+      const tgtL = extractInTJsSuffix(tgtCfg.lookup);
+      const tgtQ = extractInTJsSuffix(tgtCfg.qty);
+
+      if (tgtL === null || tgtQ === null) {
+        return fieldCode;
+      }
+
+      var reEnd = new RegExp('inT_js_' + escapeRegexForCost(srcQ) + '$');
+
+      if (tgtL === tgtQ) {
+        return fieldCode.replace(reEnd, 'inT_js_' + tgtQ);
+      }
+      if (/^登録単価/.test(fieldCode)) {
+        return fieldCode.replace(reEnd, 'inT_js_' + tgtL);
+      }
+      if (/^数量/.test(fieldCode)) {
+        return fieldCode.replace(reEnd, 'inT_js_' + tgtQ);
+      }
+      return fieldCode.replace(reEnd, 'inT_js_' + tgtQ);
+    }
+
+    /** テーブルが0行のときでも pushCostRow が成立するよう、別テーブル行から構造のみ合成する */
+    function buildSyntheticTemplateRow(referenceRowSnap, refCfg, tgtCfg) {
+      const newSnap = {
+        id: referenceRowSnap && referenceRowSnap.id,
+        value: {}
+      };
+      Object.keys((referenceRowSnap && referenceRowSnap.value) || {}).forEach(function (k) {
+        const nk = mapRefFieldCodeToTarget(k, refCfg, tgtCfg);
+        newSnap.value[nk] = referenceRowSnap.value[k];
+      });
+      return newSnap;
+    }
+
+    /**
+     * テンプレがある「inT_js_*」の表を検索。
+     */
+    function findReferenceTemplateAndCfg(templateRows) {
+      const preference = [
+        LABOR_CATEGORY,
+        '保険代',
+        '薬剤代',
+        '車代',
+        'ベイトシステム代'
+      ];
+
+      for (let i = 0; i < preference.length; i++) {
+        var cfg = TABLE_MAP[preference[i]];
+        if (!cfg) continue;
+        var tpl = templateRows[cfg.table];
+        if (!tpl || !tpl.value) continue;
+
+        var sl = extractInTJsSuffix(cfg.lookup);
+        var sq = extractInTJsSuffix(cfg.qty);
+
+        if (sl === null || sq === null || sl !== sq) {
+          continue;
+        }
+        return { tpl: tpl, refCfg: cfg };
+      }
+      return null;
+    }
+
+    function fillMissingSyntheticTemplates(templateRows) {
+      var ref = findReferenceTemplateAndCfg(templateRows);
+      if (!ref) {
+        return;
+      }
+
+      var seenTbl = {};
+      Object.values(TABLE_MAP).forEach(function (cfg) {
+        if (seenTbl[cfg.table]) return;
+        seenTbl[cfg.table] = true;
+        if (templateRows[cfg.table]) return;
+
+        if (extractInTJsSuffix(cfg.lookup) === null || extractInTJsSuffix(cfg.qty) === null) {
+          return;
+        }
+
+        templateRows[cfg.table] = buildSyntheticTemplateRow(ref.tpl, ref.refCfg, cfg);
+      });
+    }
 
     /**
      * まとめるモード時に追加する単一ルックアップ文言（マスタの表示と一致させる）。
@@ -3563,6 +3696,8 @@
         }
       });
 
+      fillMissingSyntheticTemplates(templateRows);
+
       clearTargetTables(record);
 
       var laborMergedPlaceholderNeeded = false;
@@ -3588,7 +3723,9 @@
         costRows.forEach(function (costRow) {
           const v = costRow.value || {};
 
-          const category = v[PRODUCT_COST_FIELDS.category]?.value || '';
+          const category = resolveCostCategoryKey(
+            v[PRODUCT_COST_FIELDS.category]?.value || ''
+          );
           const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
           const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
 
