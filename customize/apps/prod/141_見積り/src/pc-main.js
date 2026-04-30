@@ -646,105 +646,441 @@
 
         (function() {
             'use strict';
-          
-            // ★ あなたのアプリのフィールドコード
+
             var FIELD = {
-              tradeType: 'BtoB_BtoC',            // 区分（BtoB / BtoC）
-          
-              table: '見積項目_T',              // テーブルフィールドコード
-              unitPriceB2B: '単価_BtoB_hid',     // テーブル列：BtoB単価（裏方）
-              unitPriceB2C: '単価_BtoC_hid',     // テーブル列：BtoC単価（裏方）
-              unitPriceDisplay: '単価_見積_inT_js' // テーブル列：画面上で見せる単価
+              tradeType: 'BtoB_BtoC',
+              table: '見積項目_T',
+              unitPriceB2B: '単価_BtoB_hid',
+              unitPriceB2C: '単価_BtoC_hid',
+              unitPriceDisplay: '単価_見積_inT_js'
             };
-          
+
+            var PRODUCT_LOOKUP = '商品名_見積_inT_js';
+            /** @type {number|null} 商品名変更直後〜裏単価反映までの行（ルックアップ取得行の目印） */
+            var pendingUnitPriceRowIndex = null;
             /**
-             * 表示単価を更新する
-             * @param {Object} record kintoneレコード
-             * @param {Boolean} forceOverride true のときは既存の単価が入っていても上書きする
+             * 商品名（ルックアップ）を変えた行だけ、「既に単価表示に値がある」場合でも裏単価で差し替えてよい。
+             * （クリア→別商品の再ルック時に、前回単価が残って上書きされない問題への対処）
+             * 単価欄のみ手入力した行はフラグが立たないので従来どおり維持される。
+             * @type {number|null}
              */
-            function updateTablePrices(record, forceOverride) {
+            var allowHiddenOverwriteRowIndex = null;
+
+            /** 画面上の商品名状態（イベント間で比較し、変更行インデックス推定に使う） */
+            var lastProductNamesSnapshot = null;
+
+            function snapshotProductNames(record) {
+              var tbl = record[FIELD.table] && record[FIELD.table].value;
+              var a = [];
+
+              if (!tbl) return a;
+
+              for (var p = 0; p < tbl.length; p++) {
+                var fv = tbl[p].value && tbl[p].value[PRODUCT_LOOKUP];
+                var raw = fv ? fv.value : null;
+
+                if (raw === null || raw === undefined) {
+                  a.push('');
+                } else {
+                  a.push(String(raw).trim());
+                }
+              }
+
+              return a;
+            }
+
+            function gatherChangedProductNameRowIndices(record, prevSnap) {
+              var cur = snapshotProductNames(record);
+
+              if (!prevSnap || prevSnap.length !== cur.length) {
+                return [];
+              }
+
+              var diff = [];
+              for (var i = 0; i < cur.length; i++) {
+                if ((prevSnap[i] || '') !== (cur[i] || '')) {
+                  diff.push(i);
+                }
+              }
+
+              return diff;
+            }
+
+            function isProductNameEmpty(rowValue) {
+              if (!rowValue) return true;
+              var f = rowValue[PRODUCT_LOOKUP];
+              if (!f) return true;
+              var val = f.value;
+
+              if (val === null || val === undefined) {
+                return true;
+              }
+
+              return String(val).trim() === '';
+            }
+
+            /**
+             * 商品名が空の行では表示単価を残さない（ルックアップクリア後に DOM が古い単価のまま残るのを除去）。
+             * @returns {boolean} record を書き換えたら true（set 再反映用）
+             */
+            function repairDisplayUnitPricesWhereNoProduct(record) {
+              var tbl = record[FIELD.table] && record[FIELD.table].value;
+              if (!tbl || !Array.isArray(tbl)) {
+                return false;
+              }
+
+              var mutated = false;
+              var r = 0;
+
+              while (r < tbl.length) {
+                var v = tbl[r].value;
+
+                if (v && isProductNameEmpty(v)) {
+                  var ud = v[FIELD.unitPriceDisplay];
+
+                  if (
+                    ud &&
+                    ud.value !== null &&
+                    ud.value !== undefined &&
+                    ud.value !== ''
+                  ) {
+                    ud.value = null;
+                    ud.value = '';
+                    mutated = true;
+                  }
+                }
+
+                r += 1;
+              }
+
+              return mutated;
+            }
+
+            /**
+             * ルックアップクリア／別商品に差し替え時に、前回単価が残らないよう表示単価を空にする。
+             * ※裏単価は kintone がコピーするので、空にしたあと hidden change / 遅延同期で再反映する。
+             */
+            function clearDisplayUnitPrice(record, rowIndex) {
+              var tbl = record[FIELD.table] && record[FIELD.table].value;
+              if (!tbl || !tbl[rowIndex] || !tbl[rowIndex].value) {
+                return;
+              }
+
+              var fld = tbl[rowIndex].value[FIELD.unitPriceDisplay];
+              if (!fld) {
+                return;
+              }
+
+              fld.value = null;
+              fld.value = '';
+            }
+
+            /**
+             * サブテーブル内フィールドの change では changes.rowIndex が無く、
+             * changes.row に id / index だけ付くケースがある（裏単価の change で顕在化しやすい）。
+             */
+            function resolveChangedSubtableRowIndex(event) {
+              var ch = event.changes;
+              if (!ch) return null;
+
+              if (ch.rowIndex !== null && ch.rowIndex !== undefined) {
+                return ch.rowIndex;
+              }
+
+              var row = ch.row;
+              if (row !== null && row !== undefined) {
+                if (typeof row === 'number' && Number.isFinite(row)) {
+                  return row;
+                }
+                if (typeof row.index === 'number') {
+                  return row.index;
+                }
+                if (typeof row.rowIndex === 'number') {
+                  return row.rowIndex;
+                }
+
+                var id = row.id;
+                if (id !== null && id !== undefined && event.record) {
+                  var table = event.record[FIELD.table] && event.record[FIELD.table].value;
+                  if (table && Array.isArray(table)) {
+                    for (var i = 0; i < table.length; i++) {
+                      if (table[i].id === id) {
+                        return i;
+                      }
+                    }
+                  }
+                }
+              }
+
+              return null;
+            }
+
+            /**
+             * rowIndex が取得できないとき、単価空欄×裏単価ありの行を探す（優先は pending）。
+             */
+            function findRowIndexForHiddenSync(record, preferIndex) {
               var tradeType = record[FIELD.tradeType] && record[FIELD.tradeType].value;
               var table = record[FIELD.table] && record[FIELD.table].value;
-          
-              if (!table || !Array.isArray(table)) return record;
-              if (!tradeType) return record; // 区分が未選択なら何もしない
-          
-              table.forEach(function(row) {
-                var v = row.value;
-          
-                var displayField = v[FIELD.unitPriceDisplay];
-                if (!displayField) return;
-          
-                // 既に単価が入っていて、forceOverride=false の場合はそのまま残す
-                if (!forceOverride &&
-                    displayField.value !== null &&
-                    displayField.value !== '') {
-                  return;
+              if (!table || !Array.isArray(table) || !tradeType) {
+                return null;
+              }
+
+              function rowNeedsSync(ix) {
+                var row = table[ix];
+                if (!row || !row.value) {
+                  return false;
                 }
-          
-                // BtoB/BtoCどちらの単価を使うか
-                var basePrice = null;
-                if (tradeType === 'NET') {
-                  basePrice = v[FIELD.unitPriceB2B] ? v[FIELD.unitPriceB2B].value : null;
-                } else if (tradeType === '直接') {
-                  basePrice = v[FIELD.unitPriceB2C] ? v[FIELD.unitPriceB2C].value : null;
+                if (
+                  hasManualUnitPrice(row.value) &&
+                  ix !== allowHiddenOverwriteRowIndex
+                ) {
+                  return false;
                 }
-          
-                displayField.value = basePrice;
-              });
-          
+                var bp = getBasePrice(row.value, tradeType);
+                return bp !== null && bp !== undefined && bp !== '';
+              }
+
+              if (preferIndex !== null && preferIndex !== undefined && rowNeedsSync(preferIndex)) {
+                return preferIndex;
+              }
+
+              // 複数に空単価行があるとき、直近追加の行（末尾寄り）を優先する
+              for (var j = table.length - 1; j >= 0; j--) {
+                if (rowNeedsSync(j)) {
+                  return j;
+                }
+              }
+
+              return null;
+            }
+
+            function applyHiddenToDisplayForRow(record, rowIndex) {
+              if (rowIndex === null || rowIndex === undefined) {
+                return record;
+              }
+
+              var table = record[FIELD.table] && record[FIELD.table].value;
+              if (!table || !table[rowIndex] || !table[rowIndex].value) {
+                return record;
+              }
+
+              var v = table[rowIndex].value;
+
+              if (isProductNameEmpty(v)) {
+                clearDisplayUnitPrice(record, rowIndex);
+                if (allowHiddenOverwriteRowIndex === rowIndex) {
+                  allowHiddenOverwriteRowIndex = null;
+                }
+                if (pendingUnitPriceRowIndex === rowIndex) {
+                  pendingUnitPriceRowIndex = null;
+                }
+                return record;
+              }
+
+              if (
+                hasManualUnitPrice(v) &&
+                rowIndex !== allowHiddenOverwriteRowIndex
+              ) {
+                if (pendingUnitPriceRowIndex === rowIndex) {
+                  pendingUnitPriceRowIndex = null;
+                }
+                return record;
+              }
+
+              var tradeType = record[FIELD.tradeType] && record[FIELD.tradeType].value;
+              if (!tradeType) {
+                if (allowHiddenOverwriteRowIndex === rowIndex) {
+                  allowHiddenOverwriteRowIndex = null;
+                }
+                return record;
+              }
+
+              var basePrice = getBasePrice(v, tradeType);
+              if (basePrice !== null && basePrice !== undefined && basePrice !== '') {
+                v[FIELD.unitPriceDisplay].value = basePrice;
+              } else if (rowIndex === allowHiddenOverwriteRowIndex) {
+                clearDisplayUnitPrice(record, rowIndex);
+              }
+
+              if (allowHiddenOverwriteRowIndex === rowIndex) {
+                allowHiddenOverwriteRowIndex = null;
+              }
+              if (pendingUnitPriceRowIndex === rowIndex) {
+                pendingUnitPriceRowIndex = null;
+              }
+
               return record;
             }
-          
-            /**
-             * フィールドの表示/非表示制御
-             * （新規・編集・詳細・レコード印刷プレビュー）
-             */
+
+            function schedulePendingRowUnitPriceSync() {
+              var delays = [0, 50, 100, 200, 450, 800];
+              for (var d = 0; d < delays.length; d++) {
+                (function (ms) {
+                  setTimeout(function () {
+                    try {
+                      var appObj = kintone.app.record.get();
+                      if (!appObj || !appObj.record) {
+                        return;
+                      }
+
+                      repairDisplayUnitPricesWhereNoProduct(appObj.record);
+
+                      var ix = pendingUnitPriceRowIndex;
+                      if (ix !== null && ix !== undefined) {
+                        applyHiddenToDisplayForRow(appObj.record, ix);
+                      }
+
+                      kintone.app.record.set(appObj);
+                    } catch (e) {
+                      /* noop */
+                    }
+                  }, ms);
+                })(delays[d]);
+              }
+            }
+
+            function getBasePrice(v, tradeType) {
+              if (tradeType === 'NET') {
+                return v[FIELD.unitPriceB2B] ? v[FIELD.unitPriceB2B].value : null;
+              }
+              if (tradeType === '直接') {
+                return v[FIELD.unitPriceB2C] ? v[FIELD.unitPriceB2C].value : null;
+              }
+              return null;
+            }
+
+            /** 手入力・0 など表示単価が入っている（上書き禁止） */
+            function hasManualUnitPrice(v) {
+              var displayField = v[FIELD.unitPriceDisplay];
+              if (!displayField) return false;
+              var val = displayField.value;
+              return val !== null && val !== undefined && val !== '';
+            }
+
+            function updateTablePrices(record, forceOverride, targetRowIndex) {
+              var tradeType = record[FIELD.tradeType] && record[FIELD.tradeType].value;
+              var table = record[FIELD.table] && record[FIELD.table].value;
+
+              if (!table || !Array.isArray(table)) return record;
+              if (!tradeType) return record;
+
+              table.forEach(function(row, index) {
+                if (targetRowIndex !== null && targetRowIndex !== undefined && index !== targetRowIndex) {
+                  return;
+                }
+
+                var v = row.value;
+                var displayField = v[FIELD.unitPriceDisplay];
+                if (!displayField) return;
+
+                if (!forceOverride && hasManualUnitPrice(v)) {
+                  return;
+                }
+
+                var basePrice = getBasePrice(v, tradeType);
+                if (basePrice !== null && basePrice !== undefined && basePrice !== '') {
+                  displayField.value = basePrice;
+                }
+              });
+
+              return record;
+            }
+
             function controlFieldShown(event) {
               var eventType = event.type;
-          
-              // 裏方単価は常に非表示
+
               kintone.app.record.setFieldShown(FIELD.unitPriceB2B, false);
               kintone.app.record.setFieldShown(FIELD.unitPriceB2C, false);
-          
-              // 区分は
-              //  新規・編集：表示
-              //  詳細・印刷：非表示
-              if (eventType === 'app.record.detail.show' ||
-                  eventType === 'app.record.print.show') {
+
+              if (
+                eventType === 'app.record.detail.show' ||
+                eventType === 'app.record.print.show'
+              ) {
                 kintone.app.record.setFieldShown(FIELD.tradeType, false);
-              } else if (eventType === 'app.record.create.show' ||
-                         eventType === 'app.record.edit.show') {
+              } else if (
+                eventType === 'app.record.create.show' ||
+                eventType === 'app.record.edit.show'
+              ) {
                 kintone.app.record.setFieldShown(FIELD.tradeType, true);
               }
             }
-          
-            // 画面表示時用ハンドラ（単価は「空欄のときだけ」自動セット）
+
             function showHandler(event) {
-              var record = event.record;
-          
-              // 表示・非表示
               controlFieldShown(event);
-          
-              // 既存データで単価が空欄の行だけ、自動で埋める
-              updateTablePrices(record, false);
-          
+
+              lastProductNamesSnapshot = snapshotProductNames(event.record);
+
+              // 表示時は空欄行だけ補完。手入力済み単価は触らない。
+              updateTablePrices(event.record, false, null);
+
               return event;
             }
-          
-            // 変更時用ハンドラ（区分や単価が変わったら必ず上書き）
-            function changeHandler(event) {
-              var record = event.record;
-          
-              // 必ず上書き
-              updateTablePrices(record, true);
-          
+
+            function tradeTypeChangeHandler(event) {
+              pendingUnitPriceRowIndex = null;
+              allowHiddenOverwriteRowIndex = null;
+              // NET / 直接を変更したときだけ全行を切り替える
+              updateTablePrices(event.record, true, null);
               return event;
             }
-          
-            // --- イベント登録 ---
-          
-            // 画面表示（新規・編集・詳細・レコード印刷プレビュー）
+
+            function productNameChangeHandler(event) {
+              var prevSnap = lastProductNamesSnapshot;
+
+              var resolvedIdx = resolveChangedSubtableRowIndex(event);
+              /** @type {number[]} */
+              var clearTargets = [];
+
+              if (resolvedIdx !== null && resolvedIdx !== undefined) {
+                clearTargets = [resolvedIdx];
+              } else {
+                clearTargets = gatherChangedProductNameRowIndices(event.record, prevSnap);
+              }
+
+              var t = 0;
+              while (t < clearTargets.length) {
+                clearDisplayUnitPrice(event.record, clearTargets[t]);
+                t += 1;
+              }
+
+              var idxPending = null;
+
+              if (resolvedIdx !== null && resolvedIdx !== undefined) {
+                idxPending = resolvedIdx;
+              } else if (clearTargets.length === 1) {
+                idxPending = clearTargets[0];
+              } else if (clearTargets.length > 1) {
+                idxPending = clearTargets[clearTargets.length - 1];
+              }
+
+              lastProductNamesSnapshot = snapshotProductNames(event.record);
+
+              if (idxPending !== null && idxPending !== undefined) {
+                pendingUnitPriceRowIndex = idxPending;
+                allowHiddenOverwriteRowIndex = idxPending;
+              }
+
+              repairDisplayUnitPricesWhereNoProduct(event.record);
+
+              schedulePendingRowUnitPriceSync();
+
+              return event;
+            }
+
+            function hiddenPriceChangeHandler(event) {
+              repairDisplayUnitPricesWhereNoProduct(event.record);
+
+              var rowIndex = resolveChangedSubtableRowIndex(event);
+
+              if (rowIndex === null || rowIndex === undefined) {
+                rowIndex = findRowIndexForHiddenSync(event.record, pendingUnitPriceRowIndex);
+              }
+
+              applyHiddenToDisplayForRow(event.record, rowIndex);
+
+              return event;
+            }
+
             var showEvents = [
               'app.record.create.show',
               'app.record.edit.show',
@@ -752,20 +1088,41 @@
               'app.record.print.show'
             ];
             kintone.events.on(showEvents, showHandler);
-          
-            // 区分・裏方単価の変更時（ルックアップ取得後など）
-            var changeEvents = [
+
+            kintone.events.on([
               'app.record.create.change.' + FIELD.tradeType,
-              'app.record.edit.change.' + FIELD.tradeType,
+              'app.record.edit.change.' + FIELD.tradeType
+            ], tradeTypeChangeHandler);
+
+            kintone.events.on([
+              'app.record.create.change.' + PRODUCT_LOOKUP,
+              'app.record.edit.change.' + PRODUCT_LOOKUP
+            ], productNameChangeHandler);
+
+            kintone.events.on([
               'app.record.create.change.' + FIELD.unitPriceB2B,
               'app.record.edit.change.' + FIELD.unitPriceB2B,
               'app.record.create.change.' + FIELD.unitPriceB2C,
               'app.record.edit.change.' + FIELD.unitPriceB2C
-            ];
-            kintone.events.on(changeEvents, changeHandler);
-          
+            ], hiddenPriceChangeHandler);
+
+            kintone.events.on([
+              'app.record.create.change.' + FIELD.table,
+              'app.record.edit.change.' + FIELD.table
+            ], function tableRowsChangeGuard(event) {
+              var tbl = snapshotProductNames(event.record);
+              /* 件数変化したときのみスナップショット更新。見積項目_T が同一行数で別フィールドのみ変わっても prev を置き換えない（クリア時に diff が検出できるように）。 */
+              if (!lastProductNamesSnapshot || tbl.length !== lastProductNamesSnapshot.length) {
+                lastProductNamesSnapshot = tbl.slice();
+              }
+
+              repairDisplayUnitPricesWhereNoProduct(event.record);
+
+              return event;
+            });
+
           })();
-          
+
       })();
 
       (function () {
