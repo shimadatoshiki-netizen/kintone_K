@@ -3384,7 +3384,54 @@
       // ここが今回の重要修正
       '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5_0', qty: '数量_inT_js_5' }
     };
-  
+
+    const LABOR_CATEGORY = '人件費';
+
+    /**
+     * まとめるモード時に追加する単一ルックアップ文言（マスタの表示と一致させる）。
+     * 原価ID 1／原価コード 1／原価名「人件費　1人工」に対応した取得キー想定。
+     */
+    const LABOR_MERGED_LOOKUP_LABEL = '1｜人件費　1人工';
+
+    /** @returns {'stack'|'summary'} */
+    function getCostExpandMode() {
+      const el = document.querySelector(
+        '#cost-expand-ui input[name="cost_expand_mode"]:checked'
+      );
+      return el && el.value === 'summary' ? 'summary' : 'stack';
+    }
+
+    /**
+     * 日当たり人工の集約対象か（将来は costRowValue の専用フィールドで判定しやすいよう分離）
+     * @param {string} category
+     * @param {string} lookupName
+     * @param {Object} costRowValue 原価内訳_T の1行 value
+     */
+    function isDailyLaborCost(category, lookupName, costRowValue) {
+      if (category !== LABOR_CATEGORY) {
+        return false;
+      }
+      /* 将来: costRowValue 側のフラグフィールドで判定する場合はここに追加 */
+      const name = String(lookupName || '').trim();
+      if (!name) {
+        return false;
+      }
+      return name.indexOf('日当たり') !== -1 || name.indexOf('人工') !== -1;
+    }
+
+    /**
+     * まとめるモードで、日当たり人工由来が1件でもあれば共通の「1｜人件費　1人工」1行のみ追加（数量は空で手入力可）。
+     * @param {boolean} placeholderNeeded
+     */
+    function pushLaborMergedPlaceholderIfNeeded(record, placeholderNeeded, templateRows) {
+      if (!placeholderNeeded) {
+        return;
+      }
+      pushCostRow(record, LABOR_CATEGORY, LABOR_MERGED_LOOKUP_LABEL, null, templateRows, {
+        leaveQtyEmpty: true
+      });
+    }
+
     function escapeQuery(value) {
       return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     }
@@ -3456,91 +3503,117 @@
       return table.value[0];
     }
   
-    function pushCostRow(record, category, lookupName, qty, templateRows) {
+    /** @param {Object} [options] leaveQtyEmpty: 数量フィールドは空にし手入力させる */
+    function pushCostRow(record, category, lookupName, qty, templateRows, options) {
+      options = options || {};
+      var leaveQtyEmpty = !!options.leaveQtyEmpty;
+
       const cfg = TABLE_MAP[category];
-  
+
       if (!cfg) {
         console.warn('[原価展開] 未対応分類:', category);
         return;
       }
-  
+
       if (!record[cfg.table]) {
         console.warn('[原価展開] テーブルなし:', cfg.table);
         return;
       }
-  
+
       const templateRow = templateRows[cfg.table];
       if (!templateRow) {
         console.warn('[原価展開] テンプレート行なし:', cfg.table);
         return;
       }
-  
+
       const newRow = cloneBlankRow(templateRow);
-  
+
       if (!newRow.value[cfg.lookup]) {
         console.warn('[原価展開] lookupフィールドなし:', cfg.table, cfg.lookup);
         return;
       }
-  
+
       if (!newRow.value[cfg.qty]) {
         console.warn('[原価展開] 数量フィールドなし:', cfg.table, cfg.qty);
         return;
       }
-  
+
       newRow.value[cfg.lookup].value = lookupName || '';
       newRow.value[cfg.lookup].lookup = true;
-      newRow.value[cfg.qty].value = qty;
-  
+      const qtyCell = newRow.value[cfg.qty];
+      if (leaveQtyEmpty) {
+        qtyCell.value = null;
+        qtyCell.value = '';
+      } else {
+        qtyCell.value = qty;
+      }
+
       record[cfg.table].value.push(newRow);
     }
   
-    async function rebuildCostTables() {
+    async function rebuildCostTables(mode) {
+      const expandMode = mode === 'summary' ? 'summary' : 'stack';
       const current = kintone.app.record.get();
       const record = current.record;
-  
+
       const templateRows = {};
       Object.values(TABLE_MAP).forEach(function (cfg) {
         if (!templateRows[cfg.table]) {
           templateRows[cfg.table] = getTemplateRow(record, cfg.table);
         }
       });
-  
+
       clearTargetTables(record);
-  
+
+      var laborMergedPlaceholderNeeded = false;
+
       const estimateRows = record[ESTIMATE_ITEM_TABLE]?.value || [];
-  
+
       for (const estimateRow of estimateRows) {
         const row = estimateRow.value || {};
         const productName = row[ESTIMATE_PRODUCT_FIELD]?.value;
         const estimateQty = toNumber(row[ESTIMATE_QTY_FIELD]?.value, 1);
-  
+
         if (!productName) continue;
-  
+
         const product = await fetchProduct(productName);
-  
+
         if (!product) {
           console.warn('[原価展開] 商品マスタ未取得:', productName);
           continue;
         }
-  
+
         const costRows = product[PRODUCT_COST_TABLE]?.value || [];
-  
+
         costRows.forEach(function (costRow) {
           const v = costRow.value || {};
-  
+
           const category = v[PRODUCT_COST_FIELDS.category]?.value || '';
           const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
           const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
-  
+
           if (!lookupName) {
             console.warn('[原価展開] genka_lookup_name_inT が空:', productName, v);
             return;
           }
-  
-          pushCostRow(record, category, lookupName, estimateQty * baseQty, templateRows);
+
+          const lineQty = estimateQty * baseQty;
+
+          if (
+            category === LABOR_CATEGORY &&
+            expandMode === 'summary' &&
+            isDailyLaborCost(category, lookupName, v)
+          ) {
+            laborMergedPlaceholderNeeded = true;
+            return;
+          }
+
+          pushCostRow(record, category, lookupName, lineQty, templateRows);
         });
       }
-  
+
+      pushLaborMergedPlaceholderIfNeeded(record, laborMergedPlaceholderNeeded, templateRows);
+
       kintone.app.record.set({ record: record });
     }
   
@@ -3550,37 +3623,70 @@
     ], function (event) {
       const space = kintone.app.record.getSpaceElement('cost_expand_button_space');
       if (!space) return event;
-  
-      if (document.getElementById('cost-expand-button')) return event;
-  
+
+      if (document.getElementById('cost-expand-ui')) return event;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'cost-expand-ui';
+      wrap.style.margin = '8px 0';
+      wrap.style.fontSize = '12px';
+
+      const modeTitle = document.createElement('div');
+      modeTitle.style.fontWeight = '600';
+      modeTitle.style.marginBottom = '6px';
+      modeTitle.textContent = '原価展開モード';
+      wrap.appendChild(modeTitle);
+
+      function addRadio(value, labelText, checked) {
+        const lbl = document.createElement('label');
+        lbl.style.display = 'block';
+        lbl.style.marginBottom = '4px';
+        lbl.style.cursor = 'pointer';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'cost_expand_mode';
+        input.value = value;
+        input.checked = !!checked;
+        input.style.marginRight = '6px';
+        input.style.verticalAlign = 'middle';
+
+        lbl.appendChild(input);
+        lbl.appendChild(document.createTextNode(labelText));
+        wrap.appendChild(lbl);
+      }
+
+      addRadio('stack', '積み上げる', true);
+      addRadio('summary', 'まとめる（日当たり人工を集約）', false);
+
       const button = document.createElement('button');
-      button.id = 'cost-expand-button';
       button.type = 'button';
-      button.textContent = '原価内訳を展開';
+      button.textContent = '原価自動反映';
       button.style.padding = '8px 14px';
-      button.style.margin = '8px 0';
+      button.style.marginTop = '8px';
       button.style.border = '1px solid #999';
       button.style.borderRadius = '6px';
       button.style.background = '#fff';
       button.style.cursor = 'pointer';
-  
+
       button.onclick = async function () {
         button.disabled = true;
         button.textContent = '原価展開中...';
-  
+
         try {
-          await rebuildCostTables();
-          button.textContent = '原価内訳を展開';
+          await rebuildCostTables(getCostExpandMode());
+          button.textContent = '原価自動反映';
         } catch (error) {
           console.error('[原価展開] エラー:', error);
           alert('原価内訳の展開でエラーが発生しました。コンソールを確認してください。');
-          button.textContent = '原価内訳を展開';
+          button.textContent = '原価自動反映';
         } finally {
           button.disabled = false;
         }
       };
-  
-      space.appendChild(button);
+
+      wrap.appendChild(button);
+      space.appendChild(wrap);
       return event;
     });
   })();
