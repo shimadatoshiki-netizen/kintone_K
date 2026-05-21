@@ -70,6 +70,7 @@
     "batch:update:289:prod:one": "node scripts/batch-update.js prod --one",
     "batch:update:289:prod": "node scripts/batch-update.js prod",
     "diff:env": "node scripts/diff-dev-prod.mjs",
+    "diff:master": "node scripts/diff-master-data.mjs",
     "batch:genka-lookup:dev:dry": "node scripts/batch-update-genka-lookup-name.mjs dev --dry-run",
     "batch:genka-lookup:dev": "node scripts/batch-update-genka-lookup-name.mjs dev",
     "batch:genka-lookup:prod:dry": "node scripts/batch-update-genka-lookup-name.mjs prod --dry-run",
@@ -77,7 +78,15 @@
     "batch:product-cost-lookup:dev:dry": "node scripts/batch-product-cost-lookup.mjs dev --dry-run",
     "batch:product-cost-lookup:dev": "node scripts/batch-product-cost-lookup.mjs dev",
     "batch:product-cost-lookup:prod:dry": "node scripts/batch-product-cost-lookup.mjs prod --dry-run",
-    "batch:product-cost-lookup:prod": "node scripts/batch-product-cost-lookup.mjs prod"
+    "batch:product-cost-lookup:prod": "node scripts/batch-product-cost-lookup.mjs prod",
+    "lookup:product-cost:dev": "node scripts/batch-product-cost-lookup.mjs dev",
+    "lookup:product-cost:prod": "node scripts/batch-product-cost-lookup.mjs prod",
+    "import:master:dev:dry": "node scripts/import-master-data.mjs dev --dry-run",
+    "import:master:dev": "node scripts/import-master-data.mjs dev --apply",
+    "import:master:prod:dry": "node scripts/import-master-data.mjs prod --dry-run",
+    "import:master:prod": "node scripts/import-master-data.mjs prod --apply",
+    "setup:master": "py -3 -m pip install -r master-data/requirements.txt",
+    "build:master": "node scripts/build-master-data.mjs"
   },
   "dependencies": {
     "axios": "^1.15.2",

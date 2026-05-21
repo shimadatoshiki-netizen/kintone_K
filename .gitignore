@@ -5,3 +5,6 @@ node_modules/
 /reports/
 .DS_Store
 Thumbs.db
+master-data/raw/
+master-data/export/
+master-data/archive/

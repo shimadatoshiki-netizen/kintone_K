@@ -12,6 +12,11 @@ const PRODUCT_MASTER_APP_IDS = {
   dev: 303,
   prod: 86,
 };
+/** lookup 参照検証で必要になる原価マスタアプリ番号（import-master-data と同一の dev/prod） */
+const COST_MASTER_APP_IDS = {
+  dev: 307,
+  prod: 212,
+};
 const SUBTABLE = '原価内訳_T';
 const SUB_FIELDS = {
   code: '原価コード',
@@ -49,19 +54,79 @@ if (PRODUCT_MASTER_APP_ID == null) {
   process.exit(1);
 }
 
-const BASE_URL = process.env.KINTONE_BASE_URL;
+const BASE_URL = String(process.env.KINTONE_BASE_URL || '').replace(/\/+$/, '');
 const GUEST_SPACE_ID = process.env.KINTONE_GUEST_SPACE_ID || '';
-const API_TOKEN = process.env[`KINTONE_API_TOKEN_${PRODUCT_MASTER_APP_ID}`];
 const KINTONE_USERNAME = process.env.KINTONE_USERNAME;
 const KINTONE_PASSWORD = process.env.KINTONE_PASSWORD;
+
+const COST_MASTER_APP_ID = COST_MASTER_APP_IDS[envName];
+
+function trimmedApiToken(appIdStr) {
+  const raw = process.env[`KINTONE_API_TOKEN_${String(appIdStr)}`];
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
+/**
+ * ルックアップ検証が参照アプリまで読めるよう、商品マスタ・原価マスタのアプリ両方の API トークンを結合する。
+ */
+function commaSeparatedTokensForCostLookupWrites() {
+  const productId = String(PRODUCT_MASTER_APP_ID);
+  const costId =
+    COST_MASTER_APP_ID != null ? String(COST_MASTER_APP_ID) : null;
+  const idsOrdered = [productId];
+  if (costId && costId !== productId) {
+    idsOrdered.push(costId);
+  }
+
+  const uniqueTokens = [];
+  const tokenSeen = new Set();
+  for (const aid of idsOrdered) {
+    const tok = trimmedApiToken(aid);
+    if (!tok || tokenSeen.has(tok)) {
+      continue;
+    }
+    tokenSeen.add(tok);
+    uniqueTokens.push(tok);
+  }
+
+  return {
+    commaTokens: uniqueTokens.join(','),
+    referencedAppIds: idsOrdered,
+    distinctTokenCount: uniqueTokens.length,
+  };
+}
+
+function warnIfCostLookupTokenMissing() {
+  const costId = COST_MASTER_APP_ID;
+  if (costId == null) {
+    return;
+  }
+  if (!trimmedApiToken(costId)) {
+    console.warn(
+      `参照先原価 APP_ID=${costId} の KINTONE_API_TOKEN_${costId} が未定義です。lookup 更新で GAIA_LO04 が出る可能性があります。（トークン値はログに出力しません）`,
+    );
+  }
+}
+
+function logMultiTokenCommaHeader(pack) {
+  if (pack.distinctTokenCount <= 1) {
+    return;
+  }
+  console.log(
+    `X-Cybozu-API-Token: 複数アプリ権限をカンマで連結しました (APP_ID順: ${pack.referencedAppIds.join(', ')}) （トークン値はログに出力しません）`,
+  );
+}
 
 function buildAuthHeaders(contentTypeJson = false) {
   const headers = { Accept: 'application/json' };
   if (contentTypeJson) {
     headers['Content-Type'] = 'application/json';
   }
-  if (API_TOKEN) {
-    headers['X-Cybozu-API-Token'] = API_TOKEN;
+
+  const pack = commaSeparatedTokensForCostLookupWrites();
+
+  if (pack.commaTokens) {
+    headers['X-Cybozu-API-Token'] = pack.commaTokens;
   } else if (KINTONE_USERNAME && KINTONE_PASSWORD) {
     const token = Buffer.from(
       `${KINTONE_USERNAME}:${KINTONE_PASSWORD}`,
@@ -314,10 +379,16 @@ async function main() {
   if (!getHeaders()) {
     throw new Error(
       `認証ができません。次のいずれかを .env.${envName} に設定してください:\n` +
-        `  - KINTONE_API_TOKEN_${PRODUCT_MASTER_APP_ID} (推奨)\n` +
-        '  - または KINTONE_USERNAME と KINTONE_PASSWORD',
+        `  - KINTONE_API_TOKEN_${PRODUCT_MASTER_APP_ID}` +
+        (COST_MASTER_APP_ID != null
+          ? `\n  - （lookup検証で推奨）KINTONE_API_TOKEN_${COST_MASTER_APP_ID}`
+          : '') +
+        '\n  - または KINTONE_USERNAME と KINTONE_PASSWORD',
     );
   }
+
+  warnIfCostLookupTokenMissing();
+  logMultiTokenCommaHeader(commaSeparatedTokensForCostLookupWrites());
 
   console.log(`env = ${envName}`);
   console.log('BASE_URL =', BASE_URL);
