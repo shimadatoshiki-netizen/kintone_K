@@ -3362,28 +3362,39 @@
   
     const ESTIMATE_ITEM_TABLE = '見積項目_T';
     const ESTIMATE_PRODUCT_FIELD = '商品名_見積_inT_js';
+    const ESTIMATE_SUBTOTAL_FIELD = '小計_見積_inT';
+    const ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE = [
+      '小計_見積_inT',
+      '小計_見積_inT_js',
+      '金額_見積_inT',
+      '金額_見積_inT_js',
+      '金額'
+    ];
+    const ESTIMATE_UNIT_FIELD = '単価_見積_inT_js';
     const ESTIMATE_QTY_FIELD = '数量_見積_inT_js';
   
     const PRODUCT_COST_FIELDS = {
       category: '諸雑費等分類',
       lookupName: 'genka_lookup_name_inT',
-      qty: '数量'
+      qty: '数量',
+      minimumAmount: '最低保証額_js',
+      minimumUnit: '最低保証単位_js'
     };
   
     const TABLE_MAP = {
-      '材料費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
-      'その他': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
-      '床下改善商品': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
-      '外注費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js' },
+      '材料費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js', cost: '原価_inT_js' },
+      'その他': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js', cost: '原価_inT_js' },
+      '床下改善商品': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js', cost: '原価_inT_js' },
+      '外注費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js', cost: '原価_inT_js' },
   
-      '人件費': { table: '人件費計算_T', lookup: '登録単価_inT_js_0', qty: '数量_inT_js_0' },
-      '薬剤代': { table: '薬剤代計算_T', lookup: '登録単価_inT_js_1', qty: '数量_inT_js_1' },
-      '保険代': { table: '保険代計算_T', lookup: '登録単価_inT_js_2', qty: '数量_inT_js_2' },
-      '車代': { table: '車代計算_T', lookup: '登録単価_inT_js_3', qty: '数量_inT_js_3' },
-      'ベイトシステム代': { table: 'ベイトシステム代計算_T', lookup: '登録単価_inT_js_4', qty: '数量_inT_js_4' },
+      '人件費': { table: '人件費計算_T', lookup: '登録単価_inT_js_0', qty: '数量_inT_js_0', cost: '原価_inT_js_0' },
+      '薬剤代': { table: '薬剤代計算_T', lookup: '登録単価_inT_js_1', qty: '数量_inT_js_1', cost: '原価_inT_js_1' },
+      '保険代': { table: '保険代計算_T', lookup: '登録単価_inT_js_2', qty: '数量_inT_js_2', cost: '原価_inT_js_2' },
+      '車代': { table: '車代計算_T', lookup: '登録単価_inT_js_3', qty: '数量_inT_js_3', cost: '原価_inT_js_3' },
+      'ベイトシステム代': { table: 'ベイトシステム代計算_T', lookup: '登録単価_inT_js_4', qty: '数量_inT_js_4', cost: '原価_inT_js_4' },
   
       // ここが今回の重要修正
-      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5', qty: '数量_inT_js_5' }
+      '付属手当': { table: '付属手当計算_T', lookup: '登録単価_inT_js_5', qty: '数量_inT_js_5', cost: '原価_inT_js_5' }
     };
 
     const LABOR_CATEGORY = '人件費';
@@ -3391,7 +3402,9 @@
     /** マスタ「諸雑費等分類」の表記ゆれを TABLE_MAP キーへ寄せる */
     const COST_CATEGORY_ALIASES = {
       ベイトシステム代計算: 'ベイトシステム代',
-      薬剤費: '薬剤代'
+      薬剤費: '薬剤代',
+      付属手当費: '付属手当',
+      付属手当_費: '付属手当'
     };
 
     function normalizeCostDropdownLabel(raw) {
@@ -3572,8 +3585,165 @@
   
     function toNumber(value, fallback = 0) {
       if (value === null || value === undefined || value === '') return fallback;
-      const n = Number(String(value).replace(/,/g, ''));
+      const n = Number(String(value).replace(/,/g, '').trim());
       return Number.isFinite(n) ? n : fallback;
+    }
+
+    function isValidMoneySourceRaw(raw) {
+      if (raw === undefined || raw === null) {
+        return false;
+      }
+      if (typeof raw === 'string' && String(raw).trim() === '') {
+        return false;
+      }
+      const n = toNumber(raw, NaN);
+      return Number.isFinite(n) && n !== 0;
+    }
+
+    function hasInputValue(value) {
+      return value !== null && value !== undefined && String(value).trim() !== '';
+    }
+
+    function normalizeSalesRateLookupName(raw) {
+      return String(raw ?? '')
+        .normalize('NFKC')
+        .replace(/\r\n|\r|\n/g, ' ')
+        .replace(/[\s\u3000]+/g, '')
+        .replace(/[｜|/／・･.。､、（）()［］\[\]【】「」『』]+/g, '');
+    }
+
+    function isSalesRateCostTarget(lookupName) {
+      const name = normalizeSalesRateLookupName(lookupName);
+      const mokubo = normalizeSalesRateLookupName('モクボープラグ手当');
+      const allSidePenezarb = normalizeSalesRateLookupName('オールサイドペネザーブ');
+      const allSide = normalizeSalesRateLookupName('オールサイド');
+      const penezarb = normalizeSalesRateLookupName('ペネザーブ');
+
+      return (mokubo && name.indexOf(mokubo) !== -1) ||
+        (allSidePenezarb && name.indexOf(allSidePenezarb) !== -1) ||
+        (allSide && penezarb && name.indexOf(allSide) !== -1 && name.indexOf(penezarb) !== -1);
+    }
+
+    function estimateRowBaseAmountPieces(rowVals) {
+      var i;
+      for (i = 0; i < ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE.length; i++) {
+        var fieldCode = ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE[i];
+        var raw = rowVals[fieldCode]?.value;
+        if (isValidMoneySourceRaw(raw)) {
+          return {
+            amount: toNumber(raw, 0),
+            source: fieldCode
+          };
+        }
+      }
+
+      var unitRaw = rowVals[ESTIMATE_UNIT_FIELD]?.value;
+      var qtyRaw = rowVals[ESTIMATE_QTY_FIELD]?.value;
+
+      if (isValidMoneySourceRaw(unitRaw) && isValidMoneySourceRaw(qtyRaw)) {
+        var unitPrice = toNumber(unitRaw, NaN);
+        var qty = toNumber(qtyRaw, NaN);
+        var amount = unitPrice * qty;
+        if (Number.isFinite(amount) && amount !== 0) {
+          return {
+            amount: amount,
+            source: ESTIMATE_UNIT_FIELD + '×' + ESTIMATE_QTY_FIELD
+          };
+        }
+      }
+
+      if (isValidMoneySourceRaw(unitRaw)) {
+        return {
+          amount: toNumber(unitRaw, 0),
+          source: ESTIMATE_UNIT_FIELD
+        };
+      }
+
+      return {
+        amount: 0,
+        source: '(なし)'
+      };
+    }
+
+    function calculateSalesRateCostBase(baseAmount, minimumAmount) {
+      const amount = Number.isFinite(Number(baseAmount)) ? Number(baseAmount) : toNumber(baseAmount, 0);
+      if (!hasInputValue(minimumAmount)) {
+        return Math.round(amount * 0.1);
+      }
+
+      const minimum = toNumber(minimumAmount, 0);
+      return amount >= minimum ? Math.round(amount * 0.1) : 0;
+    }
+
+    function scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans) {
+      if (!salesRateOverridePlans || salesRateOverridePlans.length === 0) {
+        return;
+      }
+
+      var fusCfg = TABLE_MAP['付属手当'];
+      if (!fusCfg || !fusCfg.table || !fusCfg.lookup || !fusCfg.cost) {
+        console.warn('[原価展開][付属手当原価再上書き] TABLE_MAP missing');
+        return;
+      }
+
+      var delayMs = 400;
+      console.debug('[原価展開][付属手当原価再上書き]', {
+        status: 'scheduled',
+        plansCount: salesRateOverridePlans.length,
+        delayMs: delayMs
+      });
+
+      window.setTimeout(function () {
+        var latestCur = kintone.app.record.get();
+        if (!latestCur || !latestCur.record) return;
+
+        var latestRecord = latestCur.record;
+        var table = latestRecord[fusCfg.table];
+        var rows = table && Array.isArray(table.value) ? table.value : [];
+        var consumed = {};
+
+        salesRateOverridePlans.forEach(function (plan) {
+          var matched = false;
+          rows.some(function (row, rowIndex) {
+            if (consumed[rowIndex]) return false;
+
+            var rowValue = row.value || {};
+            var lookupCell = rowValue[fusCfg.lookup];
+            var currentLookupName = lookupCell && lookupCell.value;
+            if (
+              normalizeSalesRateLookupName(currentLookupName) !==
+              normalizeSalesRateLookupName(plan.lookupName)
+            ) {
+              return false;
+            }
+
+            var costCell = rowValue[plan.costField];
+            if (costCell) {
+              costCell.value = Number(plan.finalCost);
+              consumed[rowIndex] = true;
+              matched = true;
+              console.debug('[原価展開][付属手当原価再上書き]', {
+                status: 'reapplied',
+                lookupName: plan.lookupName,
+                finalCost: Number(plan.finalCost),
+                tableCode: plan.tableCode,
+                costField: plan.costField
+              });
+            }
+            return matched;
+          });
+
+          if (!matched) {
+            console.warn('[原価展開][付属手当原価再上書き] row not found', {
+              lookupName: plan.lookupName,
+              tableCode: plan.tableCode,
+              costField: plan.costField
+            });
+          }
+        });
+
+        kintone.app.record.set({ record: latestRecord });
+      }, delayMs);
     }
   
     function emptyValueFor(field) {
@@ -3641,6 +3811,8 @@
     function pushCostRow(record, category, lookupName, qty, templateRows, options) {
       options = options || {};
       var leaveQtyEmpty = !!options.leaveQtyEmpty;
+      var overrideFields = options.overrideFields || {};
+      var overrideFieldCodes = Object.keys(overrideFields);
 
       const cfg = TABLE_MAP[category];
 
@@ -3682,6 +3854,14 @@
         qtyCell.value = qty;
       }
 
+      overrideFieldCodes.forEach(function (fieldCode) {
+        if (!newRow.value[fieldCode]) {
+          console.warn('[原価展開] overrideフィールドなし:', cfg.table, fieldCode);
+          return;
+        }
+        newRow.value[fieldCode].value = overrideFields[fieldCode];
+      });
+
       record[cfg.table].value.push(newRow);
     }
   
@@ -3702,13 +3882,21 @@
       clearTargetTables(record);
 
       var laborMergedPlaceholderNeeded = false;
+      var salesRateOverridePlans = [];
 
-      const estimateRows = record[ESTIMATE_ITEM_TABLE]?.value || [];
+      for (let rowIndex = 0; ; rowIndex++) {
+        var liveEstimateRows =
+          kintone.app.record.get().record[ESTIMATE_ITEM_TABLE]?.value || [];
 
-      for (const estimateRow of estimateRows) {
+        if (rowIndex >= liveEstimateRows.length) break;
+
+        const estimateRow = liveEstimateRows[rowIndex];
         const row = estimateRow.value || {};
         const productName = row[ESTIMATE_PRODUCT_FIELD]?.value;
         const estimateQty = toNumber(row[ESTIMATE_QTY_FIELD]?.value, 1);
+        const estimateBase = estimateRowBaseAmountPieces(row);
+        const subtotalRaw = row[ESTIMATE_SUBTOTAL_FIELD]?.value;
+        const unitPriceRaw = row[ESTIMATE_UNIT_FIELD]?.value;
 
         if (!productName) continue;
 
@@ -3724,11 +3912,16 @@
         costRows.forEach(function (costRow) {
           const v = costRow.value || {};
 
-          const category = resolveCostCategoryKey(
-            v[PRODUCT_COST_FIELDS.category]?.value || ''
-          );
+          const rawCategory = v[PRODUCT_COST_FIELDS.category]?.value || '';
+          const category = resolveCostCategoryKey(rawCategory);
           const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
           const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
+          const minimumAmount = v[PRODUCT_COST_FIELDS.minimumAmount]?.value;
+          const minimumUnit = v[PRODUCT_COST_FIELDS.minimumUnit]?.value;
+          var cfg = TABLE_MAP[category];
+          var calculatedSalesRateCost;
+          var isSalesTarget = isSalesRateCostTarget(lookupName);
+          var isFusoku = category === '付属手当';
 
           if (!lookupName) {
             console.warn('[原価展開] genka_lookup_name_inT が空:', productName, v);
@@ -3736,6 +3929,37 @@
           }
 
           const lineQty = estimateQty * baseQty;
+
+          if (cfg && cfg.cost && isFusoku && isSalesTarget) {
+            calculatedSalesRateCost = calculateSalesRateCostBase(
+              estimateBase.amount,
+              minimumAmount
+            );
+            salesRateOverridePlans.push({
+              lookupName: lookupName,
+              tableCode: cfg.table,
+              costField: cfg.cost,
+              finalCost: Number(calculatedSalesRateCost)
+            });
+          }
+
+          if (isSalesTarget || isFusoku) {
+            console.debug('[原価展開][付属手当10%]', {
+              productName: productName,
+              lookupName: lookupName,
+              category: category,
+              rawCategory: rawCategory,
+              minimumAmount: minimumAmount,
+              minimumUnit: minimumUnit,
+              tableCode: cfg ? cfg.table : '',
+              costField: cfg ? cfg.cost : '',
+              subtotal: subtotalRaw,
+              unitPrice: unitPriceRaw,
+              baseAmountSource: estimateBase.source,
+              baseAmount: estimateBase.amount,
+              calculatedCost: calculatedSalesRateCost
+            });
+          }
 
           if (
             category === LABOR_CATEGORY &&
@@ -3746,13 +3970,26 @@
             return;
           }
 
-          pushCostRow(record, category, lookupName, lineQty, templateRows);
+          var pushOptions = {};
+          if (cfg && cfg.cost && isFusoku && isSalesTarget) {
+            pushOptions.overrideFields = {};
+            pushOptions.overrideFields[cfg.cost] = calculatedSalesRateCost;
+          }
+
+          pushCostRow(record, category, lookupName, lineQty, templateRows, pushOptions);
         });
       }
 
       pushLaborMergedPlaceholderIfNeeded(record, laborMergedPlaceholderNeeded, templateRows);
 
+      const liveFinalize = kintone.app.record.get().record;
+      const liveEstimateTable = liveFinalize[ESTIMATE_ITEM_TABLE];
+      if (liveEstimateTable && record[ESTIMATE_ITEM_TABLE]) {
+        record[ESTIMATE_ITEM_TABLE].value = liveEstimateTable.value;
+      }
+
       kintone.app.record.set({ record: record });
+      scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans);
     }
   
     kintone.events.on([

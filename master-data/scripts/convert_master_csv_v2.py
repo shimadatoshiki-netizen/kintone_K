@@ -172,17 +172,26 @@ def build_product(product_src: pd.DataFrame, cost_out: pd.DataFrame) -> tuple[pd
     ].copy()
 
     cost_lookup = {}
+    cost_lookup_by_category = {}
     for _, r in cost_out.iterrows():
         name = clean(r["原価名"])
+        category = clean(r["諸雑費等分類"])
+        if name and category and (name, category) not in cost_lookup_by_category:
+            cost_lookup_by_category[(name, category)] = r.to_dict()
         if name and name not in cost_lookup:
             cost_lookup[name] = r.to_dict()
 
     # 同名原価のうち、商品名からしか判断できないものは個別に補正
-    def resolve_cost(product_name: str, raw_cost_name: str) -> dict:
+    def resolve_cost(product_name: str, raw_cost_name: str, raw_category: str = "") -> dict:
         if raw_cost_name == "アラミド繊維シート（ｍ）原価" and "タフロン" in product_name:
             matched = cost_out[cost_out["原価コード"].astype(str).eq("50")]
             return matched.iloc[0].to_dict() if len(matched) else {}
         alias = MANUAL_COST_NAME_ALIASES.get(raw_cost_name, raw_cost_name)
+        category = clean(raw_category)
+        if alias and category:
+            matched = cost_lookup_by_category.get((alias, category))
+            if matched:
+                return matched
         return cost_lookup.get(alias, {})
 
     def product_subtable_unit(cost_row: dict, fallback_cost_name: str) -> str:
@@ -223,19 +232,21 @@ def build_product(product_src: pd.DataFrame, cost_out: pd.DataFrame) -> tuple[pd
         if not items:
             items = [("", "")]
 
-        seen_cost_codes = set()
+        seen_cost_keys = set()
         out_index = 0
         for cat, name in items:
-            c = resolve_cost(pinfo["商品名"], name)
+            c = resolve_cost(pinfo["商品名"], name, cat)
             if name and not c:
                 unmatched.append({"商品コード": pinfo["商品コード"], "商品名": pinfo["商品名"], "原価名": name, "元列": cat})
 
             cost_code = clean(c.get("原価コード", ""))
-            # 同一商品内で同一原価コードは最初の参照のみ出力（コード空は従来どおり複数行可）
-            if cost_code and cost_code in seen_cost_codes:
+            cost_category = clean(c.get("諸雑費等分類", cat))
+            # 同一商品内でもカテゴリ違いの同一原価コードは別行として出力（コード空は従来どおり複数行可）
+            cost_key = (cost_code, cost_category)
+            if cost_code and cost_key in seen_cost_keys:
                 continue
             if cost_code:
-                seen_cost_codes.add(cost_code)
+                seen_cost_keys.add(cost_key)
 
             rows.append({
                 "レコードの開始行": "*" if out_index == 0 else "",
@@ -243,7 +254,7 @@ def build_product(product_src: pd.DataFrame, cost_out: pd.DataFrame) -> tuple[pd
                 "レコード番号": "",
                 "原価コード": cost_code,
                 "原価名": clean(c.get("原価名", name)),
-                "諸雑費等分類": clean(c.get("諸雑費等分類", cat)),
+                "諸雑費等分類": cost_category,
                 "単位.1": product_subtable_unit(c, name),
                 "原価単価": clean(c.get("単価", "")),
                 "数量": "",
