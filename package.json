@@ -87,7 +87,10 @@
     "import:master:prod": "node scripts/import-master-data.mjs prod --apply",
     "setup:master": "py -3 -m pip install -r master-data/requirements.txt",
     "build:master": "node scripts/build-master-data.mjs",
-    "sync:docs": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/sync-docs.ps1"
+    "sync:docs": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/sync-docs.ps1",
+    "docs:convert": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docs/convert-docs.ps1",
+    "sync:docx": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/sync-docx.ps1",
+    "mount:docs": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync/mount-docs-drive.ps1"
   },
   "dependencies": {
     "axios": "^1.15.2",

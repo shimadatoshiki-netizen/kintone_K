@@ -1,19 +1,18 @@
 $source = "C:\Users\User\kintone-workspace\docs\human"
 $output = "C:\Users\User\kintone-workspace\docs\export"
 
-$pandoc = "C:\Program Files\Pandoc\pandoc.exe"
-
 if (!(Test-Path $output)) {
   New-Item -ItemType Directory -Force -Path $output | Out-Null
 }
 
-Get-ChildItem $source -Filter *.md | ForEach-Object {
+$files = Get-ChildItem -Path $source -Filter "*.md" -File
 
-  $name = $_.BaseName
-  $inFile = $_.FullName
+foreach ($file in $files) {
+  $name = $file.BaseName
+  $inFile = $file.FullName
   $outFile = Join-Path $output "$name.docx"
 
-  & $pandoc $inFile -o $outFile
+  pandoc $inFile -o $outFile
 
   Write-Host "converted: $name"
 }
