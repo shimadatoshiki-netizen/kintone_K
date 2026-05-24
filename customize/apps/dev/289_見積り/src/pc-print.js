@@ -490,3 +490,64 @@ document.querySelectorAll('table').forEach((table) => {
       return event;
     });
   })();
+ 
+(function () {
+  'use strict';
+
+  /** 見積商品サブテーブル — フィールドコード（event.record と揃える） */
+  var ESTIMATE_LINES_FIELD = '見積項目_T';
+
+  /** この行数以上で「圧縮印刷」（html に .k289-print-layout--compact を付与） */
+  var ESTIMATE_LINES_COMPACT_THRESHOLD = 7;
+
+  /** 親 document と、印刷プレビュー等で載る可能性がある iframe をまとめる */
+  function allPrintRoots() {
+    var out = [document];
+    document.querySelectorAll('iframe').forEach(function (ifr) {
+      try {
+        if (ifr.contentDocument) {
+          out.push(ifr.contentDocument);
+        }
+      } catch (_e) {
+        /* ignore */
+      }
+    });
+    return out;
+  }
+
+  function getEstimateRowCount(event) {
+    var sub = event && event.record && event.record[ESTIMATE_LINES_FIELD];
+    var rows = sub && sub.value ? sub.value : [];
+    return Array.isArray(rows) ? rows.length : 0;
+  }
+
+  /** イベントの行数だけを見て通常／圧縮を決定し、複数ドキュメントに同期（圧縮は CSS が html.k289-print-layout--compact 直下の table へ適用） */
+  function syncEstimatePrintLayout(event) {
+    var rowCount = getEstimateRowCount(event);
+    var compact = rowCount >= ESTIMATE_LINES_COMPACT_THRESHOLD;
+
+    allPrintRoots().forEach(function (doc) {
+      try {
+        doc.documentElement.classList.toggle('k289-print-layout--compact', compact);
+      } catch (_e) {
+        /* ignore */
+      }
+    });
+  }
+
+  kintone.events.on('app.record.print.show', function (event) {
+    syncEstimatePrintLayout(event);
+
+    /** 印刷用 iframe が後から増えるので、状態非表示処理と同程度にリトライ */
+    var n = 0;
+    var id = setInterval(function () {
+      syncEstimatePrintLayout(event);
+      n += 1;
+      if (n >= 35) {
+        clearInterval(id);
+      }
+    }, 220);
+
+    return event;
+  });
+})();

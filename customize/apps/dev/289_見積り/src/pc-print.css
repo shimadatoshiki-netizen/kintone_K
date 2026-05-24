@@ -134,3 +134,60 @@
       display: none !important;
     }
   }
+/* =========================
+   印刷レイアウト（圧縮）— 安定動作優先
+   - `.k289-print-layout--compact` は行数しきい値超え時のみ pc-print.js が html に付与
+   - 印刷 DOM で data-field-code 親が取りにくいため、当面はドキュメント内「すべての table」にのみ適用
+   - 備考がテーブルで描画されていなければ影響が小さい／狭めたければ開発者ツール確認のうえ
+       `html.k289-print-layout--compact [data-field-code='見積項目_T'] table ...` に段階的に置換すること
+   - data-k289-subtable-scope は使わない（JS 側でも付けない）
+   - zoom / transform 不使用／page-break-inside: avoid 不使用／備考欄は display で消していない
+   ========================= */
+
+@page {
+  size: A4 portrait;
+  margin: 3mm;
+}
+
+@media print {
+  /*
+   * 読みやすさ調整の目安：
+   *   font-size 8px → 9px
+   *   line-height 0.95 → 1.0
+   */
+
+  /* 確認済み：この並びで印刷プレビューに効いた */
+  html.k289-print-layout--compact table {
+    border-collapse: collapse !important;
+  }
+
+  html.k289-print-layout--compact table,
+  html.k289-print-layout--compact tbody,
+  html.k289-print-layout--compact tr,
+  html.k289-print-layout--compact td,
+  html.k289-print-layout--compact th {
+    font-size: 8px !important;
+    line-height: 0.95 !important;
+  }
+
+  html.k289-print-layout--compact tr,
+  html.k289-print-layout--compact td,
+  html.k289-print-layout--compact th {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  html.k289-print-layout--compact td,
+  html.k289-print-layout--compact th {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+    vertical-align: top !important;
+  }
+
+  /* サブテーブル「追加行」帯のみ。複数フィールドで共通クラスになる点に留意 */
+  html.k289-print-layout--compact .subtable-operation-gaia {
+    display: none !important;
+  }
+}
