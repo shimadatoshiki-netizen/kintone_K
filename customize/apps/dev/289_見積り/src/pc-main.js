@@ -1327,8 +1327,9 @@
       style.id = '__desc-print-style';
       style.textContent = `
   @media print {
-    th.__hide-desc-header { visibility:hidden !important;height:0 !important;padding:0 !important;border:none !important; }
-    .__desc-under-name { margin-top:4px; page-break-inside:avoid; }
+    th.__hide-desc-header { visibility:collapse !important;padding:0 !important;border:none !important; }
+    /* 印刷では avoid が複数セルで重なると末尾に空白ページだけ付く環境がある（Chrome） */
+    .__desc-under-name { margin-top:4px; page-break-inside:auto; break-inside:auto; }
     .__desc-template-ui, .__desc-preview-label { display:none !important; }
     .__desc-under-name textarea { border:none !important; outline:none !important; }
     .__calc-zero-hidden { color: transparent !important; text-shadow: none !important; }
@@ -2267,7 +2268,12 @@
         st.id = styleId;
         st.textContent =
           `#record-gaia table[data-ug-uid="${uid}"] thead tr th:nth-child(${nth}),`+
-          `#record-gaia table[data-ug-uid="${uid}"] tbody tr td:nth-child(${nth}){display:none!important;}`;
+          `#record-gaia table[data-ug-uid="${uid}"] tbody tr td:nth-child(${nth}),`+
+          `#print-gaia table[data-ug-uid="${uid}"] thead tr th:nth-child(${nth}),`+
+          `#print-gaia table[data-ug-uid="${uid}"] tbody tr td:nth-child(${nth}),`+
+          `.print-area-gaia table[data-ug-uid="${uid}"] thead tr th:nth-child(${nth}),`+
+          `.print-area-gaia table[data-ug-uid="${uid}"] tbody tr td:nth-child(${nth})`+
+          `{display:none!important;}`;
         document.head.appendChild(st);
       }
     }

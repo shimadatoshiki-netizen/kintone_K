@@ -1,13 +1,16 @@
 (function () {
     'use strict';
   
-    // 詳細画面表示イベント
+    // 詳細画面表示イベント（ログ用）
     kintone.events.on('app.record.detail.show', function (event) {
       console.log('pc-detail.js loaded');
-  
-      // ↓ここに旧JSの処理を統合していく
+
+      return event;
+    });
+
    // =========================
     // 元:kintone 見積提示_文字サイズ・位置変更_R.js
+    // ※詳細のみにネストしないこと。ネストしていたと印刷プレビューで print.show が未登録のままになる。
     // =========================
    
 // app=213 追加用：計算_3の文字サイズ＆中央寄せ（画面/印刷 両対応）
@@ -26,7 +29,9 @@
       const style = document.createElement('style');
       style.id = '__calc3-style';
       style.textContent = `
+  /* 値は環境により span.control-value-content-gaia に載る（御見積金額_税込） */
   .__calc3 .control-value-gaia,
+  .__calc3 .control-value-content-gaia,
   .__calc3 .control-value-gaia span,
   .__calc3 .control-value-gaia input,
   .__calc3 .control-value-gaia textarea {
@@ -37,6 +42,7 @@
   }
   @media print {
     .__calc3 .control-value-gaia,
+    .__calc3 .control-value-content-gaia,
     .__calc3 .control-value-gaia span,
     .__calc3 .control-value-gaia input,
     .__calc3 .control-value-gaia textarea {
@@ -88,7 +94,10 @@
   
         // 念のため値ノードへも直接インライン指定（他CSSに負けないように）
         const val = root.querySelector('.control-value-gaia') || root;
-        const nodes = [val, ...val.querySelectorAll('span,input,textarea')];
+        const nodes = [...new Set([
+          val,
+          ...val.querySelectorAll('.control-value-content-gaia, span, input, textarea')
+        ])];
         nodes.forEach(node => {
           if (!node || !node.style) return;
           node.style.setProperty('text-align', TEXT_ALIGN, 'important');
@@ -119,13 +128,15 @@
       busy = true;
       setTimeout(() => { busy = false; applyOnce(); }, 120);
     });
-    mo.observe(document.body, { childList: true, subtree: true });
-  
-  })();
-  
+    const observeRoot = document.body || document.documentElement;
+    mo.observe(observeRoot, { childList: true, subtree: true });
 
-      return event;
-    });
+    // 詳細カスタマイズ読み込み時点で DOM に既に載っている環境へ（印刷のみ先に描画など）
+    applyOnce();
+    applyWithRetries();
+
+  })();
+
 
      // =========================
     // 元:kintone 見積提示_枠消し+下線_R.js

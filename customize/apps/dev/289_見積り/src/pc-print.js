@@ -498,7 +498,7 @@ document.querySelectorAll('table').forEach((table) => {
   var ESTIMATE_LINES_FIELD = '見積項目_T';
 
   /** この行数以上で「圧縮印刷」（html に .k289-print-layout--compact を付与） */
-  var ESTIMATE_LINES_COMPACT_THRESHOLD = 7;
+  var ESTIMATE_LINES_COMPACT_THRESHOLD = 6;
 
   /** 親 document と、印刷プレビュー等で載る可能性がある iframe をまとめる */
   function allPrintRoots() {

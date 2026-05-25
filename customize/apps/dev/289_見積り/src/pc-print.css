@@ -156,6 +156,39 @@
    *   line-height 0.95 → 1.0
    */
 
+  /*
+   * 御見積金額_税込 — compact に依存しない（詳細側 JS が未実行でも CSS のみで印刷を補強）
+   * ※詳細側で center / 20px に揃える意図に合わせる
+   */
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-label-gaia,
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-label-gaia * {
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+  }
+
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-gaia,
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-gaia span,
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-content-gaia,
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-gaia input,
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-gaia textarea {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  :is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"]) .control-value-content-gaia {
+    text-align: center !important;
+    display: block !important;
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  td:has(:is([data-field-code="御見積金額_税込"], [data-kintone-field-code="御見積金額_税込"])) {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
   /* 確認済み：この並びで印刷プレビューに効いた */
   html.k289-print-layout--compact table {
     border-collapse: collapse !important;
@@ -189,5 +222,59 @@
   /* サブテーブル「追加行」帯のみ。複数フィールドで共通クラスになる点に留意 */
   html.k289-print-layout--compact .subtable-operation-gaia {
     display: none !important;
+  }
+
+  /*
+   * 御見積金額（pc-detail.js の .__calc3）— 圧縮印刷の全域 8px を打ち消し、詳細画面と同等のサイズ・位置へ
+   * （data-field-code 併記：.__calc3 付与前のタイミングでも効かせる）
+   */
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-label-gaia,
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-label-gaia * {
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+  }
+
+  /*
+   * 値の実体は多くの環境で .control-value-content-gaia（御見積金額_税込）
+   */
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-gaia,
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-gaia span,
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-content-gaia,
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-gaia input,
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-gaia textarea {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  html.k289-print-layout--compact .control-gaia.__calc3 .control-value-content-gaia,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-content-gaia {
+    text-align: center !important;
+    display: block !important;
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-label-gaia,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-label-gaia * {
+    font-size: 16px !important;
+    line-height: 1.25 !important;
+  }
+
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-gaia,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-gaia span,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-content-gaia,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-gaia input,
+  html.k289-print-layout--compact [data-field-code="御見積金額_税込"] .control-value-gaia textarea {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+  }
+
+  /* フォーム側で赤枠付きセルの余白が潰れるのを軽く防ぐ（:has は Chromium 印刷で利用可能） */
+  html.k289-print-layout--compact td:has(.control-gaia.__calc3),
+  html.k289-print-layout--compact td:has([data-field-code="御見積金額_税込"]) {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
   }
 }
