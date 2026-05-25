@@ -49,3 +49,10 @@
 1. 印刷系をdevで置換
 2. 詳細系を統合
 3. 入力編集系を統合
+
+## 原価展開（`pc-main.js`）
+- dev / prod で **商品マスタ 原価内訳\_T** のフィールドコードがずれても、`PRODUCT_*_FIELD_TRY` の候補配列と `resolveProductMasterCostRowFields()` で読みにいく。**本番側を直したときは prod `141` も同様に読むので `289` のブロックと揃える。**
+- `genka_lookup_name_inT` が空でも **原価コード＋全角｜＋原価名**（`batch-product-cost-lookup.mjs` と同一ルール）を合成して lookup 文言に使う。**フィールドコードが dev と違う本番では、サブテーブル行を走査して分類／コード列を追加推定する。**
+- 分類は NFKC／括弧内除去／`COST_CATEGORY_ALIASES` で `TABLE_MAP` に寄せる。
+- dev の `303` と prod の `86` のコード差確認: `npm run export:dev` / `npm run export:prod` 後に各アプリの `fields.json` で **テーブル `原価内訳_T` 配下の `code`** を見比べる。
+- デバッグ: レコードURLに **`?costExpandDebugRows=1`** を付けてコンソールにマスタ行の解決結果（`[原価展開][masterRowProbe]`）。

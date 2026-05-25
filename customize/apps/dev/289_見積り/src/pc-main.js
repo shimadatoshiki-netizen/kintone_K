@@ -2715,54 +2715,64 @@
     return resp.records && resp.records[0] ? resp.records[0] : null;
   }
 
-  // 工事管理レコードに反映
-  function applyToCurrentRecord(eventRecord, masterRec) {
+  // 工事管理レコードの営業所・住所へマスタ値を書き込む（record オブジェクトのみ変更、API 不使用）
+  function applyMasterBranchAddressToRecord(eventRecord, masterRec) {
     if (masterRec) {
       eventRecord[F_BRANCH_199].value = masterRec[F_BRANCH_207]?.value ?? '';
       eventRecord[F_ADDR_199].value   = masterRec[F_ADDR_207]?.value ?? '';
     } else {
-      // 見つからなかったらクリア
       eventRecord[F_BRANCH_199].value = '';
       eventRecord[F_ADDR_199].value   = '';
     }
-    kintone.app.record.set({ record: eventRecord });
+  }
+
+  /** change / show イベント内: record.set は不可のためイベント record のみ更新 */
+  function applyToEventRecord(eventRecord, masterRec) {
+    applyMasterBranchAddressToRecord(eventRecord, masterRec);
+  }
+
+  /** ボタン押下などイベント外からの反映に使用 */
+  function applyToCurrentRecord(masterRec) {
+    var cur = kintone.app.record.get();
+    applyMasterBranchAddressToRecord(cur.record, masterRec);
+    kintone.app.record.set(cur);
   }
 
   // ユーザー選択の現在値からユーザーコードを取り出す（先頭のみ使用）
   function getSelectedUserCode(eventRecord) {
     const users = eventRecord[F_USER_IN_199]?.value;
     if (!Array.isArray(users) || users.length === 0) return null;
-    // ユーザー選択の各要素は {code: "ログイン名", name: "表示名"} 形式
     return users[0]?.code || null;
   }
 
-  // 変更時のメイン処理
+  // 変更時のメイン処理（change 後 await 済みでも set() は呼ばない）
   async function handleUserChange(e) {
     try {
       const userCode = getSelectedUserCode(e.record);
       if (!userCode) {
-        applyToCurrentRecord(e.record, null);
-        return;
+        applyToEventRecord(e.record, null);
+        return e;
       }
       const masterRec = await fetchMasterByUserCode(userCode);
-      applyToCurrentRecord(e.record, masterRec);
+      applyToEventRecord(e.record, masterRec);
       if (!masterRec) {
-        // マスタ未登録時は軽く通知（必要なければ削除OK）
-        kintone.app.record.setFieldShown(F_BRANCH_199, true); // 触って再描画を促す保険
-        // kintoneのUIに出す場合は event.error でもOK（create/edit.showのとき）
-        // e.error = 'マスタに該当ユーザーが見つかりません。';
+        window.setTimeout(function () {
+          kintone.app.record.setFieldShown(F_BRANCH_199, true);
+        }, 0);
       }
     } catch (err) {
       console.error('マスタ取得エラー', err);
-      // 必要ならエラー時のデフォルト挙動
-      // e.error = 'マスタ取得に失敗しました。ネットワークや権限を確認してください。';
     }
+    return e;
   }
 
   // フォーム表示時（既存値があるときの自動反映）
   kintone.events.on(
     ['app.record.create.show', 'app.record.edit.show'],
-    async (e) => { await handleUserChange(e); return e; }
+    async (e) => {
+      await handleUserChange(e);
+      return e;
+    }
   );
 
   // ユーザー選択変更時（作成/編集/一覧インライン編集）
@@ -2772,7 +2782,10 @@
       `app.record.edit.change.${F_USER_IN_199}`,
       `app.record.index.edit.change.${F_USER_IN_199}`
     ],
-    async (e) => { await handleUserChange(e); return e; }
+    async (e) => {
+      await handleUserChange(e);
+      return e;
+    }
   );
 
 })();
@@ -2809,64 +2822,72 @@
               return resp.records && resp.records[0] ? resp.records[0] : null;
             }
           
-            // 工事管理レコードに反映
-            function applyToCurrentRecord(eventRecord, masterRec) {
+            // 工事管理レコードの営業所・住所へマスタ値を書き込む（record のみ変更、set 不使用）
+            function applyMasterBranchAddressToRecord(eventRecord, masterRec) {
               if (masterRec) {
                 eventRecord[F_BRANCH_199].value = masterRec[F_BRANCH_207]?.value ?? '';
                 eventRecord[F_ADDR_199].value   = masterRec[F_ADDR_207]?.value ?? '';
               } else {
-                // 見つからなかったらクリア
                 eventRecord[F_BRANCH_199].value = '';
                 eventRecord[F_ADDR_199].value   = '';
               }
-              kintone.app.record.set({ record: eventRecord });
             }
-          
+
+            function applyToEventRecord(eventRecord, masterRec) {
+              applyMasterBranchAddressToRecord(eventRecord, masterRec);
+            }
+
+            function applyToCurrentRecord(masterRec) {
+              var cur = kintone.app.record.get();
+              applyMasterBranchAddressToRecord(cur.record, masterRec);
+              kintone.app.record.set(cur);
+            }
+
             // ユーザー選択の現在値からユーザーコードを取り出す（先頭のみ使用）
             function getSelectedUserCode(eventRecord) {
               const users = eventRecord[F_USER_IN_199]?.value;
               if (!Array.isArray(users) || users.length === 0) return null;
-              // ユーザー選択の各要素は {code: "ログイン名", name: "表示名"} 形式
               return users[0]?.code || null;
             }
-          
-            // 変更時のメイン処理
+
             async function handleUserChange(e) {
               try {
                 const userCode = getSelectedUserCode(e.record);
                 if (!userCode) {
-                  applyToCurrentRecord(e.record, null);
-                  return;
+                  applyToEventRecord(e.record, null);
+                  return e;
                 }
                 const masterRec = await fetchMasterByUserCode(userCode);
-                applyToCurrentRecord(e.record, masterRec);
+                applyToEventRecord(e.record, masterRec);
                 if (!masterRec) {
-                  // マスタ未登録時は軽く通知（必要なければ削除OK）
-                  kintone.app.record.setFieldShown(F_BRANCH_199, true); // 触って再描画を促す保険
-                  // kintoneのUIに出す場合は event.error でもOK（create/edit.showのとき）
-                  // e.error = 'マスタに該当ユーザーが見つかりません。';
+                  window.setTimeout(function () {
+                    kintone.app.record.setFieldShown(F_BRANCH_199, true);
+                  }, 0);
                 }
               } catch (err) {
                 console.error('マスタ取得エラー', err);
-                // 必要ならエラー時のデフォルト挙動
-                // e.error = 'マスタ取得に失敗しました。ネットワークや権限を確認してください。';
               }
+              return e;
             }
-          
-            // フォーム表示時（既存値があるときの自動反映）
+
             kintone.events.on(
               ['app.record.create.show', 'app.record.edit.show'],
-              async (e) => { await handleUserChange(e); return e; }
+              async (e) => {
+                await handleUserChange(e);
+                return e;
+              }
             );
-          
-            // ユーザー選択変更時（作成/編集/一覧インライン編集）
+
             kintone.events.on(
               [
                 `app.record.create.change.${F_USER_IN_199}`,
                 `app.record.edit.change.${F_USER_IN_199}`,
                 `app.record.index.edit.change.${F_USER_IN_199}`
               ],
-              async (e) => { await handleUserChange(e); return e; }
+              async (e) => {
+                await handleUserChange(e);
+                return e;
+              }
             );
           
           })();
@@ -3457,7 +3478,27 @@
   (function () {
     'use strict';
   
-    const PRODUCT_APP_ID = 303;
+    /**
+     * 見積アプリから見た商品マスタ先（環境混入で dev ファイルが prod に載るミスでも破綻しにくいよう実行時決定）。
+     * dev 289→303／prod 141→86
+     */
+    const PRODUCT_APP_ID = (function () {
+      var est = typeof kintone !== 'undefined' && kintone.app ? kintone.app.getId() : null;
+      switch (est) {
+        case 141:
+          return 86;
+        case 289:
+          return 303;
+        default:
+          if (est != null) {
+            console.warn(
+              '[原価展開] 見積アプリID が未対応です（289→303／141→86）。商品マスタ 303 を試行:',
+              est
+            );
+          }
+          return 303;
+      }
+    })();
     const PRODUCT_QUERY_FIELD = '文字列__1行__0';
     const PRODUCT_COST_TABLE = '原価内訳_T';
   
@@ -3478,6 +3519,16 @@
     const ESTIMATE_UNIT_FIELD = '単価_見積_inT_js';
     const ESTIMATE_QTY_FIELD = '数量_見積_inT_js';
   
+    /**
+     * 原価展開が商品マスタ「原価内訳_T」1行から読む論理名（dev 303 の正）。
+     * 実取得は resolveProductMasterCostRowFields が *_FIELD_TRY の先頭非空で決める。
+     *
+     * - 分類: 諸雑費等分類
+     * - lookup 表示名: genka_lookup_name_inT（空なら 原価コード＋全角｜＋原価名 を batch スクリプトと同様に合成）
+     * - 数量: 数量
+     * - 単位: PRODUCT_COST_UNIT_FIELD_TRY_ORDER
+     * - 最低保証: 最低保証額_js / 最低保証単位_js
+     */
     const PRODUCT_COST_FIELDS = {
       category: '諸雑費等分類',
       lookupName: 'genka_lookup_name_inT',
@@ -3485,6 +3536,41 @@
       minimumAmount: '最低保証額_js',
       minimumUnit: '最低保証単位_js'
     };
+
+    /** batch-product-cost-lookup.mjs の区切りと同一（U+FF5C 全角｜） */
+    const GENKA_LOOKUP_SEPARATOR = '\uff5c';
+
+    /** dev/prod でサブテーブル内フィールドコードがずれる場合の候補（先頭優先） */
+    const PRODUCT_COST_CATEGORY_FIELD_TRY = [
+      PRODUCT_COST_FIELDS.category,
+      '諸雑費等分類_inT',
+      /** dev/prod でラベル差（諸経費 vs 諸雑費）、コード自動採番差の吸収 */
+      '諸経費等分類',
+      '諸経費等分類_inT'
+    ];
+    const PRODUCT_COST_LOOKUP_FIELD_TRY = [
+      PRODUCT_COST_FIELDS.lookupName,
+      'genka_lookup_name'
+    ];
+    const PRODUCT_COST_QTY_FIELD_TRY = [PRODUCT_COST_FIELDS.qty, '数量_inT'];
+    const PRODUCT_COST_GENKA_CODE_TRY = ['原価コード', '原価コード_inT'];
+    const PRODUCT_COST_GENKA_NAME_TRY = ['原価名', '原価名_inT'];
+    const PRODUCT_COST_MIN_AMOUNT_FIELD_TRY = [
+      PRODUCT_COST_FIELDS.minimumAmount,
+      '最低保証額'
+    ];
+    const PRODUCT_COST_MIN_UNIT_FIELD_TRY = [
+      PRODUCT_COST_FIELDS.minimumUnit,
+      '最低保証単位'
+    ];
+
+    /**
+     * 商品マスタ 原価内訳_T の「単位」相当（load import の単位列は主にコード `単位` を想定）。
+     */
+    const PRODUCT_COST_UNIT_FIELD_TRY_ORDER = ['単位', '単位_inT'];
+
+    /** ベイト工法：ステーション等の数量算出に用いる外周間隔（m） */
+    const BAIT_STATION_INTERVAL_M = 2.9;
   
     const TABLE_MAP = {
       '材料費': { table: '諸雑費計算_T', lookup: '登録単価_inT_js', qty: '数量_inT_js', cost: '原価_inT_js' },
@@ -3509,7 +3595,8 @@
       ベイトシステム代計算: 'ベイトシステム代',
       薬剤費: '薬剤代',
       付属手当費: '付属手当',
-      付属手当_費: '付属手当'
+      付属手当_費: '付属手当',
+      労務費: '人件費'
     };
 
     function normalizeCostDropdownLabel(raw) {
@@ -3517,18 +3604,268 @@
     }
 
     function resolveCostCategoryKey(rawCat) {
-      const c = normalizeCostDropdownLabel(rawCat);
-      if (!c) {
+      var n = normalizeCostDropdownLabel(rawCat)
+        .normalize('NFKC')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!n) {
         return '';
       }
-      if (TABLE_MAP[c]) {
-        return c;
+      if (TABLE_MAP[n]) {
+        return n;
       }
-      const mapped = COST_CATEGORY_ALIASES[c];
+      var softened = n.replace(/（[^）]*）/g, '').replace(/\s+/g, ' ').trim();
+      if (softened !== n && TABLE_MAP[softened]) {
+        return softened;
+      }
+      var mapped = COST_CATEGORY_ALIASES[n] || COST_CATEGORY_ALIASES[softened];
       if (mapped && TABLE_MAP[mapped]) {
         return mapped;
       }
-      return c;
+      return n;
+    }
+
+    /** サブテーブルセル値をドロップダウン／文字列／数値の文字へ正規化（配列・オブジェクトは無視） */
+    function scalarStringFromSubtableCell(cell) {
+      if (!cell || !Object.prototype.hasOwnProperty.call(cell, 'value')) {
+        return '';
+      }
+      var val = cell.value;
+      if (val === null || val === undefined) {
+        return '';
+      }
+      if (typeof val === 'object') {
+        return '';
+      }
+      return normalizeCostDropdownLabel(val);
+    }
+
+    /** 分類ではないフィールドを走査から外す（原価コード・lookup などの誤一致防止） */
+    function shouldSkipFieldForCategoryFallbackScan(fc) {
+      var nf = String(fc || '').normalize('NFKC');
+      if (/lookup/i.test(fc)) {
+        return true;
+      }
+      if (nf.indexOf('単価') !== -1) {
+        return true;
+      }
+      if (nf.indexOf('単位') !== -1 && nf.indexOf('分類') === -1) {
+        return true;
+      }
+      if (nf.indexOf('数量') !== -1) {
+        return true;
+      }
+      if (nf.indexOf('小計') !== -1) {
+        return true;
+      }
+      if (nf.indexOf('備考') !== -1) {
+        return true;
+      }
+      if (nf.indexOf('最低保証') !== -1) {
+        return true;
+      }
+      /** 原価コード／原価名の列除外（分類のみ「分類」を含む想定で区別できないときは名前で除外） */
+      if (nf.indexOf('コード') !== -1 && nf.indexOf('分類') === -1) {
+        return true;
+      }
+      if (
+        nf.indexOf('原価') !== -1 &&
+        nf.indexOf('名') !== -1 &&
+        nf.indexOf('分類') === -1
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    /** 明示コードが取れない env 向け：行全体から TABLE_MAP に載る選択肢のみ拾う */
+    function scanRowForTableMapCategory(rowVals) {
+      var keys = Object.keys(rowVals || {}).sort();
+      for (var i = 0; i < keys.length; i++) {
+        var fc = keys[i];
+        if (shouldSkipFieldForCategoryFallbackScan(fc)) {
+          continue;
+        }
+        var raw = scalarStringFromSubtableCell(rowVals[fc]);
+        if (!raw) {
+          continue;
+        }
+        var rk = resolveCostCategoryKey(raw);
+        if (TABLE_MAP[rk]) {
+          return { text: raw, fieldCode: fc };
+        }
+      }
+      return { text: '', fieldCode: null };
+    }
+
+    /** 原価コード／原価名のコードが異なる場合：フィールド名パターンで走査合成 */
+    function scanRowGenkaCodeNameForLookup(rowVals) {
+      var keys = Object.keys(rowVals || {}).sort();
+      var codePick = { text: '', fieldCode: null };
+      var namePick = { text: '', fieldCode: null };
+      for (var j = 0; j < keys.length; j++) {
+        var fc = keys[j];
+        var nf = String(fc || '').normalize('NFKC');
+        if (/lookup/i.test(nf)) {
+          continue;
+        }
+        var t = scalarStringFromSubtableCell(rowVals[fc]);
+        if (!t) {
+          continue;
+        }
+        var looksCode =
+          (nf.indexOf('原価') !== -1 && nf.indexOf('コード') !== -1) ||
+          nf.indexOf('原価コード') !== -1 ||
+          (nf.indexOf('コスト') !== -1 && nf.indexOf('コード') !== -1);
+        var looksName =
+          (nf.indexOf('原価') !== -1 &&
+            (nf.indexOf('名') !== -1 || nf.indexOf('名称') !== -1)) ||
+          nf.indexOf('原価名') !== -1 ||
+          nf.indexOf('原価名称') !== -1;
+
+        if (looksCode && !codePick.text) {
+          codePick = { text: t, fieldCode: fc };
+        } else if (looksName && !namePick.text) {
+          namePick = { text: t, fieldCode: fc };
+        }
+      }
+
+      if (!codePick.text || !namePick.text) {
+        return {
+          text: '',
+          synthesized: false,
+          codeField: codePick.fieldCode,
+          nameField: namePick.fieldCode
+        };
+      }
+      return {
+        text: codePick.text + GENKA_LOOKUP_SEPARATOR + namePick.text,
+        synthesized: true,
+        codeField: codePick.fieldCode,
+        nameField: namePick.fieldCode
+      };
+    }
+
+    /** サブテーブル行から先頭一致でスカラー文字列を取得 */
+    function pickFirstSubtableScalar(rowVals, candidateFieldCodes) {
+      if (!rowVals || !candidateFieldCodes || !candidateFieldCodes.length) {
+        return { text: '', fieldCode: null };
+      }
+      for (var i = 0; i < candidateFieldCodes.length; i++) {
+        var fc = candidateFieldCodes[i];
+        if (!fc) {
+          continue;
+        }
+        var s = scalarStringFromSubtableCell(rowVals[fc]);
+        if (!s) {
+          continue;
+        }
+        return { text: s, fieldCode: fc };
+      }
+      return { text: '', fieldCode: null };
+    }
+
+    function buildGenkaLookupFromCodeName(rowVals) {
+      var codePick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_GENKA_CODE_TRY);
+      var namePick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_GENKA_NAME_TRY);
+      if (codePick.text && namePick.text) {
+        return {
+          text: codePick.text + GENKA_LOOKUP_SEPARATOR + namePick.text,
+          synthesized: true,
+          codeField: codePick.fieldCode,
+          nameField: namePick.fieldCode
+        };
+      }
+      return scanRowGenkaCodeNameForLookup(rowVals);
+    }
+
+    /**
+     * API 行オブジェクトをそのままログ比較できるようにスカラーだけ抽出する。
+     */
+    function scalarSnapshotForCostRowDebug(rowVals) {
+      var snap = {};
+      Object.keys(rowVals || {})
+        .sort()
+        .forEach(function (k) {
+          var cell = rowVals[k];
+          if (!cell || !Object.prototype.hasOwnProperty.call(cell, 'value')) {
+            snap[k] = null;
+            return;
+          }
+          var val = cell.value;
+          if (val !== null && typeof val === 'object') {
+            snap[k] = '[object]';
+            return;
+          }
+          snap[k] = val;
+        });
+      return snap;
+    }
+
+    function costExpandDebugRowsEnabled() {
+      try {
+        return /[?&]costExpandDebugRows=1(?:&|$)/.test(String(location.search || ''));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /**
+     * 商品マスタ原価内訳 1 行ぶんの解決結果。
+     * @param {Object} rowVals costRow.value
+     */
+    function resolveProductMasterCostRowFields(rowVals) {
+      var catPick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_CATEGORY_FIELD_TRY);
+      if (!catPick.text) {
+        var catScan = scanRowForTableMapCategory(rowVals);
+        if (catScan.text && catScan.fieldCode) {
+          catPick = catScan;
+        }
+      }
+      var category = resolveCostCategoryKey(catPick.text || '');
+
+      var lookupPick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_LOOKUP_FIELD_TRY);
+      var lookupName = lookupPick.text;
+      var lookupFieldUsed = lookupPick.fieldCode;
+      var lookupSynthesized = false;
+
+      if (!lookupName) {
+        var syn = buildGenkaLookupFromCodeName(rowVals);
+        if (syn.text) {
+          lookupName = syn.text;
+          lookupSynthesized = !!syn.synthesized;
+          if (syn.synthesized) {
+            lookupFieldUsed =
+              syn.codeField && syn.nameField
+                ? syn.codeField + '+' + syn.nameField + '(合成)'
+                : '原価コード+原価名(合成)';
+          }
+        }
+      }
+
+      var qtyPick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_QTY_FIELD_TRY);
+
+      var maPick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_MIN_AMOUNT_FIELD_TRY);
+      var muPick = pickFirstSubtableScalar(rowVals, PRODUCT_COST_MIN_UNIT_FIELD_TRY);
+      var minimumAmount =
+        maPick.fieldCode != null ? rowVals[maPick.fieldCode]?.value : undefined;
+      var minimumUnit =
+        muPick.fieldCode != null ? rowVals[muPick.fieldCode]?.value : undefined;
+
+      return {
+        rawCategoryFromMaster: catPick.text,
+        categoryFieldUsed: catPick.fieldCode,
+        category: category,
+        lookupName: lookupName,
+        lookupFieldUsed: lookupFieldUsed,
+        lookupSynthesized: lookupSynthesized,
+        baseQty: toNumber(qtyPick.text, 1),
+        qtyFieldUsed: qtyPick.fieldCode,
+        minimumAmount: minimumAmount,
+        minimumAmountFieldUsed: maPick.fieldCode,
+        minimumUnit: minimumUnit,
+        minimumUnitFieldUsed: muPick.fieldCode
+      };
     }
 
     function escapeRegexForCost(s) {
@@ -3692,6 +4029,136 @@
       if (value === null || value === undefined || value === '') return fallback;
       const n = Number(String(value).replace(/,/g, '').trim());
       return Number.isFinite(n) ? n : fallback;
+    }
+
+    /** マスタ原価行の単位フィールドから表示値を読む（複数コードを順に試す） */
+    function readProductCostUnitRawFromMasterRow(masterCostRowVals) {
+      if (!masterCostRowVals) {
+        return '';
+      }
+      var i;
+      var order =
+        PRODUCT_COST_UNIT_FIELD_TRY_ORDER && PRODUCT_COST_UNIT_FIELD_TRY_ORDER.length
+          ? PRODUCT_COST_UNIT_FIELD_TRY_ORDER
+          : ['単位', '単位_inT'];
+      for (i = 0; i < order.length; i++) {
+        var fc = order[i];
+        var cell = masterCostRowVals[fc];
+        if (
+          cell != null &&
+          cell.value !== null &&
+          cell.value !== undefined &&
+          String(cell.value).trim() !== ''
+        ) {
+          return String(cell.value);
+        }
+      }
+      return '';
+    }
+
+    /** 単位ドロップダウン比較用（NFKC・全角スペース正規化） */
+    function normalizeProductCostMasterUnitLabel(raw) {
+      return String(raw ?? '')
+        .normalize('NFKC')
+        .replace(/\u3000/g, ' ')
+        .trim();
+    }
+
+    /** 単位が「式」のとき本数計算しない（係数適用しない）ためのフラグに用いる */
+    function masterCostUnitIsShiki(masterCostRowVals) {
+      return normalizeProductCostMasterUnitLabel(readProductCostUnitRawFromMasterRow(masterCostRowVals)) === '式';
+    }
+
+    /**
+     * 原価名に「その他」があっても、括弧書き （その他） のステンキャップ系や AG は本数算出へ回すため
+     * 「その他→固定1」ルールから外すか。
+     */
+    function baitBypassSonotaFixedOneLookup(lookupName) {
+      var nm = String(lookupName ?? '');
+      if (nm.indexOf('ステンキャップ') !== -1) {
+        return true;
+      }
+      var nfk = nm.normalize('NFKC').replace(/\u3000/g, ' ');
+      if (nfk.indexOf('AG') !== -1 && /\(\s*その他\s*\)/.test(nfk)) {
+        return true;
+      }
+      return false;
+    }
+
+    /**
+     * 商品名に「ベイト工法」を含む行のみ、原価内訳_T 展開先の数量を原価名で変換する。
+     * 見積項目_T の数量・単価・小計は触らない（本関数は展開数量のみ）。
+     * 外周 m は空・0・非数値のとき 0 扱い（NaN にしない）。
+     * 本数 = Math.ceil(外周m / BAIT_STATION_INTERVAL_M)、外周が無効なら本数 0。
+     *
+     * 優先順位：
+     * ① マスタ単位が「式」→ 固定 1／または原価名に「その他」（ただし「ステンキャップ」および「AG」「(その他)」併記は除く）
+     * ② 「ステーション」「デバイス」「ステンキャップ」「AG」（かつ括弧その他）、を含む原価名 → 本数（単位「個」も含む）
+     * ③ ベイト代 → 本数 × 係数（②より先に判定し、「ダブルステーション」と「ベイト代」が併記の行での誤適用を防ぐ）
+     * ④ モリ／モニ／人件費 → 1
+     */
+    function computeExpandedCostQtyForEstimateRow(
+      productName,
+      lookupName,
+      estimateRowVals,
+      estimateQty,
+      baseQty,
+      masterCostRowVals
+    ) {
+      if (String(productName || '').indexOf('ベイト工法') === -1) {
+        return estimateQty * baseQty;
+      }
+
+      var perimeterM = toNumber(estimateRowVals[ESTIMATE_QTY_FIELD]?.value, 0);
+      var nm = String(lookupName || '');
+      var bunkisu =
+        perimeterM > 0 ? Math.ceil(perimeterM / BAIT_STATION_INTERVAL_M) : 0;
+
+      if (
+        masterCostUnitIsShiki(masterCostRowVals) ||
+        (nm.indexOf('その他') !== -1 && !baitBypassSonotaFixedOneLookup(nm))
+      ) {
+        return 1;
+      }
+
+      if (nm.indexOf('ベイト代') !== -1) {
+        if (bunkisu === 0) {
+          return 0;
+        }
+        var coef = 1;
+        if (nm.indexOf('初年度') !== -1) {
+          coef = 0.4;
+        } else if (nm.indexOf('2年目') !== -1) {
+          coef = 0.2;
+        } else if (nm.indexOf('継続') !== -1) {
+          coef = 0.2;
+        }
+        return bunkisu * coef;
+      }
+
+      var nk = nm.normalize('NFKC').replace(/\u3000/g, ' ');
+      if (
+        nm.indexOf('ステーション') !== -1 ||
+        nm.indexOf('デバイス') !== -1 ||
+        nm.indexOf('ステンキャップ') !== -1 ||
+        (nk.indexOf('AG') !== -1 && /\(\s*その他\s*\)/.test(nk))
+      ) {
+        return bunkisu;
+      }
+
+      if (
+        nm.indexOf('モリタリング代') !== -1 ||
+        nm.indexOf('モニタリング代') !== -1 ||
+        nm.indexOf('人件費') !== -1
+      ) {
+        return 1;
+      }
+
+      var existing = estimateQty * baseQty;
+      if (!Number.isFinite(existing)) {
+        return 1;
+      }
+      return existing;
     }
 
     function debugCostExpandSkip(reason, detail) {
@@ -4170,15 +4637,24 @@
         costRows.forEach(function (costRow) {
           const v = costRow.value || {};
 
-          const rawCategoryFromMaster =
-            v[PRODUCT_COST_FIELDS.category]?.value || '';
-          const category = resolveCostCategoryKey(rawCategoryFromMaster);
+          var resolved = resolveProductMasterCostRowFields(v);
+          var rawCategoryFromMaster = resolved.rawCategoryFromMaster;
+          var category = resolved.category;
+          var lookupName = resolved.lookupName;
+          var baseQty = resolved.baseQty;
+          var minimumAmount = resolved.minimumAmount;
+          var minimumUnit = resolved.minimumUnit;
 
-          const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
-          const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
-
-          var minimumAmount = v[PRODUCT_COST_FIELDS.minimumAmount]?.value;
-          var minimumUnit = v[PRODUCT_COST_FIELDS.minimumUnit]?.value;
+          if (costExpandDebugRowsEnabled()) {
+            console.debug('[原価展開][masterRowProbe]', {
+              estimateAppId: kintone.app.getId(),
+              productMasterAppId: PRODUCT_APP_ID,
+              productName: productName,
+              rowIndex_estimate: rowIndex,
+              resolvedMasterFields: resolved,
+              scalarSnapshotSortedKeys: scalarSnapshotForCostRowDebug(v)
+            });
+          }
 
           var cfg = TABLE_MAP[category];
           var calculatedSalesRateCost;
@@ -4202,20 +4678,52 @@
           }
 
           if (!TABLE_MAP[category]) {
+            console.warn('[原価展開][skip][unsupported_category]', {
+              reason: 'unsupported_category_SKIP_before_push',
+              unsupportedCategoryValue_JSON: JSON.stringify(rawCategoryFromMaster || ''),
+              categoryResolved_JSON: JSON.stringify(category || ''),
+              categoryFieldUsed: resolved.categoryFieldUsed,
+              lookupNameForRef: lookupName,
+              adoptedLookupSource: resolved.lookupFieldUsed,
+              lookupSynthesized: resolved.lookupSynthesized,
+              productName: productName,
+              estimateAppId: kintone.app.getId(),
+              productMasterAppId: PRODUCT_APP_ID,
+              subtableFieldCodes: Object.keys(v).sort()
+            });
             debugCostExpandSkip('unsupported_category_SKIP_before_push', {
               categoryResolved: category,
               rawCategoryFromMaster: rawCategoryFromMaster,
               lookupName: lookupName,
-              productName: productName
+              productName: productName,
+              categoryFieldUsed: resolved.categoryFieldUsed
             });
           }
 
           if (!lookupName) {
+            var snap = scalarSnapshotForCostRowDebug(v);
+            var codeHint = pickFirstSubtableScalar(v, PRODUCT_COST_GENKA_CODE_TRY);
+            var nameHint = pickFirstSubtableScalar(v, PRODUCT_COST_GENKA_NAME_TRY);
+            var lkHint = pickFirstSubtableScalar(v, PRODUCT_COST_LOOKUP_FIELD_TRY);
+            console.warn('[原価展開][skip][empty_genka_lookup_name]', {
+              reason: 'empty_genka_lookup_name',
+              productName: productName,
+              rawCategoryFromMaster: rawCategoryFromMaster,
+              categoryResolved_JSON: JSON.stringify(category || ''),
+              estimateAppId: kintone.app.getId(),
+              productMasterAppId: PRODUCT_APP_ID,
+              hints: {
+                原価コード候補: codeHint,
+                原価名候補: nameHint,
+                genka_lookup候補: lkHint
+              },
+              scalarSnapshotSortedKeys: snap
+            });
             debugCostExpandSkip('empty_genka_lookup_name', {
               productName: productName,
-              rawCategoryFromMaster: rawCategoryFromMaster
+              rawCategoryFromMaster: rawCategoryFromMaster,
+              scalarSnapshotSortedKeys: snap
             });
-            console.warn('[原価展開] genka_lookup_name_inT が空:', productName, v);
             return;
           }
 
@@ -4267,9 +4775,15 @@
             商品名: productName,
             lookupName: lookupName,
             categoryResolved: category,
+            lookupSource: resolved.lookupFieldUsed,
+            lookupSynthesized: resolved.lookupSynthesized,
             raw諸雑費等分類: rawCategoryFromMaster,
+            adoptedCategoryField: resolved.categoryFieldUsed,
+            adoptedQtyField: resolved.qtyFieldUsed,
             minimumAmount: minimumAmount,
+            minimumAmountFieldUsed: resolved.minimumAmountFieldUsed,
             minimumUnit: minimumUnit,
+            minimumUnitFieldUsed: resolved.minimumUnitFieldUsed,
             展開先テーブル: cfg ? cfg.table : '(未対応)',
             'cfg.cost': cfg ? cfg.cost : '(なし)',
             小計_見積_inT: subtotalRawDbg,
@@ -4282,7 +4796,14 @@
             '(scriptに seenCostCodes/seenLookupNames/groupedCosts/merge は無い)': ''
           });
 
-          const lineQty = estimateQty * baseQty;
+          const lineQty = computeExpandedCostQtyForEstimateRow(
+            productName,
+            lookupName,
+            row,
+            estimateQty,
+            baseQty,
+            v
+          );
 
           if (
             category === LABOR_CATEGORY &&
