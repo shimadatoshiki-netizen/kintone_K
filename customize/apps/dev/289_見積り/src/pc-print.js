@@ -551,3 +551,97 @@ document.querySelectorAll('table').forEach((table) => {
     return event;
   });
 })();
+(function () {
+  'use strict';
+
+  const HIDE_TEXTS = [
+    '●粗利益/粗利益率 算出',
+    '粗利（円） ＝C−E',
+    '粗利（円） ＝C−F',
+    '粗利率（%） ＝（C−E） ÷ C × 100'
+  ];
+
+  function normalize(s) {
+    return (s || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\u3000/g, ' ')
+      .trim();
+  }
+
+  function collapseProfitRows() {
+    document.querySelectorAll('.row-gaia').forEach((row) => {
+      const text = normalize(row.textContent);
+
+      const matched = HIDE_TEXTS.some(t => text.includes(t));
+
+      if (!matched) return;
+
+      row.style.setProperty('display', 'none', 'important');
+      row.style.setProperty('height', '0', 'important');
+      row.style.setProperty('min-height', '0', 'important');
+      row.style.setProperty('margin', '0', 'important');
+      row.style.setProperty('padding', '0', 'important');
+      row.style.setProperty('border', 'none', 'important');
+      row.style.setProperty('overflow', 'hidden', 'important');
+    });
+  }
+
+  kintone.events.on('app.record.print.show', function (event) {
+    let count = 0;
+
+    const timer = setInterval(() => {
+      collapseProfitRows();
+
+      count += 1;
+      if (count >= 30) clearInterval(timer);
+    }, 200);
+
+    return event;
+  });
+})();
+
+(function () {
+  'use strict';
+
+  const START_TEXTS = [
+    '※以降は印刷画面で非表示',
+    '●販売価格算出'
+  ];
+
+  function normalize(s) {
+    return (s || '')
+      .replace(/\s+/g, ' ')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\u3000/g, ' ')
+      .trim();
+  }
+
+  function removeRowsAfterPrintStopper() {
+    const rows = [...document.querySelectorAll('.row-gaia')];
+
+    const startIndex = rows.findIndex(row => {
+      const text = normalize(row.textContent);
+      return START_TEXTS.some(t => text.includes(t));
+    });
+
+    if (startIndex < 0) return;
+
+    rows.slice(startIndex).forEach(row => {
+      row.remove();
+    });
+  }
+
+  kintone.events.on('app.record.print.show', function (event) {
+    let count = 0;
+
+    const timer = setInterval(() => {
+      removeRowsAfterPrintStopper();
+
+      count += 1;
+      if (count >= 40) clearInterval(timer);
+    }, 200);
+
+    return event;
+  });
+})();

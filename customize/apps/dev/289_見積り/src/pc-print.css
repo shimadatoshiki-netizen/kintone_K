@@ -278,3 +278,67 @@
     padding-right: 4px !important;
   }
 }
+
+/* =========================
+   印刷時：空白2ページ目対策
+   ========================= */
+   @media print {
+    html,
+    body {
+      height: auto !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+  
+    /* kintone印刷画面の外枠が余分な高さを持つ場合の対策 */
+    body > div,
+    #contents,
+    #main,
+    .gaia-argoui-app-show-print {
+      height: auto !important;
+      min-height: 0 !important;
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+  
+    /* 強制改ページが残っている場合の対策 */
+    * {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
+  
+    /* 最後の要素の余白で2ページ目が出る場合 */
+    body *:last-child {
+      margin-bottom: 0 !important;
+      padding-bottom: 0 !important;
+    }
+  }
+
+  /* 粗利ブロック完全除去 */
+@media print {
+
+  .kintoneplugin-row-gaia[style*="display: none"],
+  .row-gaia[style*="display: none"] {
+    display: none !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    page-break-before: auto !important;
+    page-break-after: auto !important;
+    break-before: auto !important;
+    break-after: auto !important;
+  }
+
+  /* 空白ページ原因になりやすい */
+  .recordlist-gaia,
+  .layout-gaia,
+  .print-body-gaia {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}

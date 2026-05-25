@@ -2993,28 +2993,30 @@
   });
 })();
 
- // 丸め区分反映 + 消費税丸め（顧客ID変更／金額関連変更のみ再計算。編集表示では丸め／税を強制しない）
+// 丸め区分反映 + 消費税丸め
+// - 新規作成時：丸め区分が空なら四捨五入
+// - 顧客IDを入力・変更した時：顧客情報アプリから丸め区分を反映
+// - 編集画面を開いただけでは丸め区分を上書きしない
+// - 丸め区分を手動変更した場合はその値を優先
+// - イベント処理中に kintone.app.record.get() を呼ばない
 (function () {
   'use strict';
 
   const CONFIG = {
-    CUSTOMER_APP_ID: 96,
+    CUSTOMER_APP_ID: 295,
 
-    // 見積りアプリ側
     estimateCustomerId: '顧客ID',
     estimateRoundingType: '丸め区分_見積用',
     estimateSubtotal: '合計',
-    estimateTax: '消費税', // ← 実フィールドコードに置換
+    estimateTax: '消費税',
     taxRate: 0.1,
 
-    // 顧客情報アプリ側
     customerCustomerId: '顧客ID',
     customerRoundingType: '丸め区分',
 
     defaultRoundingType: '四捨五入'
   };
 
-  /** 消費税の元になる金額系（合計フィールド追随のため change をフックする） */
   const AMOUNT_CHANGELIST = [
     CONFIG.estimateSubtotal,
     '見積項目_T',
@@ -3025,9 +3027,7 @@
     'コミッション_手入力'
   ];
 
-  /** 編集画面オープン時の金額スナップショット（未変更保存時は消費税を上書きしない） */
   let editAmountBaseline = null;
-  let syncing = false;
   let taxDeferTimer = null;
 
   function toNumber(value) {
@@ -3038,6 +3038,12 @@
 
   function escapeForQuery(value) {
     return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  function getCustomerId(record) {
+    const v = record[CONFIG.estimateCustomerId]?.value;
+    if (v === null || v === undefined) return '';
+    return String(v).trim();
   }
 
   function applyRounding(value, roundingType) {
@@ -3063,8 +3069,14 @@
     const roundingType =
       record[CONFIG.estimateRoundingType]?.value || CONFIG.defaultRoundingType;
 
-    const rawTax = subtotal * CONFIG.taxRate;
-    return applyRounding(rawTax, roundingType);
+    return applyRounding(subtotal * CONFIG.taxRate, roundingType);
+  }
+
+  function applyTaxToRecord(record) {
+    if (!record || !record[CONFIG.estimateTax]) return;
+
+    record[CONFIG.estimateTax].value = calcRoundedTax(record);
+    disableTaxField(record);
   }
 
   function safeJson(v) {
@@ -3077,6 +3089,7 @@
 
   function buildAmountBaselineSignature(record) {
     if (!record) return '';
+
     return [
       toNumber(record[CONFIG.estimateSubtotal]?.value),
       String(record[CONFIG.estimateRoundingType]?.value || ''),
@@ -3087,28 +3100,6 @@
       String(record['コミッション率_js']?.value ?? ''),
       toNumber(record['コミッション_手入力']?.value)
     ].join('\x1e');
-  }
-
-  function applyTaxToRecord(record) {
-    if (!record || !record[CONFIG.estimateTax]) return;
-    record[CONFIG.estimateTax].value = calcRoundedTax(record);
-    disableTaxField(record);
-  }
-
-  /** 計算フィールド「合計」が遅れて確定することがあるので、イベント直後以外に 1 回だけ追随 */
-  function scheduleDeferredTaxRecalcFromForm() {
-    clearTimeout(taxDeferTimer);
-    taxDeferTimer = setTimeout(function () {
-      var appObj = kintone.app.record.get();
-      if (!appObj || !appObj.record) return;
-      syncing = true;
-      try {
-        applyTaxToRecord(appObj.record);
-        kintone.app.record.set(appObj);
-      } finally {
-        syncing = false;
-      }
-    }, 140);
   }
 
   async function fetchCustomerRoundingType(customerId) {
@@ -3122,8 +3113,11 @@
       'GET',
       {
         app: CONFIG.CUSTOMER_APP_ID,
-        query,
-        fields: [CONFIG.customerCustomerId, CONFIG.customerRoundingType]
+        query: query,
+        fields: [
+          CONFIG.customerCustomerId,
+          CONFIG.customerRoundingType
+        ]
       }
     );
 
@@ -3134,8 +3128,9 @@
   }
 
   async function syncRoundingTypeFromCustomer(record) {
-    const customerId = record[CONFIG.estimateCustomerId]?.value;
     if (!record[CONFIG.estimateRoundingType]) return;
+
+    const customerId = getCustomerId(record);
 
     if (!customerId) {
       record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
@@ -3152,67 +3147,118 @@
     }
   }
 
-  /**
-   * kintone.app.record.get() の最新値で丸め区分→消費税（新規の直後／遅延の両方で利用）
-   */
-  async function refreshRoundingAndTaxFromLatestForm() {
-    const appObj = kintone.app.record.get();
-    if (!appObj || !appObj.record) return;
-    const record = appObj.record;
-    if (!record[CONFIG.estimateRoundingType] || !record[CONFIG.estimateTax]) return;
-    await syncRoundingTypeFromCustomer(record);
-    applyTaxToRecord(record);
-    kintone.app.record.set(appObj);
-    scheduleDeferredTaxRecalcFromForm();
+  // setTimeout 後だけ kintone.app.record.get() を使う
+  function scheduleLatestFormSync(delay) {
+    setTimeout(async function () {
+      try {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
+
+        await syncRoundingTypeFromCustomer(appObj.record);
+        applyTaxToRecord(appObj.record);
+
+        kintone.app.record.set(appObj);
+        disableTaxField(appObj.record);
+      } catch (e) {
+        console.error('[estimate rounding] delayed sync', e);
+      }
+    }, delay);
   }
 
-  /** アクション転記は change.顧客ID を発火しない／show より後に入るため複数段で再取得 */
-  const CREATE_SHOW_POST_SYNC_DELAYS_MS = [80, 250, 600, 1200];
+  // 合計など計算フィールド反映待ち用
+  function scheduleDeferredTaxRecalcFromForm() {
+    clearTimeout(taxDeferTimer);
 
-  kintone.events.on(['app.record.create.show'], async function (event) {
+    taxDeferTimer = setTimeout(function () {
+      try {
+        const appObj = kintone.app.record.get();
+        if (!appObj || !appObj.record) return;
+
+        applyTaxToRecord(appObj.record);
+        kintone.app.record.set(appObj);
+        disableTaxField(appObj.record);
+      } catch (e) {
+        console.error('[estimate rounding] deferred tax', e);
+      }
+    }, 180);
+  }
+
+  // 新規作成時
+  kintone.events.on('app.record.create.show', async function (event) {
     editAmountBaseline = null;
     disableTaxField(event.record);
-    if (!event.record[CONFIG.estimateRoundingType] || !event.record[CONFIG.estimateTax]) {
+
+    if (
+      !event.record[CONFIG.estimateRoundingType] ||
+      !event.record[CONFIG.estimateTax]
+    ) {
       return event;
     }
 
-    try {
-      await refreshRoundingAndTaxFromLatestForm();
-    } catch (e) {
-      console.error('[estimate rounding] create.show 即時', e);
-    }
+    // まず event.record だけで処理
+    await syncRoundingTypeFromCustomer(event.record);
+    applyTaxToRecord(event.record);
 
-    CREATE_SHOW_POST_SYNC_DELAYS_MS.forEach(function (ms) {
-      setTimeout(function () {
-        refreshRoundingAndTaxFromLatestForm().catch(function (e) {
-          console.error('[estimate rounding] create.show 遅延 ms=' + ms, e);
-        });
-      }, ms);
-    });
+    // 他アプリからのアクション転記が後から入る場合のため、遅延で最新フォームを読む
+    scheduleLatestFormSync(300);
+    scheduleLatestFormSync(700);
+    scheduleLatestFormSync(1200);
 
     return event;
   });
 
-  kintone.events.on(['app.record.edit.show'], function (event) {
+  // 編集表示時は既存値を維持
+  kintone.events.on('app.record.edit.show', function (event) {
     disableTaxField(event.record);
     editAmountBaseline = buildAmountBaselineSignature(event.record);
     return event;
   });
 
+  // 顧客IDを手入力・変更した時
   kintone.events.on([
     `app.record.create.change.${CONFIG.estimateCustomerId}`,
     `app.record.edit.change.${CONFIG.estimateCustomerId}`
-  ], async function (event) {
+  ], function (event) {
     disableTaxField(event.record);
-    if (!event.record[CONFIG.estimateTax]) return event;
-    try {
-      await refreshRoundingAndTaxFromLatestForm();
-    } catch (e) {
-      console.error('[estimate rounding] change 顧客ID', e);
+
+    if (
+      !event.record[CONFIG.estimateRoundingType] ||
+      !event.record[CONFIG.estimateTax]
+    ) {
+      return event;
     }
+
+    const customerId = getCustomerId(event.record);
+
+    if (!customerId) {
+      event.record[CONFIG.estimateRoundingType].value = CONFIG.defaultRoundingType;
+      applyTaxToRecord(event.record);
+      return event;
+    }
+
+    fetchCustomerRoundingType(customerId)
+      .then(function (roundingType) {
+        setTimeout(function () {
+          const appObj = kintone.app.record.get();
+          if (!appObj || !appObj.record) return;
+
+          appObj.record[CONFIG.estimateRoundingType].value =
+            roundingType || CONFIG.defaultRoundingType;
+
+          applyTaxToRecord(appObj.record);
+
+          kintone.app.record.set(appObj);
+          disableTaxField(appObj.record);
+        }, 0);
+      })
+      .catch(function (error) {
+        console.error('[estimate rounding] change 顧客ID', error);
+      });
+
     return event;
   });
 
+  // 丸め区分を直接変更した時
   kintone.events.on([
     `app.record.create.change.${CONFIG.estimateRoundingType}`,
     `app.record.edit.change.${CONFIG.estimateRoundingType}`
@@ -3223,36 +3269,55 @@
     return event;
   });
 
+  // 金額関係が変わった時だけ再計算
   (function registerAmountHandlers() {
-    var evs = [];
-    for (var i = 0; i < AMOUNT_CHANGELIST.length; i++) {
-      var code = AMOUNT_CHANGELIST[i];
-      evs.push('app.record.create.change.' + code, 'app.record.edit.change.' + code);
-    }
-    kintone.events.on(evs, function (event) {
+    const events = [];
+
+    AMOUNT_CHANGELIST.forEach(function (code) {
+      events.push(
+        'app.record.create.change.' + code,
+        'app.record.edit.change.' + code
+      );
+    });
+
+    kintone.events.on(events, function (event) {
       disableTaxField(event.record);
-      if (!event.record[CONFIG.estimateTax]) return event;
-      applyTaxToRecord(event.record);
-      scheduleDeferredTaxRecalcFromForm();
+
+      if (event.record[CONFIG.estimateTax]) {
+        applyTaxToRecord(event.record);
+        scheduleDeferredTaxRecalcFromForm();
+      }
+
       return event;
     });
   })();
 
-  kintone.events.on(['app.record.create.submit'], function (event) {
+  // 新規保存時は計算
+  kintone.events.on('app.record.create.submit', function (event) {
     disableTaxField(event.record);
+
     if (event.record[CONFIG.estimateTax]) {
       applyTaxToRecord(event.record);
     }
+
     return event;
   });
 
-  kintone.events.on(['app.record.edit.submit'], function (event) {
+  // 編集保存時は、金額系が変わっていないなら消費税を維持
+  kintone.events.on('app.record.edit.submit', function (event) {
     disableTaxField(event.record);
+
     if (!event.record[CONFIG.estimateTax]) return event;
-    var cur = buildAmountBaselineSignature(event.record);
-    if (editAmountBaseline !== null && cur === editAmountBaseline) {
+
+    const currentSignature = buildAmountBaselineSignature(event.record);
+
+    if (
+      editAmountBaseline !== null &&
+      currentSignature === editAmountBaseline
+    ) {
       return event;
     }
+
     applyTaxToRecord(event.record);
     return event;
   });
@@ -3362,13 +3427,17 @@
   (function () {
     'use strict';
   
-    const PRODUCT_APP_ID = 86;
+    const PRODUCT_APP_ID = 303;
     const PRODUCT_QUERY_FIELD = '文字列__1行__0';
     const PRODUCT_COST_TABLE = '原価内訳_T';
   
     const ESTIMATE_ITEM_TABLE = '見積項目_T';
     const ESTIMATE_PRODUCT_FIELD = '商品名_見積_inT_js';
     const ESTIMATE_SUBTOTAL_FIELD = '小計_見積_inT';
+    /**
+     * 販売掛け率原価のベースとなる見積行の金額ソース（単一フィールドのみ）の試行順。
+     * 0 / 空 / undefined は isValidMoneySourceRaw で無効。
+     */
     const ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE = [
       '小計_見積_inT',
       '小計_見積_inT_js',
@@ -3595,6 +3664,11 @@
       return Number.isFinite(n) ? n : fallback;
     }
 
+    function debugCostExpandSkip(reason, detail) {
+      console.debug('[原価展開][skip]', reason, detail || '');
+    }
+
+    /** 0 / 空 / undefined は金額ソースとして無効（小計・金額・単価いずれも） */
     function isValidMoneySourceRaw(raw) {
       if (raw === undefined || raw === null) {
         return false;
@@ -3615,30 +3689,189 @@
         .normalize('NFKC')
         .replace(/\r\n|\r|\n/g, ' ')
         .replace(/[\s\u3000]+/g, '')
-        .replace(/[｜|/／・･.。､、（）()［］\[\]【】「」『』]+/g, '');
+        .replace(/[/／｜|・.．、，,]+/g, '');
+    }
+
+    function normalizedLookupHasAllSidePenezarb(nameNormalized) {
+      const fullKey = normalizeSalesRateLookupName('オールサイドペネザーブ');
+      if (fullKey && nameNormalized.indexOf(fullKey) !== -1) {
+        return true;
+      }
+      const ks = normalizeSalesRateLookupName('オールサイド');
+      const kp = normalizeSalesRateLookupName('ペネザーブ');
+      return ks && kp && nameNormalized.indexOf(ks) !== -1 && nameNormalized.indexOf(kp) !== -1;
     }
 
     function isSalesRateCostTarget(lookupName) {
       const name = normalizeSalesRateLookupName(lookupName);
-      const mokubo = normalizeSalesRateLookupName('モクボープラグ手当');
-      const allSidePenezarb = normalizeSalesRateLookupName('オールサイドペネザーブ');
-      const allSide = normalizeSalesRateLookupName('オールサイド');
-      const penezarb = normalizeSalesRateLookupName('ペネザーブ');
-
-      return (mokubo && name.indexOf(mokubo) !== -1) ||
-        (allSidePenezarb && name.indexOf(allSidePenezarb) !== -1) ||
-        (allSide && penezarb && name.indexOf(allSide) !== -1 && name.indexOf(penezarb) !== -1);
+      if (
+        name.indexOf(normalizeSalesRateLookupName('モクボープラグ手当')) !== -1
+      ) {
+        return true;
+      }
+      return normalizedLookupHasAllSidePenezarb(name);
     }
 
-    function estimateRowBaseAmountPieces(rowVals) {
+    /** ログ用：モクボープラグ手当（見積行ベース算出の確認） */
+    function isSalesRateMokuboPlugLookup(lookupName) {
+      const needle = normalizeSalesRateLookupName('モクボープラグ手当');
+      const name = normalizeSalesRateLookupName(lookupName);
+      return needle && name.indexOf(needle) !== -1;
+    }
+
+    /**
+     * lookup 適用などで付属テーブルの原価だけ 0 に戻る問題への対処。
+     * 原価コード lookup フィールドは変更せず costField のみ設定する。
+     */
+    function scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans) {
+      var delayMs = 400;
+      var plansCount =
+        salesRateOverridePlans && salesRateOverridePlans.length
+          ? salesRateOverridePlans.length
+          : 0;
+
+      console.debug('[deferredFusokuCost][scheduled]', {
+        plansCount: plansCount,
+        delayMs: delayMs
+      });
+
+      if (!salesRateOverridePlans || salesRateOverridePlans.length === 0) {
+        return;
+      }
+
+      var fusCfg = TABLE_MAP['付属手当'];
+      if (!fusCfg) {
+        console.debug('[deferredFusokuCost]', { message: 'TABLE_MAP に付属手当なし' });
+        return;
+      }
+
+      var lookupCellCodeFusoku = fusCfg.lookup;
+
+      window.setTimeout(function () {
+        console.debug('[原価展開][deferredFusokuCost]', {
+          message: 'setTimeout経過、kintone.app.record.get で再適用開始',
+          planCount: salesRateOverridePlans.length,
+          delayMs: delayMs,
+          lookupCellCodeUntouched: lookupCellCodeFusoku
+        });
+
+        var latestCur = kintone.app.record.get();
+        var latestRecord = latestCur.record;
+        var rows =
+          latestRecord[fusCfg.table] && Array.isArray(latestRecord[fusCfg.table].value)
+            ? latestRecord[fusCfg.table].value
+            : null;
+
+        if (!rows || !rows.length) {
+          console.debug('[原価展開][deferredFusokuCost]', {
+            message: '付属テーブル行なし',
+            tableCode: fusCfg.table
+          });
+          return;
+        }
+
+        var consumedRowIndexes = {};
+
+        salesRateOverridePlans.forEach(function (plan, planIdx) {
+          var matched = false;
+          var rr;
+          for (rr = 0; rr < rows.length; rr++) {
+            if (consumedRowIndexes[rr]) {
+              continue;
+            }
+            var rowSnapVal = rows[rr].value || {};
+            var luCell = rowSnapVal[lookupCellCodeFusoku];
+            var luVal = luCell && luCell.value;
+            if (
+              luVal != null &&
+              String(luVal).trim() === String(plan.lookupName).trim()
+            ) {
+              consumedRowIndexes[rr] = true;
+              matched = true;
+
+              var costCell = rowSnapVal[plan.costField];
+              var oldValue = costCell ? costCell.value : undefined;
+              var finalNumeric = Number(plan.finalCost);
+
+              if (costCell) {
+                costCell.value = finalNumeric;
+              }
+
+              console.debug('[原価展開][deferredFusokuCost][reapplied]', {
+                lookupName: plan.lookupName,
+                oldValue: oldValue,
+                finalCost: finalNumeric,
+                tableCode: plan.tableCode,
+                costField: plan.costField,
+                planIdx: planIdx,
+                fusokuRowIndex: rr
+              });
+              break;
+            }
+          }
+
+          if (!matched) {
+            console.debug('[原価展開][deferredFusokuCost]', {
+              message: 'lookupName が一致する行が見つからず',
+              lookupName: plan.lookupName,
+              tableCode: plan.tableCode,
+              costField: plan.costField,
+              planIdx: planIdx
+            });
+          }
+        });
+
+        kintone.app.record.set({ record: latestRecord });
+      }, delayMs);
+    }
+
+    /**
+     * 見積行ベース金額:
+     * （指定順の単一金額列）→ 単価×数量 → 単価（いずれも 0/空/undefined は無効）
+     */
+    function estimateRowBaseAmountPieces(rowVals, dbgCtx) {
+      dbgCtx = dbgCtx || {};
+      var fieldCodesSorted = Object.keys(rowVals || {}).concat().sort();
+      console.debug(
+        '[原価展開][estimateRowBaseAmountPieces]',
+        Object.assign(
+          {},
+          dbgCtx.rowIndex_estimate !== undefined
+            ? { rowIndex_estimate: dbgCtx.rowIndex_estimate }
+            : {},
+          {
+            msg: '見積項目_T の1行(row.value に相当するオブジェクト)のフィールドコード一覧',
+            fieldCodesSorted: fieldCodesSorted
+          }
+        )
+      );
+      var valueByCode = {};
+
+      fieldCodesSorted.forEach(function (fc) {
+        var cell = rowVals[fc];
+        valueByCode[fc] = {
+          type: cell && cell.type,
+          value: cell && cell.value
+        };
+      });
+      console.debug(
+        '[原価展開][estimateRowBaseAmountPieces]',
+        dbgCtx.rowIndex_estimate !== undefined
+          ? { rowIndex_estimate: dbgCtx.rowIndex_estimate }
+          : {},
+        '各フィールドの value （金額欄コード特定用）:',
+        valueByCode
+      );
+
       var i;
-      for (i = 0; i < ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE.length; i++) {
-        var fieldCode = ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE[i];
-        var raw = rowVals[fieldCode]?.value;
-        if (isValidMoneySourceRaw(raw)) {
+      var seq = ESTIMATE_BASE_AMOUNT_FIELD_SEQUENCE;
+      for (i = 0; i < seq.length; i++) {
+        var sc = seq[i];
+        var sraw = rowVals[sc]?.value;
+        if (isValidMoneySourceRaw(sraw)) {
           return {
-            amount: toNumber(raw, 0),
-            source: fieldCode
+            amount: toNumber(sraw, 0),
+            source: String(sc)
           };
         }
       }
@@ -3647,13 +3880,15 @@
       var qtyRaw = rowVals[ESTIMATE_QTY_FIELD]?.value;
 
       if (isValidMoneySourceRaw(unitRaw) && isValidMoneySourceRaw(qtyRaw)) {
-        var unitPrice = toNumber(unitRaw, NaN);
-        var qty = toNumber(qtyRaw, NaN);
-        var amount = unitPrice * qty;
-        if (Number.isFinite(amount) && amount !== 0) {
+        var up = toNumber(unitRaw, NaN);
+        var qp = toNumber(qtyRaw, NaN);
+        var prodUq = up * qp;
+
+        if (Number.isFinite(prodUq) && prodUq !== 0) {
           return {
-            amount: amount,
-            source: ESTIMATE_UNIT_FIELD + '×' + ESTIMATE_QTY_FIELD
+            amount: prodUq,
+            source:
+              String(ESTIMATE_UNIT_FIELD) + '×' + String(ESTIMATE_QTY_FIELD)
           };
         }
       }
@@ -3661,7 +3896,7 @@
       if (isValidMoneySourceRaw(unitRaw)) {
         return {
           amount: toNumber(unitRaw, 0),
-          source: ESTIMATE_UNIT_FIELD
+          source: String(ESTIMATE_UNIT_FIELD)
         };
       }
 
@@ -3671,85 +3906,18 @@
       };
     }
 
+    /**
+     * 付属手当系: 最低保証額_js は発生閾値。空なら常に10%。値ありなら base >= 閾値 のときだけ10%。
+     */
     function calculateSalesRateCostBase(baseAmount, minimumAmount) {
-      const amount = Number.isFinite(Number(baseAmount)) ? Number(baseAmount) : toNumber(baseAmount, 0);
+      const amt = Number.isFinite(Number(baseAmount)) ? Number(baseAmount) : toNumber(baseAmount, 0);
       if (!hasInputValue(minimumAmount)) {
-        return Math.round(amount * 0.1);
+        return Math.round(amt * 0.1);
       }
 
       const minimum = toNumber(minimumAmount, 0);
-      return amount >= minimum ? Math.round(amount * 0.1) : 0;
-    }
 
-    function scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans) {
-      if (!salesRateOverridePlans || salesRateOverridePlans.length === 0) {
-        return;
-      }
-
-      var fusCfg = TABLE_MAP['付属手当'];
-      if (!fusCfg || !fusCfg.table || !fusCfg.lookup || !fusCfg.cost) {
-        console.warn('[原価展開][付属手当原価再上書き] TABLE_MAP missing');
-        return;
-      }
-
-      var delayMs = 400;
-      console.debug('[原価展開][付属手当原価再上書き]', {
-        status: 'scheduled',
-        plansCount: salesRateOverridePlans.length,
-        delayMs: delayMs
-      });
-
-      window.setTimeout(function () {
-        var latestCur = kintone.app.record.get();
-        if (!latestCur || !latestCur.record) return;
-
-        var latestRecord = latestCur.record;
-        var table = latestRecord[fusCfg.table];
-        var rows = table && Array.isArray(table.value) ? table.value : [];
-        var consumed = {};
-
-        salesRateOverridePlans.forEach(function (plan) {
-          var matched = false;
-          rows.some(function (row, rowIndex) {
-            if (consumed[rowIndex]) return false;
-
-            var rowValue = row.value || {};
-            var lookupCell = rowValue[fusCfg.lookup];
-            var currentLookupName = lookupCell && lookupCell.value;
-            if (
-              normalizeSalesRateLookupName(currentLookupName) !==
-              normalizeSalesRateLookupName(plan.lookupName)
-            ) {
-              return false;
-            }
-
-            var costCell = rowValue[plan.costField];
-            if (costCell) {
-              costCell.value = Number(plan.finalCost);
-              consumed[rowIndex] = true;
-              matched = true;
-              console.debug('[原価展開][付属手当原価再上書き]', {
-                status: 'reapplied',
-                lookupName: plan.lookupName,
-                finalCost: Number(plan.finalCost),
-                tableCode: plan.tableCode,
-                costField: plan.costField
-              });
-            }
-            return matched;
-          });
-
-          if (!matched) {
-            console.warn('[原価展開][付属手当原価再上書き] row not found', {
-              lookupName: plan.lookupName,
-              tableCode: plan.tableCode,
-              costField: plan.costField
-            });
-          }
-        });
-
-        kintone.app.record.set({ record: latestRecord });
-      }, delayMs);
+      return amt >= minimum ? Math.round(amt * 0.1) : 0;
     }
   
     function emptyValueFor(field) {
@@ -3823,17 +3991,31 @@
       const cfg = TABLE_MAP[category];
 
       if (!cfg) {
+        debugCostExpandSkip('TABLE_MAP_miss_category', {
+          category: category,
+          lookupName: lookupName
+        });
         console.warn('[原価展開] 未対応分類:', category);
         return;
       }
 
       if (!record[cfg.table]) {
+        debugCostExpandSkip('record_table_missing', {
+          category: category,
+          table: cfg.table,
+          lookupName: lookupName
+        });
         console.warn('[原価展開] テーブルなし:', cfg.table);
         return;
       }
 
       const templateRow = templateRows[cfg.table];
       if (!templateRow) {
+        debugCostExpandSkip('template_row_missing', {
+          category: category,
+          table: cfg.table,
+          lookupName: lookupName
+        });
         console.warn('[原価展開] テンプレート行なし:', cfg.table);
         return;
       }
@@ -3841,11 +4023,23 @@
       const newRow = cloneBlankRow(templateRow);
 
       if (!newRow.value[cfg.lookup]) {
+        debugCostExpandSkip('lookup_cell_missing_after_clone', {
+          category: category,
+          table: cfg.table,
+          lookupCode: cfg.lookup,
+          lookupName: lookupName
+        });
         console.warn('[原価展開] lookupフィールドなし:', cfg.table, cfg.lookup);
         return;
       }
 
       if (!newRow.value[cfg.qty]) {
+        debugCostExpandSkip('qty_cell_missing_after_clone', {
+          category: category,
+          table: cfg.table,
+          qtyCode: cfg.qty,
+          lookupName: lookupName
+        });
         console.warn('[原価展開] 数量フィールドなし:', cfg.table, cfg.qty);
         return;
       }
@@ -3860,6 +4054,7 @@
         qtyCell.value = qty;
       }
 
+      /** push 直前に override を最終適用（テンプレ・途中代入で cost が上書きされないように） */
       overrideFieldCodes.forEach(function (fieldCode) {
         if (!newRow.value[fieldCode]) {
           console.warn('[原価展開] overrideフィールドなし:', cfg.table, fieldCode);
@@ -3868,11 +4063,24 @@
         newRow.value[fieldCode].value = overrideFields[fieldCode];
       });
 
+      if (overrideFieldCodes.length) {
+        console.debug('[原価展開] overrideFields finalized', {
+          table: cfg.table,
+          lookupName: lookupName,
+          fieldCodes: overrideFieldCodes
+        });
+      }
+
       record[cfg.table].value.push(newRow);
     }
   
     async function rebuildCostTables(mode) {
       const expandMode = mode === 'summary' ? 'summary' : 'stack';
+      console.debug('[原価展開]', {
+        message:
+          'rebuildCostTables: seenCostCodes / seenLookupNames / groupedCosts / mergeCostRows は未定義・未使用。人件費集約は summary モードのみ。'
+      });
+
       const current = kintone.app.record.get();
       const record = current.record;
 
@@ -3888,27 +4096,41 @@
       clearTargetTables(record);
 
       var laborMergedPlaceholderNeeded = false;
+      /** @type {{ lookupName:string, tableCode:string, costField:string, finalCost:number }[]} */
       var salesRateOverridePlans = [];
 
-      for (let rowIndex = 0; ; rowIndex++) {
-        var liveEstimateRows =
+      for (
+        let rowIndex = 0;
+        ;
+        rowIndex++
+      ) {
+        var liveEstimateTable =
           kintone.app.record.get().record[ESTIMATE_ITEM_TABLE]?.value || [];
 
-        if (rowIndex >= liveEstimateRows.length) break;
+        if (rowIndex >= liveEstimateTable.length) break;
 
-        const estimateRow = liveEstimateRows[rowIndex];
-        const row = estimateRow.value || {};
+        const estimateRowSnap = liveEstimateTable[rowIndex];
+        const row = estimateRowSnap.value || {};
         const productName = row[ESTIMATE_PRODUCT_FIELD]?.value;
-        const estimateQty = toNumber(row[ESTIMATE_QTY_FIELD]?.value, 1);
-        const estimateBase = estimateRowBaseAmountPieces(row);
-        const subtotalRaw = row[ESTIMATE_SUBTOTAL_FIELD]?.value;
-        const unitPriceRaw = row[ESTIMATE_UNIT_FIELD]?.value;
 
-        if (!productName) continue;
+        /** クリック時点の入力を毎回取り直し（単価・数量・小計の未確定にも追従） */
+        var estimateQty = toNumber(row[ESTIMATE_QTY_FIELD]?.value, 1);
+        var estimateBasePieces = estimateRowBaseAmountPieces(row, {
+          rowIndex_estimate: rowIndex
+        });
+
+        var subtotalRawDbg = row[ESTIMATE_SUBTOTAL_FIELD]?.value;
+        var unitPriceRawDbg = row[ESTIMATE_UNIT_FIELD]?.value;
+
+        if (!productName) {
+          debugCostExpandSkip('estimate_row_no_product_name', { rowIndex: rowIndex });
+          continue;
+        }
 
         const product = await fetchProduct(productName);
 
         if (!product) {
+          debugCostExpandSkip('product_master_not_found', { productName: productName });
           console.warn('[原価展開] 商品マスタ未取得:', productName);
           continue;
         }
@@ -3918,68 +4140,151 @@
         costRows.forEach(function (costRow) {
           const v = costRow.value || {};
 
-          const rawCategory = v[PRODUCT_COST_FIELDS.category]?.value || '';
-          const category = resolveCostCategoryKey(rawCategory);
+          const rawCategoryFromMaster =
+            v[PRODUCT_COST_FIELDS.category]?.value || '';
+          const category = resolveCostCategoryKey(rawCategoryFromMaster);
+
           const lookupName = v[PRODUCT_COST_FIELDS.lookupName]?.value || '';
           const baseQty = toNumber(v[PRODUCT_COST_FIELDS.qty]?.value, 1);
-          const minimumAmount = v[PRODUCT_COST_FIELDS.minimumAmount]?.value;
-          const minimumUnit = v[PRODUCT_COST_FIELDS.minimumUnit]?.value;
+
+          var minimumAmount = v[PRODUCT_COST_FIELDS.minimumAmount]?.value;
+          var minimumUnit = v[PRODUCT_COST_FIELDS.minimumUnit]?.value;
+
           var cfg = TABLE_MAP[category];
           var calculatedSalesRateCost;
-          var isSalesTarget = isSalesRateCostTarget(lookupName);
-          var isFusoku = category === '付属手当';
+
+          /** ユーザー指定 PROBE: 付属手当 × オールサイドペネザーブ × コストコード39相当 */
+          if (
+            category === '付属手当' &&
+            String(lookupName).indexOf('オールサイドペネザーブ') !== -1 &&
+            /^39\s*[｜|]/.test(String(lookupName).trim())
+          ) {
+            console.debug(
+              '[原価展開][PROBE オールサイドペネザーブ｜39｜付属手当][loopEntry]',
+              {
+                productName: productName,
+                rawCategoryFromMaster: rawCategoryFromMaster,
+                categoryResolved: category,
+                lookupName: lookupName,
+                rowIndex_estimate: rowIndex
+              }
+            );
+          }
+
+          if (!TABLE_MAP[category]) {
+            debugCostExpandSkip('unsupported_category_SKIP_before_push', {
+              categoryResolved: category,
+              rawCategoryFromMaster: rawCategoryFromMaster,
+              lookupName: lookupName,
+              productName: productName
+            });
+          }
 
           if (!lookupName) {
+            debugCostExpandSkip('empty_genka_lookup_name', {
+              productName: productName,
+              rawCategoryFromMaster: rawCategoryFromMaster
+            });
             console.warn('[原価展開] genka_lookup_name_inT が空:', productName, v);
             return;
           }
 
-          const lineQty = estimateQty * baseQty;
-
-          if (cfg && cfg.cost && isFusoku && isSalesTarget) {
+          if (cfg && cfg.cost && isSalesRateCostTarget(lookupName)) {
             calculatedSalesRateCost = calculateSalesRateCostBase(
-              estimateBase.amount,
+              estimateBasePieces.amount,
               minimumAmount
             );
-            salesRateOverridePlans.push({
+
+            /** category は resolveCostCategoryKey 済み（categoryResolved と同値） */
+            var categoryResolved = category;
+
+            if (
+              categoryResolved === '付属手当' &&
+              isSalesRateCostTarget(lookupName) &&
+              Number.isFinite(calculatedSalesRateCost)
+            ) {
+              var fusCfgDeferred = TABLE_MAP['付属手当'];
+              if (fusCfgDeferred && fusCfgDeferred.table && fusCfgDeferred.cost) {
+                salesRateOverridePlans.push({
+                  lookupName: lookupName,
+                  tableCode: fusCfgDeferred.table,
+                  costField: fusCfgDeferred.cost,
+                  finalCost: Number(calculatedSalesRateCost)
+                });
+                console.debug('[deferredFusokuCost][plan pushed]', {
+                  lookupName: lookupName,
+                  finalCost: Number(calculatedSalesRateCost),
+                  tableCode: fusCfgDeferred.table,
+                  costField: fusCfgDeferred.cost,
+                  plansCount: salesRateOverridePlans.length,
+                  categoryResolved: categoryResolved
+                });
+              }
+            }
+          }
+
+          if (isSalesRateMokuboPlugLookup(lookupName)) {
+            console.debug('[原価展開][モクボープラグ手当]', {
               lookupName: lookupName,
-              tableCode: cfg.table,
-              costField: cfg.cost,
-              finalCost: Number(calculatedSalesRateCost)
+              baseAmount: estimateBasePieces.amount,
+              minimumAmount: minimumAmount,
+              calculatedCost: calculatedSalesRateCost,
+              adoptedFieldCode: estimateBasePieces.source
             });
           }
 
-          if (isSalesTarget || isFusoku) {
-            console.debug('[原価展開][付属手当10%]', {
-              productName: productName,
-              lookupName: lookupName,
-              category: category,
-              rawCategory: rawCategory,
-              minimumAmount: minimumAmount,
-              minimumUnit: minimumUnit,
-              tableCode: cfg ? cfg.table : '',
-              costField: cfg ? cfg.cost : '',
-              subtotal: subtotalRaw,
-              unitPrice: unitPriceRaw,
-              baseAmountSource: estimateBase.source,
-              baseAmount: estimateBase.amount,
-              calculatedCost: calculatedSalesRateCost
-            });
-          }
+          console.debug('[rebuildCostTables]', {
+            商品名: productName,
+            lookupName: lookupName,
+            categoryResolved: category,
+            raw諸雑費等分類: rawCategoryFromMaster,
+            minimumAmount: minimumAmount,
+            minimumUnit: minimumUnit,
+            展開先テーブル: cfg ? cfg.table : '(未対応)',
+            'cfg.cost': cfg ? cfg.cost : '(なし)',
+            小計_見積_inT: subtotalRawDbg,
+            単価_見積_inT_js: unitPriceRawDbg,
+            ベース算出: estimateBasePieces.source,
+            ベース金額: estimateBasePieces.amount,
+            calculatedSalesRateCost: calculatedSalesRateCost,
+            mergeKey_dummy_category_plus_lookup_only:
+              'マージしない·実キー:' + category + '||' + lookupName,
+            '(scriptに seenCostCodes/seenLookupNames/groupedCosts/merge は無い)': ''
+          });
+
+          const lineQty = estimateQty * baseQty;
 
           if (
             category === LABOR_CATEGORY &&
             expandMode === 'summary' &&
             isDailyLaborCost(category, lookupName, v)
           ) {
+            debugCostExpandSkip('labor_merge_summary_human_day_skip_emit', {
+              expandMode: expandMode,
+              lookupName: lookupName,
+              productName: productName
+            });
             laborMergedPlaceholderNeeded = true;
             return;
           }
 
           var pushOptions = {};
-          if (cfg && cfg.cost && isFusoku && isSalesTarget) {
+
+          cfg = TABLE_MAP[category];
+          if (cfg && cfg.cost && isSalesRateCostTarget(lookupName)) {
             pushOptions.overrideFields = {};
             pushOptions.overrideFields[cfg.cost] = calculatedSalesRateCost;
+          }
+
+          if (category === '付属手当') {
+            console.debug('[原価展開][付属手当・pushCostRow直前]', {
+              category: category,
+              lookupName: lookupName,
+              cfgTable: cfg ? cfg.table : '(TABLE_MAP_miss)',
+              cfgCost: cfg ? cfg.cost : '(TABLE_MAP_miss)',
+              calculatedCost: calculatedSalesRateCost,
+              overrideFields_preview: pushOptions.overrideFields || null
+            });
           }
 
           pushCostRow(record, category, lookupName, lineQty, templateRows, pushOptions);
@@ -3988,14 +4293,22 @@
 
       pushLaborMergedPlaceholderIfNeeded(record, laborMergedPlaceholderNeeded, templateRows);
 
+      /** UI 側の見積項目が古いオブジェクトだと編集値を上書きするため反映直前に同期 */
       const liveFinalize = kintone.app.record.get().record;
-      const liveEstimateTable = liveFinalize[ESTIMATE_ITEM_TABLE];
-      if (liveEstimateTable && record[ESTIMATE_ITEM_TABLE]) {
-        record[ESTIMATE_ITEM_TABLE].value = liveEstimateTable.value;
+      const estLive = liveFinalize[ESTIMATE_ITEM_TABLE];
+      if (estLive && record[ESTIMATE_ITEM_TABLE]) {
+        record[ESTIMATE_ITEM_TABLE].value = estLive.value;
       }
 
+      var fusokuPlansCountBeforeSchedule = salesRateOverridePlans.length;
+      console.debug('[deferredFusokuCost][before schedule]', {
+        plansCount: fusokuPlansCountBeforeSchedule
+      });
+
       kintone.app.record.set({ record: record });
-      scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans);
+      if (fusokuPlansCountBeforeSchedule > 0) {
+        scheduleDeferredFusokuSalesRateOverrides(salesRateOverridePlans);
+      }
     }
   
     kintone.events.on([
