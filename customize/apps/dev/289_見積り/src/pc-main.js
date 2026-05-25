@@ -1751,7 +1751,37 @@
 (function () {
     'use strict';
   
-    const AMOUNT_TH_SEL = '#record-gaia > div > div.subtable-row-gaia.subtable-row-5521971 > table > thead > tr > th.subtable-label-gaia.subtable-label-calc-gaia.label-5521970';
+    /** 削除した別サブテーブルに依存しないよう、見積明細側の「金額」列ヘッダを解決する */
+    const ESTIMATE_LINES_TABLE_CODE = '見積項目_T';
+    const ESTIMATE_AMOUNT_FIELD_CODE = '金額_見積_inT_js';
+
+    function findEstimateAmountCalcTh () {
+      const root = document.getElementById('record-gaia');
+      if (!root) return null;
+      const wrap = root.querySelector(
+        `[data-field-code="${ESTIMATE_LINES_TABLE_CODE}"],[data-kintone-field-code="${ESTIMATE_LINES_TABLE_CODE}"]`
+      );
+      if (!wrap) return null;
+      const table =
+        wrap.querySelector('table.subtable-gaia') ||
+        wrap.querySelector('table') ||
+        wrap.closest('table.subtable-gaia') ||
+        wrap.closest('table');
+      if (!table) return null;
+      let th =
+        table.querySelector(`thead th[data-field-code="${ESTIMATE_AMOUNT_FIELD_CODE}"]`) ||
+        table.querySelector(`thead th[data-kintone-field-code="${ESTIMATE_AMOUNT_FIELD_CODE}"]`);
+      if (th) return th;
+      const cands = Array.from(table.querySelectorAll('thead th.subtable-label-calc-gaia'));
+      const norm = s =>
+        String(s || '')
+          .replace(/\u00a0|\u3000/g, ' ')
+          .trim();
+      th =
+        cands.find(cell => norm(cell.textContent).includes('金額')) ||
+        (cands.length ? cands[cands.length - 1] : null);
+      return th;
+    }
   
     // ぴったり詰め（重なり気味に 1px だけ内側へ）：0 〜 -2 の範囲で好みで
     const GAP_PX = -1;
@@ -1784,7 +1814,7 @@
     const isVisible = el => !!(el && (el.offsetParent || el.getClientRects().length));
   
     function calcAndShift() {
-      const amountTh = document.querySelector(AMOUNT_TH_SEL);
+      const amountTh = findEstimateAmountCalcTh();
       if (!isVisible(amountTh)) return;
   
       const table = amountTh.closest('table');
