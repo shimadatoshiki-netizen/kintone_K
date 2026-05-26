@@ -3527,6 +3527,7 @@
      * - lookup 表示名: genka_lookup_name_inT（空なら 原価コード＋全角｜＋原価名 を batch スクリプトと同様に合成）
      * - 数量: 数量
      * - 単位: PRODUCT_COST_UNIT_FIELD_TRY_ORDER
+     * - 請求・費目単位タイプ（式固定判定）: PRODUCT_COST_EXPENSE_TYPE_FIELD_TRY（優先。未設定時は単位列の「式」にフォールバック）
      * - 最低保証: 最低保証額_js / 最低保証単位_js
      */
     const PRODUCT_COST_FIELDS = {
@@ -3568,6 +3569,9 @@
      * 商品マスタ 原価内訳_T の「単位」相当（load import の単位列は主にコード `単位` を想定）。
      */
     const PRODUCT_COST_UNIT_FIELD_TRY_ORDER = ['単位', '単位_inT'];
+
+    /** 請求側の単位タイプ（例: 式）。環境によりフィールドコード差を吸収。 */
+    const PRODUCT_COST_EXPENSE_TYPE_FIELD_TRY = ['expense_type', 'expense_type_inT'];
 
     /** ベイト工法：ステーション等の数量算出に用いる外周間隔（m） */
     const BAIT_STATION_INTERVAL_M = 2.9;
@@ -4070,6 +4074,32 @@
     }
 
     /**
+     * 請求側の単位タイプ expense_type が「式」のときのみ真（未入力は false）。
+     * 付属手当の数量固定は単位列フォールバック付きで masterCostTreatAsShikiForFusokuCostQty を使う。
+     */
+    function masterCostExpenseTypeIsShiki(masterCostRowVals) {
+      var etPick = pickFirstSubtableScalar(
+        masterCostRowVals,
+        PRODUCT_COST_EXPENSE_TYPE_FIELD_TRY
+      );
+      if (!etPick.text) {
+        return false;
+      }
+      return normalizeProductCostMasterUnitLabel(etPick.text) === '式';
+    }
+
+    /**
+     * 付属手当計算_T 展開の数量固定用：expense_type「式」を優先し、未設定時はマスタ単位列「式」でも真。
+     * （expense_type 未入力でルックアップ先だけ「式」になる行での取りこぼし防止）
+     */
+    function masterCostTreatAsShikiForFusokuCostQty(masterCostRowVals) {
+      return (
+        masterCostExpenseTypeIsShiki(masterCostRowVals) ||
+        masterCostUnitIsShiki(masterCostRowVals)
+      );
+    }
+
+    /**
      * 原価名に「その他」があっても、括弧書き （その他） のステンキャップ系や AG は本数算出へ回すため
      * 「その他→固定1」ルールから外すか。
      */
@@ -4279,10 +4309,10 @@
             var rowSnapVal = rows[rr].value || {};
             var luCell = rowSnapVal[lookupCellCodeFusoku];
             var luVal = luCell && luCell.value;
-            if (
-              luVal != null &&
-              String(luVal).trim() === String(plan.lookupName).trim()
-            ) {
+            var luTrim = luVal != null && String(luVal).trim() !== '';
+            var luNorm = luTrim ? normalizeSalesRateLookupName(luVal) : '';
+            var planNorm = normalizeSalesRateLookupName(plan.lookupName);
+            if (luTrim && luNorm === planNorm && planNorm !== '') {
               consumedRowIndexes[rr] = true;
               matched = true;
 
@@ -4796,7 +4826,7 @@
             '(scriptに seenCostCodes/seenLookupNames/groupedCosts/merge は無い)': ''
           });
 
-          const lineQty = computeExpandedCostQtyForEstimateRow(
+          var lineQty = computeExpandedCostQtyForEstimateRow(
             productName,
             lookupName,
             row,
@@ -4804,6 +4834,14 @@
             baseQty,
             v
           );
+
+          /** 付属手当計算_T×マスタ「式」（expense_type または単位）のとき数量1固定 */
+          if (
+            category === '付属手当' &&
+            masterCostTreatAsShikiForFusokuCostQty(v)
+          ) {
+            lineQty = 1;
+          }
 
           if (
             category === LABOR_CATEGORY &&

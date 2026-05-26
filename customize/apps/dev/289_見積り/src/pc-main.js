@@ -3569,6 +3569,9 @@
      */
     const PRODUCT_COST_UNIT_FIELD_TRY_ORDER = ['単位', '単位_inT'];
 
+    /** 請求側の単位タイプ（例: 式）。環境によりフィールドコード差を吸収。 */
+    const PRODUCT_COST_EXPENSE_TYPE_FIELD_TRY = ['expense_type', 'expense_type_inT'];
+
     /** ベイト工法：ステーション等の数量算出に用いる外周間隔（m） */
     const BAIT_STATION_INTERVAL_M = 2.9;
   
@@ -4067,6 +4070,32 @@
     /** 単位が「式」のとき本数計算しない（係数適用しない）ためのフラグに用いる */
     function masterCostUnitIsShiki(masterCostRowVals) {
       return normalizeProductCostMasterUnitLabel(readProductCostUnitRawFromMasterRow(masterCostRowVals)) === '式';
+    }
+
+    /**
+     * 請求側の単位タイプ expense_type が「式」のときのみ真（未入力は false）。
+     * 付属手当の数量固定は単位列フォールバック付きで masterCostTreatAsShikiForFusokuCostQty を使う。
+     */
+    function masterCostExpenseTypeIsShiki(masterCostRowVals) {
+      var etPick = pickFirstSubtableScalar(
+        masterCostRowVals,
+        PRODUCT_COST_EXPENSE_TYPE_FIELD_TRY
+      );
+      if (!etPick.text) {
+        return false;
+      }
+      return normalizeProductCostMasterUnitLabel(etPick.text) === '式';
+    }
+
+    /**
+     * 付属手当計算_T 展開の数量固定用：expense_type「式」を優先し、未設定時はマスタ単位列「式」でも真。
+     * （expense_type 未入力でルックアップ先だけ「式」になる行での取りこぼし防止）
+     */
+    function masterCostTreatAsShikiForFusokuCostQty(masterCostRowVals) {
+      return (
+        masterCostExpenseTypeIsShiki(masterCostRowVals) ||
+        masterCostUnitIsShiki(masterCostRowVals)
+      );
     }
 
     /**
@@ -4796,7 +4825,7 @@
             '(scriptに seenCostCodes/seenLookupNames/groupedCosts/merge は無い)': ''
           });
 
-          const lineQty = computeExpandedCostQtyForEstimateRow(
+          var lineQty = computeExpandedCostQtyForEstimateRow(
             productName,
             lookupName,
             row,
@@ -4804,6 +4833,14 @@
             baseQty,
             v
           );
+
+          /** 付属手当計算_T×マスタ「式」（expense_type または単位）のとき数量1固定 */
+          if (
+            category === '付属手当' &&
+            masterCostTreatAsShikiForFusokuCostQty(v)
+          ) {
+            lineQty = 1;
+          }
 
           if (
             category === LABOR_CATEGORY &&
