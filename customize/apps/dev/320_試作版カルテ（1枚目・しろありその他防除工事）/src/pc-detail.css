@@ -1,0 +1,158 @@
+/* カルテ新様式 — 詳細画面スペース表示用（karte-dashboard 配下にスコープ） */
+
+.karte-dashboard-wrap {
+  background: #e8e8e8;
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-size: 13px;
+  color: #222;
+  padding: 24px;
+  min-width: 1240px;
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap *,
+.karte-dashboard-wrap *::before,
+.karte-dashboard-wrap *::after {
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .karte-dashboard {
+  width: 1240px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.karte-dashboard-wrap .karte-dashboard-header {
+  border-bottom: 3px solid #222;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+
+.karte-dashboard-wrap .karte-dashboard-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+.karte-dashboard-wrap .karte-dashboard-header p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.karte-dashboard-wrap .karte-layout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.karte-dashboard-wrap .karte-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.karte-dashboard-wrap .karte-block {
+  border: 2px solid #222;
+  background: #fff;
+}
+
+.karte-dashboard-wrap .block-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #f5f5f5;
+  border-bottom: 2px solid #222;
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.karte-dashboard-wrap .link-mark {
+  color: #1a5fb4;
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.karte-dashboard-wrap .block-body {
+  padding: 10px;
+  min-height: 48px;
+}
+
+.karte-dashboard-wrap .mini-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dotted #ccc;
+}
+
+.karte-dashboard-wrap .mini-row:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .mini-row-label {
+  flex: 0 0 88px;
+  font-size: 11px;
+  color: #555;
+}
+
+.karte-dashboard-wrap .mini-row-value {
+  flex: 1;
+  font-size: 12px;
+  color: #222;
+}
+
+.karte-dashboard-wrap .block-body--tall {
+  min-height: 120px;
+}
+
+.karte-dashboard-wrap .block-body--map {
+  min-height: 140px;
+  background: repeating-linear-gradient(
+    45deg,
+    #f0f0f0,
+    #f0f0f0 8px,
+    #e4e4e4 8px,
+    #e4e4e4 16px
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 12px;
+}
+
+.karte-dashboard-wrap .block-body--floorplan {
+  min-height: 100px;
+  border: 1px dashed #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 12px;
+  background: #fafafa;
+}
+
+.karte-dashboard-wrap .placeholder-text {
+  margin: 0;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.karte-dashboard-wrap .status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #222;
+  font-size: 11px;
+  background: #fff;
+}

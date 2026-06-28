@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1240">
+  <title>カルテ新様式 — 箱レイアウト確認</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #e8e8e8;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      font-size: 13px;
+      color: #222;
+      padding: 24px;
+      min-width: 1240px;
+    }
+
+    .karte-dashboard {
+      width: 1240px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .karte-dashboard-header {
+      border-bottom: 3px solid #222;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+    }
+
+    .karte-dashboard-header h1 {
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    .karte-dashboard-header p {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .karte-layout {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .karte-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .karte-block {
+      border: 2px solid #222;
+      background: #fff;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #f5f5f5;
+      border-bottom: 2px solid #222;
+      font-weight: bold;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .link-mark {
+      color: #1a5fb4;
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+      cursor: default;
+      user-select: none;
+    }
+
+    .block-body {
+      padding: 10px;
+      min-height: 48px;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dotted #ccc;
+    }
+
+    .mini-row:last-child {
+      border-bottom: none;
+    }
+
+    .mini-row-label {
+      flex: 0 0 88px;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .mini-row-value {
+      flex: 1;
+      font-size: 12px;
+      color: #222;
+    }
+
+    .block-body--tall {
+      min-height: 120px;
+    }
+
+    .block-body--map {
+      min-height: 140px;
+      background: repeating-linear-gradient(
+        45deg,
+        #f0f0f0,
+        #f0f0f0 8px,
+        #e4e4e4 8px,
+        #e4e4e4 16px
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 12px;
+    }
+
+    .block-body--floorplan {
+      min-height: 100px;
+      border: 1px dashed #999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 12px;
+      background: #fafafa;
+    }
+
+    .placeholder-text {
+      color: #999;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid #222;
+      font-size: 11px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="karte-dashboard">
+    <header class="karte-dashboard-header">
+      <h1>試作版カルテ（1枚目・しろありその他防除工事）</h1>
+      <p>箱レイアウト確認用 — kintone連携なし / リンクなし / 仮データ表示</p>
+    </header>
+
+    <div class="karte-layout">
+
+      <!-- 左列 -->
+      <div class="karte-column">
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            請求コード / 締日・支払日 / ステータス
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">請求コード</span>
+              <span class="mini-row-value">INV-2026-0042</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">締日</span>
+              <span class="mini-row-value">2026/03/31</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">支払日</span>
+              <span class="mini-row-value">2026/04/30</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">ステータス</span>
+              <span class="mini-row-value"><span class="status-badge">請求済</span></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            請求先
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">会社名</span>
+              <span class="mini-row-value">株式会社サンプル建設</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">住所</span>
+              <span class="mini-row-value">東京都千代田区〇〇 1-2-3</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">電話</span>
+              <span class="mini-row-value">03-1234-5678</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            工事先
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">現場名</span>
+              <span class="mini-row-value">〇〇邸 新築工事</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">住所</span>
+              <span class="mini-row-value">神奈川県横浜市〇〇区△△ 5-6-7</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">工事ID</span>
+              <span class="mini-row-value">K-2026-0088</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            振込先
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">銀行名</span>
+              <span class="mini-row-value">〇〇銀行 △△支店</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">口座</span>
+              <span class="mini-row-value">普通 1234567</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">名義</span>
+              <span class="mini-row-value">カ）サンプルケンセツ</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            コミッション・紹介・保証情報
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">コミッション</span>
+              <span class="mini-row-value">5%</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">紹介元</span>
+              <span class="mini-row-value">〇〇不動産</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">保証期間</span>
+              <span class="mini-row-value">施工後5年</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 中央左列 -->
+      <div class="karte-column">
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            担当営業・受注日
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">担当営業</span>
+              <span class="mini-row-value">山田 太郎</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">受注日</span>
+              <span class="mini-row-value">2026/02/15</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            受注金額
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">受注金額</span>
+              <span class="mini-row-value">¥1,280,000</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">税込</span>
+              <span class="mini-row-value">¥1,408,000</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            粗利計算
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">原価</span>
+              <span class="mini-row-value">¥720,000</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">粗利</span>
+              <span class="mini-row-value">¥560,000</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">粗利率</span>
+              <span class="mini-row-value">43.8%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            営業報告
+          </div>
+          <div class="block-body block-body--tall">
+            <p class="placeholder-text">顧客よりしろあり防除工事の見積依頼あり。現地調査済み。受注見込み高。</p>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            工事報告
+          </div>
+          <div class="block-body block-body--tall">
+            <p class="placeholder-text">施工完了。薬剤散布・外周処理実施。お客様立会いのもと確認済み。</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- 中央右列 -->
+      <div class="karte-column">
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            工事年月日
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">着工日</span>
+              <span class="mini-row-value">2026/03/01</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">完了日</span>
+              <span class="mini-row-value">2026/03/05</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            施工明細
+          </div>
+          <div class="block-body block-body--tall">
+            <div class="mini-row">
+              <span class="mini-row-label">①基礎周り</span>
+              <span class="mini-row-value">薬剤処理 45m</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">②外周</span>
+              <span class="mini-row-value">土壌注入 32m</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">③その他</span>
+              <span class="mini-row-value">点検口設置 2箇所</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            各工程の作業者
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">①基礎</span>
+              <span class="mini-row-value">佐藤、鈴木</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">②外周</span>
+              <span class="mini-row-value">佐藤</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">③仕上</span>
+              <span class="mini-row-value">田中</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            間取図
+          </div>
+          <div class="block-body block-body--floorplan">
+            間取図プレースホルダ
+          </div>
+        </section>
+      </div>
+
+      <!-- 右列 -->
+      <div class="karte-column">
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            施工履歴
+          </div>
+          <div class="block-body block-body--tall">
+            <div class="mini-row">
+              <span class="mini-row-label">2024/03</span>
+              <span class="mini-row-value">しろあり防除（新築時）</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">2026/03</span>
+              <span class="mini-row-value">5年点検・追加処理</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            点検状況
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">次回点検</span>
+              <span class="mini-row-value">2031/03（予定）</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">前回結果</span>
+              <span class="mini-row-value">異常なし</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            モニタリング状況
+          </div>
+          <div class="block-body">
+            <div class="mini-row">
+              <span class="mini-row-label">設置数</span>
+              <span class="mini-row-value">4箇所</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-row-label">最終確認</span>
+              <span class="mini-row-value">2026/03/05 捕獲0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            現場地図
+          </div>
+          <div class="block-body block-body--map">
+            地図プレースホルダ
+          </div>
+        </section>
+
+        <section class="karte-block">
+          <div class="block-title">
+            <span class="link-mark">■</span>
+            特記事項
+          </div>
+          <div class="block-body block-body--tall">
+            <p class="placeholder-text">駐車スペース2台分あり。施工時は北側出入口を使用。ペット（犬）あり—事前連絡要。</p>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

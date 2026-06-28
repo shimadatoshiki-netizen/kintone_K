@@ -1,0 +1,15 @@
+{
+  "appId": 318,
+  "appName": "電子カルテshimada（5枚目・しろありその他防除工事）",
+  "appDir": "318_電子カルテshimada（5枚目・しろありその他防除工事）",
+  "env": "dev",
+  "target": "detail-only-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-detail.js"
+  ],
+  "addDesktopCssFromSrc": [
+    "src/pc-detail.css"
+  ]
+}

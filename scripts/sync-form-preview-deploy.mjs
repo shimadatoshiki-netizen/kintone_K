@@ -207,12 +207,27 @@ function augmentLayoutRowsForMergedForm(layoutRows, previewProperties) {
   });
 
   const skipManualTypes = new Set(["GROUP", "REFERENCE_TABLE", "SUBTABLE"]);
+  const skipBuiltinTypes = new Set([
+    "RECORD_NUMBER",
+    "CREATOR",
+    "CREATED_TIME",
+    "MODIFIER",
+    "UPDATED_TIME",
+    "STATUS",
+    "STATUS_ASSIGNEE",
+    "CATEGORY",
+  ]);
   const addedCodes = [];
+  const skippedBuiltinCodes = [];
 
   for (const code of topCodes) {
     if (placed.has(code)) continue;
     const prop = previewProperties[code];
     if (!prop) continue;
+    if (skipBuiltinTypes.has(prop.type)) {
+      skippedBuiltinCodes.push(code);
+      continue;
+    }
     if (skipManualTypes.has(prop.type)) {
       console.warn(
         `[layout] 自動では配置しないフィールド: ${code} (${prop.type}) — kintone 上で配置するか、不要ならフィールド削除`
@@ -222,6 +237,12 @@ function augmentLayoutRowsForMergedForm(layoutRows, previewProperties) {
     rowsOut.push(buildPlaceholderRowForField(prop));
     placed.add(code);
     addedCodes.push(code);
+  }
+
+  if (skippedBuiltinCodes.length > 0) {
+    console.log(
+      `[layout] 組み込みフィールドのため末尾 ROW 追加をスキップ: ${skippedBuiltinCodes.join(", ")}`
+    );
   }
 
   return { layout: rowsOut, addedCodes };
