@@ -25,7 +25,14 @@
         "type": "FILE",
         "name": "pc-detail.js",
         "file": {
-          "fileKey": "944c8681-f0de-4a91-8268-6e4245327c1e"
+          "fileKey": "241fdb69-532f-4d85-823e-a820b4d913e3"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-modal.js",
+        "file": {
+          "fileKey": "ec6ad339-b1a2-43fb-895b-d8a3720c5733"
         }
       }
     ],
@@ -34,7 +41,14 @@
         "type": "FILE",
         "name": "pc-detail.css",
         "file": {
-          "fileKey": "db779b5b-3215-487d-af2c-7fd993af1866"
+          "fileKey": "e287b49d-255a-4a29-a97b-ddfa391b610a"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-modal.css",
+        "file": {
+          "fileKey": "ddeb84b7-a4f7-400b-ae74-d5d571c6b82a"
         }
       }
     ]

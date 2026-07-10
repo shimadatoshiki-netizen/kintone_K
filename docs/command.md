@@ -30,6 +30,8 @@ npm run deploy:307:dev
 
 npm run deploy:303:dev
 
+npm run deploy:318:dev
+
 
 /各アプリ（prod_本番環境）
 npm run deploy:91:prod
@@ -71,10 +73,11 @@ apply
 node scripts/apply-customize-replacement.mjs dev XXX_アプリ名/manifests/print-only.replace.dev.json
 
 
-■ ① dev
+■アプリ構成出力 
+① dev
 npm run export:dev
 
-■ ② prod
+ ② prod
 npm run export:prod
 
 

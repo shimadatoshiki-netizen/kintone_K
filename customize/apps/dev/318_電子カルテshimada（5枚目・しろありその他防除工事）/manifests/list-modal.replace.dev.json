@@ -7,9 +7,11 @@
   "removeDesktopJsByName": [],
   "removeDesktopCssByName": [],
   "addDesktopJsFromSrc": [
-    "src/pc-detail.js"
+    "src/pc-detail.js",
+    "src/pc-list-modal.js"
   ],
   "addDesktopCssFromSrc": [
-    "src/pc-detail.css"
+    "src/pc-detail.css",
+    "src/pc-list-modal.css"
   ]
 }
