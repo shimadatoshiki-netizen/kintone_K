@@ -103,3 +103,12 @@
 .paren-red::after {
   content: none !important;
 }
+
+/* カルテ青アイコンからのジャンプ時ハイライト */
+.karte-jump-highlight {
+  outline: 3px solid #1a73e8;
+  outline-offset: 4px;
+  border-radius: 4px;
+  background-color: rgba(26, 115, 232, 0.08);
+  transition: background-color 0.3s ease;
+}

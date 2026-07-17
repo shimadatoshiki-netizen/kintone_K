@@ -399,7 +399,7 @@
             // --- 設定 ---
             const CONFIG = {
               // コピー先アプリ（工事管理）
-              DEST_APP_ID: 294,
+              DEST_APP_ID: 97,
           
               // 見積提示アプリ側の「工事ID」フィールドコード（数値）
               SOURCE_ID_FIELD: '工事ID',
@@ -418,7 +418,7 @@
               },
           
               // ▼テーブルのマッピング（1つの元テーブル → 複数の先テーブル）
-              TABLE_MAPS: [
+              STATIC_TABLE_MAPS: [
                 {
                   // 見積提示アプリ側のテーブルフィールドコード
                   SOURCE: '見積項目_T', // ★見積の明細テーブルのフィールドコード
@@ -441,7 +441,7 @@
                     },
                     {
                       // 工事管理側：実績テーブル（編集可）
-                      DEST: '施工点検内訳_T',
+                      DEST: '施工点検内訳_実績_T',
                       FIELDS_MAP: {
                         // 実績テーブル側は「表示用フィールド」にコピーする
                         // （lookupフィールド 商品ID_LU_inT などにはJSからは触らない）
@@ -455,48 +455,125 @@
                     }
                   ]
                 }
-          ,
-                // --- 諸雑費など他のテーブルをコピーしたい場合はここに追加 ---
-                {
-                   SOURCE: '諸雑費計算_T', // 見積提示側テーブル
-                   DESTS: [
-                     {
-                       DEST: '諸雑費_予定_T', // 工事管理側テーブル（予定）
-                       FIELDS_MAP: {
-                         '項目名': '項目名_予_inT',
-                         '金額': '金額_予_inT'
-                       }
-                     },
-                     {
-                       DEST: '諸雑費_実績_T', // 工事管理側テーブル（実績）
-                       FIELDS_MAP: {
-                         '項目名': '項目名_inT',
-                         '金額': '金額_inT'
-                       }
-                     }
-                     ,
-                    {
-                      // 工事管理側：実績テーブル（編集可）
-                      DEST: '施工点検内訳_T',
-                      FIELDS_MAP: {
-                        // 実績テーブル側は「表示用フィールド」にコピーする
-                        // （lookupフィールド 商品ID_LU_inT などにはJSからは触らない）
-                        '商品名_見積_inT_js': '商品名_inT',           // 商品名（実績）
-                        '説明文_見積_inT_js': '説明文_inT',         // 説明文（実績）
-                        '単価_見積_inT_js': '単価_inT',                      // 単価（実績）
-                        '数量_見積_inT_js': '数量_inT',                      // 数量（実績）
-                        '単位_見積_inT_js': '単位_inT',             // 単位（実績）
-                        '値引き値_見積_inT_js': '値引き値_inT'                   // 値引き（実績）
-                      }
-                    }
-                   ]
-                }
+              ],
+
+              // 原価計算テーブル：ラベル一致で 97 の _T と _T2 へコピー
+              // 例: 材料費計算_T → 材料費計算_T / 材料費計算_T2
+              COST_TABLE_BASES: [
+                '材料費計算_T',
+                '人件費計算_T',
+                '保険代計算_T',
+                '薬剤代計算_T',
+                '車代計算_T',
+                'ベイトシステム代計算_T',
+                '付属手当計算_T'
               ]
             };
+
+            const NON_COPYABLE_FIELD_TYPES = new Set([
+              'CALC',
+              'FILE',
+              'REFERENCE_TABLE',
+              'GROUP',
+              'CATEGORY',
+              'STATUS',
+              'STATUS_ASSIGNEE',
+              'RECORD_NUMBER',
+              'CREATOR',
+              'CREATED_TIME',
+              'MODIFIER',
+              'UPDATED_TIME',
+              'LINK'
+            ]);
+
+            const formFieldsCacheByApp = {};
+
+            function fetchFormFields(appId) {
+              if (formFieldsCacheByApp[appId]) {
+                return Promise.resolve(formFieldsCacheByApp[appId]);
+              }
+              return kintone.api(kintone.api.url('/k/v1/app/form/fields', true), 'GET', {
+                app: appId
+              }).then(function(resp) {
+                formFieldsCacheByApp[appId] = resp.properties || {};
+                return formFieldsCacheByApp[appId];
+              });
+            }
+
+            function buildFieldsMapByLabel(srcTableDef, destTableDef) {
+              if (!srcTableDef || !destTableDef) {
+                return null;
+              }
+
+              const destByLabel = {};
+              Object.keys(destTableDef.fields || {}).forEach(function(destCode) {
+                const fieldDef = destTableDef.fields[destCode];
+                // CALC等は除外。ルックアップはキー値を書けば参照解決されるため許可
+                // （97の登録単価は原価マスタ / genka_lookup_name・重複禁止済み想定）
+                if (!fieldDef || NON_COPYABLE_FIELD_TYPES.has(fieldDef.type)) {
+                  return;
+                }
+                if (fieldDef.label) {
+                  destByLabel[fieldDef.label] = destCode;
+                }
+              });
+
+              const fieldsMap = {};
+              Object.keys(srcTableDef.fields || {}).forEach(function(srcCode) {
+                const fieldDef = srcTableDef.fields[srcCode];
+                if (!fieldDef || NON_COPYABLE_FIELD_TYPES.has(fieldDef.type)) {
+                  return;
+                }
+                const destCode = destByLabel[fieldDef.label];
+                if (destCode) {
+                  fieldsMap[srcCode] = destCode;
+                }
+              });
+
+              return Object.keys(fieldsMap).length ? fieldsMap : null;
+            }
+
+            function buildCostTableMaps(sourceFormProps, destFormProps) {
+              const maps = [];
+
+              CONFIG.COST_TABLE_BASES.forEach(function(base) {
+                const srcDef = sourceFormProps[base];
+                if (!srcDef || srcDef.type !== 'SUBTABLE') {
+                  return;
+                }
+
+                const dests = [];
+                [base, base + '2'].forEach(function(destCode) {
+                  const destDef = destFormProps[destCode];
+                  const fieldsMap = buildFieldsMapByLabel(srcDef, destDef);
+                  if (fieldsMap) {
+                    dests.push({
+                      DEST: destCode,
+                      FIELDS_MAP: fieldsMap
+                    });
+                  }
+                });
+
+                if (dests.length) {
+                  maps.push({
+                    SOURCE: base,
+                    DESTS: dests
+                  });
+                }
+              });
+
+              return maps;
+            }
+
+            function buildAllTableMaps(sourceFormProps, destFormProps) {
+              return CONFIG.STATIC_TABLE_MAPS.concat(
+                buildCostTableMaps(sourceFormProps, destFormProps)
+              );
+            }
           
             // --- 工事管理側のレコード取得（工事ID＝レコード番号で検索） ---
             function fetchDestRecordById(idValue) {
-              const query = CONFIG.DEST_ID_FIELD + ' = "' + idValue + '"';
+              const query = CONFIG.DEST_ID_FIELD + ' = ' + idValue;
               const params = {
                 app: CONFIG.DEST_APP_ID,
                 query: query
@@ -511,10 +588,10 @@
             }
           
             // --- テーブル複製ロジック ---
-            function buildTablesFromSource(sourceRecord) {
+            function buildTablesFromSource(sourceRecord, tableMaps) {
               const destTables = {};
           
-              CONFIG.TABLE_MAPS.forEach(function(map) {
+              tableMaps.forEach(function(map) {
                 const srcTableCode = map.SOURCE;
                 const srcTable = sourceRecord[srcTableCode];
                 if (!srcTable || !Array.isArray(srcTable.value)) {
@@ -552,7 +629,7 @@
             }
           
             // --- コピー用レコード組み立て（更新用のみ使用） ---
-            function buildRecordForUpdate(destRecord, sourceRecord) {
+            function buildRecordForUpdate(destRecord, sourceRecord, tableMaps) {
               const record = {};
           
               // 工事ID（レコード番号）はシステム項目なので更新しない！
@@ -568,7 +645,7 @@
               });
           
               // テーブルのコピー（予定・実績とも上書き）
-              const destTables = buildTablesFromSource(sourceRecord);
+              const destTables = buildTablesFromSource(sourceRecord, tableMaps);
               Object.keys(destTables).forEach(function(tableCode) {
                 record[tableCode] = {
                   value: destTables[tableCode]
@@ -591,7 +668,9 @@
               button.className = 'kintoneplugin-button-normal';
           
               button.onclick = function() {
-                const sourceIdField = record[CONFIG.SOURCE_ID_FIELD];
+                const current = kintone.app.record.get();
+                const sourceRecord = current && current.record ? current.record : record;
+                const sourceIdField = sourceRecord[CONFIG.SOURCE_ID_FIELD];
                 if (!sourceIdField || !sourceIdField.value) {
                   alert('「' + CONFIG.SOURCE_ID_FIELD + '」が未入力です。');
                   return;
@@ -600,9 +679,18 @@
                 const idValue = sourceIdField.value; // 見積側の工事ID（数値）
                 button.disabled = true;
           
-                // 工事管理側に同じ工事ID（レコード番号）のレコードがあるか確認
-                fetchDestRecordById(idValue)
-                  .then(function(destRecord) {
+                const sourceAppId = kintone.app.getId();
+                Promise.all([
+                  fetchDestRecordById(idValue),
+                  fetchFormFields(sourceAppId),
+                  fetchFormFields(CONFIG.DEST_APP_ID)
+                ])
+                  .then(function(results) {
+                    const destRecord = results[0];
+                    const sourceFormProps = results[1];
+                    const destFormProps = results[2];
+                    const tableMaps = buildAllTableMaps(sourceFormProps, destFormProps);
+
                     if (!destRecord) {
                       alert(
                         '工事管理アプリに、工事ID（レコード番号）「' +
@@ -618,7 +706,7 @@
                     const putBody = {
                       app: CONFIG.DEST_APP_ID,
                       id: destRecord.$id.value,
-                      record: buildRecordForUpdate(destRecord, record)
+                      record: buildRecordForUpdate(destRecord, sourceRecord, tableMaps)
                     };
                     return kintone.api(kintone.api.url('/k/v1/record', true), 'PUT', putBody);
                   })

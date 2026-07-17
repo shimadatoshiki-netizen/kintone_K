@@ -12,5 +12,7 @@
   "addDesktopJsFromSrc": [
     "src/pc-detail.js"
   ],
-  "addDesktopCssFromSrc": []
+  "addDesktopCssFromSrc": [
+    "src/pc-detail-karte-jump.css"
+  ]
 }

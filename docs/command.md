@@ -32,6 +32,8 @@ npm run deploy:303:dev
 
 npm run deploy:318:dev
 
+npm run deploy:328:dev
+
 
 /各アプリ（prod_本番環境）
 npm run deploy:91:prod
@@ -49,6 +51,8 @@ npm run deploy:141:prod
 npm run deploy:212:prod
 
 npm run deploy:86:prod
+
+npm run deploy:214:prod
 
 
 
@@ -115,4 +119,29 @@ npm run batch:product-cost-lookup:prod
 
 認証: `.env.prod` に `KINTONE_USERNAME` + `KINTONE_PASSWORD`、または各アプリ用の `KINTONE_API_TOKEN_212`・`KINTONE_API_TOKEN_86`（数字はアプリ ID）。
 順序の目安: まず原価マスタ（ルックアップ先文字列）→ 商品マスタ（サブテーブル各行）。どちらも先に `--dry-run` で件数・サンプルを確認。
+
+■ カルテ一括生成（dev: 294 → 328 / prod: 97 → 214）
+npm run sync:karte:328:dev:dry
+npm run sync:karte:328:dev
+
+npm run sync:karte:214:prod:dry
+npm run sync:karte:214:prod
+
+認証:
+- `.env.dev`: `KINTONE_API_TOKEN_294` + `KINTONE_API_TOKEN_328`
+- `.env.prod`: `KINTONE_API_TOKEN_97` + `KINTONE_API_TOKEN_214`
+（または `KINTONE_USERNAME` / `KINTONE_PASSWORD`）
+
+詳細: `docs/karte-bulk-sync.md` / `docs/karte-modal-214.md`
+
+■ prod カルテ214 反映（推奨順）
+npm run deploy:97:prod
+npm run deploy:123:prod
+npm run deploy:214:prod
+
+# レコード投入（customize 反映後に必要。初回は 214 が空のため一覧が空に見える）
+npm run sync:karte:214:prod:dry
+npm run sync:karte:214:prod
+
+本番反映記録: `docs/karte-modal-214.md`
 

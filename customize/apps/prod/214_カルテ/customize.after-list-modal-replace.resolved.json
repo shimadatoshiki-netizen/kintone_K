@@ -1,0 +1,49 @@
+{
+  "app": 214,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "name": "pc-list.js",
+        "file": {
+          "fileKey": "785894e5-a5d9-49da-902a-0318997c0794"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.js",
+        "file": {
+          "fileKey": "47337069-f821-4bc9-8415-89da83f6696b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-modal.js",
+        "file": {
+          "fileKey": "8d1d9093-78ca-4e95-8c8b-550f83d268ce"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "name": "pc-detail.css",
+        "file": {
+          "fileKey": "05ea0d1a-c8fd-4163-92f1-05acc4318f8b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-modal.css",
+        "file": {
+          "fileKey": "619ff275-011d-4832-bc36-a1b7fcbb68a7"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

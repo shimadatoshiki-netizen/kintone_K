@@ -12,20 +12,48 @@
   var CONSTRUCTION_REPORT_APP_ID = 294;
 
   /**
-   * カルテ318と工事報告294を紐づけるフィールドコード
+   * カルテ318と工事報告294を紐づける
+   * フィールドコード
    */
-  var CONSTRUCTION_ID_FIELD_CODE = '工事ID';
+  var CONSTRUCTION_ID_FIELD_CODE =
+    '工事ID';
 
   /**
    * モーダルID
    */
-  var MODAL_ID = 'karte-list-modal-overlay';
+  var MODAL_ID =
+    'karte-list-modal-overlay';
+
+  /**
+   * 工事報告294から取得するフィールド
+   *
+   * 請求先・工事先表示用
+   */
+  var CONSTRUCTION_REPORT_FIELDS = [
+    '$id',
+    CONSTRUCTION_ID_FIELD_CODE,
+
+    /**
+     * 請求先
+     */
+    '請求先ご氏名',
+    '担当者名',
+    '文字列__1行__7',
+    '文字列__複数行__0',
+    '電話番号',
+
+    /**
+     * 工事先
+     */
+    '顧客名',
+    '現場場所'
+  ];
 
   /**
    * 読み込み確認用
    */
   window.__karteListModalVersion =
-    'karte-list-modal-construction-link-2026-07-10-v1';
+    'karte-list-modal-data-2026-07-13-v1';
 
   /**
    * 現在一覧に表示されているレコード
@@ -37,8 +65,10 @@
    */
   kintone.events.on(
     'app.record.index.show',
+
     function (event) {
-      latestIndexRecords = event.records || [];
+      latestIndexRecords =
+        event.records || [];
 
       console.log(
         '[karte-list-modal] index.show records:',
@@ -53,11 +83,12 @@
    * イベント多重登録防止
    */
   if (!window.__karteListModalEventsBound) {
-    window.__karteListModalEventsBound = true;
+    window.__karteListModalEventsBound =
+      true;
 
     /**
      * kintone標準詳細遷移より先に止めるため、
-     * captureフェーズで取得する。
+     * captureフェーズで取得
      */
     [
       'pointerdown',
@@ -66,12 +97,14 @@
     ].forEach(function (eventName) {
       document.addEventListener(
         eventName,
+
         function (event) {
           handleDetailIconEvent(
             event,
             eventName
           );
         },
+
         true
       );
     });
@@ -92,7 +125,7 @@
     }
 
     /**
-     * モーダル内の工事報告リンクは
+     * モーダル内の青いアイコンは
      * 一覧詳細アイコン処理の対象外
      */
     if (
@@ -126,8 +159,8 @@
     );
 
     /**
-     * pointerdownとmousedownは止めるだけ。
-     * click時のみモーダルを開く。
+     * pointerdownとmousedownは止めるだけ
+     * click時のみモーダルを開く
      */
     if (eventName !== 'click') {
       return;
@@ -142,19 +175,24 @@
       openKarteModalError(
         '一覧データから対象レコードを取得できませんでした。'
       );
+
       return;
     }
 
-    var recordId = getRecordId(record);
+    var recordId =
+      getRecordId(record);
 
     if (!recordId) {
       openKarteModalError(
         '対象レコードIDを取得できませんでした。'
       );
+
       return;
     }
 
-    openKarteModalByRecordId(recordId);
+    openKarteModalByRecordId(
+      recordId
+    );
   }
 
   /**
@@ -180,18 +218,23 @@
    * @returns {Element|null}
    */
   function findDetailIconFromEvent(event) {
-    var target = event.target;
+    var target =
+      event.target;
 
-    if (!target || !target.closest) {
+    if (
+      !target ||
+      !target.closest
+    ) {
       return null;
     }
 
     /**
      * 詳細アイコン自体
      */
-    var icon = target.closest(
-      '.recordlist-detail-gaia'
-    );
+    var icon =
+      target.closest(
+        '.recordlist-detail-gaia'
+      );
 
     if (icon) {
       return icon;
@@ -200,12 +243,14 @@
     /**
      * 詳細アイコンが入っているtd
      */
-    var cell = target.closest('td');
+    var cell =
+      target.closest('td');
 
     if (cell) {
-      icon = cell.querySelector(
-        '.recordlist-detail-gaia'
-      );
+      icon =
+        cell.querySelector(
+          '.recordlist-detail-gaia'
+        );
 
       if (icon) {
         return icon;
@@ -219,14 +264,16 @@
       typeof event.composedPath ===
       'function'
     ) {
-      var path = event.composedPath();
+      var path =
+        event.composedPath();
 
       for (
         var i = 0;
         i < path.length;
         i++
       ) {
-        var element = path[i];
+        var element =
+          path[i];
 
         if (
           !element ||
@@ -243,7 +290,9 @@
           return element;
         }
 
-        if (element.tagName === 'TD') {
+        if (
+          element.tagName === 'TD'
+        ) {
           icon =
             element.querySelector &&
             element.querySelector(
@@ -261,7 +310,7 @@
   }
 
   /**
-   * 押された行に対応するレコードを取得
+   * 押された一覧行に対応するレコードを取得
    *
    * @param {Element} detailIcon
    * @returns {Object|null}
@@ -269,16 +318,15 @@
   function getRecordFromClickedDetailIcon(
     detailIcon
   ) {
-    var row = detailIcon.closest('tr');
+    var row =
+      detailIcon.closest('tr');
 
     if (!row) {
       return null;
     }
 
-    /**
-     * 同じtbody内にある詳細アイコン付き行を取得
-     */
-    var tbody = row.closest('tbody');
+    var tbody =
+      row.closest('tbody');
 
     if (!tbody) {
       return null;
@@ -292,7 +340,8 @@
       );
     });
 
-    var rowIndex = rows.indexOf(row);
+    var rowIndex =
+      rows.indexOf(row);
 
     console.log(
       '[karte-list-modal] rowIndex:',
@@ -305,7 +354,10 @@
       return null;
     }
 
-    return latestIndexRecords[rowIndex] || null;
+    return (
+      latestIndexRecords[rowIndex] ||
+      null
+    );
   }
 
   /**
@@ -324,7 +376,9 @@
       record.$id.value != null &&
       record.$id.value !== ''
     ) {
-      return String(record.$id.value);
+      return String(
+        record.$id.value
+      );
     }
 
     if (
@@ -351,7 +405,8 @@
   }
 
   /**
-   * カルテ318のレコードを取得してモーダル表示
+   * カルテ318と工事報告294を取得して
+   * モーダル表示
    *
    * @param {string} recordId
    */
@@ -361,20 +416,60 @@
     openKarteModalLoading();
 
     try {
-      var response = await kintone.api(
-        kintone.api.url(
-          '/k/v1/record.json',
-          true
-        ),
-        'GET',
-        {
-          app: TARGET_APP_ID,
-          id: recordId
-        }
-      );
+      /**
+       * カルテ318の対象レコードを取得
+       */
+      var response =
+        await kintone.api(
+          kintone.api.url(
+            '/k/v1/record.json',
+            true
+          ),
 
-      await openKarteModalByRecord(
-        response.record
+          'GET',
+
+          {
+            app:
+              TARGET_APP_ID,
+
+            id:
+              recordId
+          }
+        );
+
+      var karteRecord =
+        response.record;
+
+      /**
+       * カルテ318の工事ID
+       */
+      var constructionId =
+        getFieldValue(
+          karteRecord,
+          CONSTRUCTION_ID_FIELD_CODE
+        );
+
+      var constructionReportRecord =
+        null;
+
+      /**
+       * 同じ工事IDの工事報告294を取得
+       */
+      if (constructionId) {
+        constructionReportRecord =
+          await getConstructionReportRecordByConstructionId(
+            constructionId
+          );
+      } else {
+        console.warn(
+          '[karte-list-modal] カルテに工事IDがありません。',
+          karteRecord
+        );
+      }
+
+      openKarteModalByRecord(
+        karteRecord,
+        constructionReportRecord
       );
     } catch (error) {
       console.error(
@@ -391,20 +486,30 @@
   /**
    * カルテモーダル表示
    *
-   * @param {Object} record
+   * @param {Object} karteRecord
+   * @param {Object|null} constructionReportRecord
    */
-  async function openKarteModalByRecord(
-    record
+  function openKarteModalByRecord(
+    karteRecord,
+    constructionReportRecord
   ) {
     closeKarteModal();
 
     var html =
-      buildKarteHtmlForModal(record);
+      buildKarteHtmlForModal({
+        karteRecord:
+          karteRecord,
+
+        constructionReportRecord:
+          constructionReportRecord
+      });
 
     var overlay =
       document.createElement('div');
 
-    overlay.id = MODAL_ID;
+    overlay.id =
+      MODAL_ID;
+
     overlay.className =
       'karte-list-modal-overlay';
 
@@ -412,6 +517,7 @@
       '<div class="karte-list-modal">' +
 
         '<div class="karte-list-modal-header">' +
+
           '<button ' +
             'type="button" ' +
             'class="karte-list-modal-close" ' +
@@ -419,6 +525,7 @@
           '>' +
             '×' +
           '</button>' +
+
         '</div>' +
 
         '<div class="karte-list-modal-body">' +
@@ -427,17 +534,21 @@
 
       '</div>';
 
-    document.body.appendChild(overlay);
+    document.body.appendChild(
+      overlay
+    );
 
-    bindModalCloseEvents(overlay);
+    bindModalCloseEvents(
+      overlay
+    );
 
     /**
-     * モーダル内の3つの青いアイコンへ
-     * 工事報告294の詳細URLを設定
+     * モーダル内の青いアイコンに
+     * 工事報告294のリンクを設定
      */
-    await setupConstructionReportLinks(
+    setupConstructionReportLinks(
       overlay,
-      record
+      constructionReportRecord
     );
   }
 
@@ -450,7 +561,9 @@
     var overlay =
       document.createElement('div');
 
-    overlay.id = MODAL_ID;
+    overlay.id =
+      MODAL_ID;
+
     overlay.className =
       'karte-list-modal-overlay';
 
@@ -458,6 +571,7 @@
       '<div class="karte-list-modal">' +
 
         '<div class="karte-list-modal-header">' +
+
           '<button ' +
             'type="button" ' +
             'class="karte-list-modal-close" ' +
@@ -465,19 +579,26 @@
           '>' +
             '×' +
           '</button>' +
+
         '</div>' +
 
         '<div class="karte-list-modal-body">' +
+
           '<div class="karte-render-loading">' +
             'カルテを読み込み中です...' +
           '</div>' +
+
         '</div>' +
 
       '</div>';
 
-    document.body.appendChild(overlay);
+    document.body.appendChild(
+      overlay
+    );
 
-    bindModalCloseEvents(overlay);
+    bindModalCloseEvents(
+      overlay
+    );
   }
 
   /**
@@ -491,7 +612,9 @@
     var overlay =
       document.createElement('div');
 
-    overlay.id = MODAL_ID;
+    overlay.id =
+      MODAL_ID;
+
     overlay.className =
       'karte-list-modal-overlay';
 
@@ -499,6 +622,7 @@
       '<div class="karte-list-modal">' +
 
         '<div class="karte-list-modal-header">' +
+
           '<button ' +
             'type="button" ' +
             'class="karte-list-modal-close" ' +
@@ -506,19 +630,26 @@
           '>' +
             '×' +
           '</button>' +
+
         '</div>' +
 
         '<div class="karte-list-modal-body">' +
+
           '<div class="karte-render-error">' +
             escapeHtml(message) +
           '</div>' +
+
         '</div>' +
 
       '</div>';
 
-    document.body.appendChild(overlay);
+    document.body.appendChild(
+      overlay
+    );
 
-    bindModalCloseEvents(overlay);
+    bindModalCloseEvents(
+      overlay
+    );
   }
 
   /**
@@ -526,7 +657,9 @@
    */
   function closeKarteModal() {
     var current =
-      document.getElementById(MODAL_ID);
+      document.getElementById(
+        MODAL_ID
+      );
 
     if (current) {
       current.remove();
@@ -534,7 +667,7 @@
   }
 
   /**
-   * モーダル閉じるイベント
+   * モーダルを閉じるイベント
    *
    * @param {Element} overlay
    */
@@ -556,8 +689,11 @@
      */
     overlay.addEventListener(
       'click',
+
       function (event) {
-        if (event.target === overlay) {
+        if (
+          event.target === overlay
+        ) {
           closeKarteModal();
         }
       }
@@ -567,139 +703,80 @@
   /**
    * 青いアイコンへ工事報告リンクを設定
    *
-   * 請求先・営業報告・工事報告の3つとも、
-   * 同じ工事報告294の詳細レコードへ遷移する。
-   *
    * @param {Element} overlay
-   * @param {Object} karteRecord
+   * @param {Object|null} constructionReportRecord
    */
-  async function setupConstructionReportLinks(
+  function setupConstructionReportLinks(
     overlay,
-    karteRecord
+    constructionReportRecord
   ) {
-    var links = overlay.querySelectorAll(
-      '.js-construction-report-link'
-    );
+    var links =
+      overlay.querySelectorAll(
+        '.js-construction-report-link'
+      );
 
     if (!links.length) {
       console.warn(
         '[karte-list-modal] ' +
         '.js-construction-report-link が見つかりません。'
       );
+
       return;
     }
 
-    disableConstructionReportLinks(
+    /**
+     * 工事報告レコードがない場合
+     */
+    if (!constructionReportRecord) {
+      disableConstructionReportLinks(
+        links,
+        '対応する工事報告レコードが見つかりません'
+      );
+
+      return;
+    }
+
+    var constructionReportRecordId =
+      getRecordId(
+        constructionReportRecord
+      );
+
+    if (!constructionReportRecordId) {
+      disableConstructionReportLinks(
+        links,
+        '工事報告のレコードIDを取得できません'
+      );
+
+      return;
+    }
+
+    var detailUrl =
+      location.origin +
+      '/k/' +
+      CONSTRUCTION_REPORT_APP_ID +
+      '/show#record=' +
+      encodeURIComponent(
+        constructionReportRecordId
+      );
+
+    enableConstructionReportLinks(
       links,
-      '工事報告を確認中です'
+      detailUrl
     );
 
-    var constructionId = getFieldValue(
-      karteRecord,
-      CONSTRUCTION_ID_FIELD_CODE
+    console.log(
+      '[karte-list-modal] 工事報告リンク設定完了:',
+      {
+        recordId:
+          constructionReportRecordId,
+
+        url:
+          detailUrl,
+
+        linkCount:
+          links.length
+      }
     );
-
-    if (!constructionId) {
-      console.error(
-        '[karte-list-modal] ' +
-        'カルテレコードに工事IDがありません。',
-        karteRecord
-      );
-
-      disableConstructionReportLinks(
-        links,
-        'カルテに工事IDが登録されていません'
-      );
-
-      return;
-    }
-
-    try {
-      var constructionReportRecord =
-        await getConstructionReportRecordByConstructionId(
-          constructionId
-        );
-
-      if (!constructionReportRecord) {
-        console.error(
-          '[karte-list-modal] ' +
-          '対応する工事報告レコードが見つかりません。',
-          {
-            constructionId:
-              constructionId,
-            appId:
-              CONSTRUCTION_REPORT_APP_ID
-          }
-        );
-
-        disableConstructionReportLinks(
-          links,
-          '対応する工事報告レコードが見つかりません'
-        );
-
-        return;
-      }
-
-      var constructionReportRecordId =
-        getRecordId(
-          constructionReportRecord
-        );
-
-      if (!constructionReportRecordId) {
-        console.error(
-          '[karte-list-modal] ' +
-          '工事報告のレコードIDを取得できません。',
-          constructionReportRecord
-        );
-
-        disableConstructionReportLinks(
-          links,
-          '工事報告のレコードIDを取得できません'
-        );
-
-        return;
-      }
-
-      var detailUrl =
-        location.origin +
-        '/k/' +
-        CONSTRUCTION_REPORT_APP_ID +
-        '/show#record=' +
-        encodeURIComponent(
-          constructionReportRecordId
-        );
-
-      enableConstructionReportLinks(
-        links,
-        detailUrl
-      );
-
-      console.log(
-        '[karte-list-modal] ' +
-        '工事報告リンク設定完了:',
-        {
-          constructionId:
-            constructionId,
-          recordId:
-            constructionReportRecordId,
-          url:
-            detailUrl,
-          linkCount:
-            links.length
-        }
-      );
-    } catch (error) {
-      console.error(
-        '[karte-list-modal] ' +
-        '工事報告リンク設定エラー:',
-        error
-      );
-
-      disableConstructionReportLinks(
-        links,
-        '工事報告の取得に失敗しました'
-      );
-    }
   }
 
   /**
@@ -716,34 +793,38 @@
         constructionId
       );
 
-    var response = await kintone.api(
-      kintone.api.url(
-        '/k/v1/records.json',
-        true
-      ),
-      'GET',
-      {
-        app:
-          CONSTRUCTION_REPORT_APP_ID,
+    var response =
+      await kintone.api(
+        kintone.api.url(
+          '/k/v1/records.json',
+          true
+        ),
 
-        query:
-          CONSTRUCTION_ID_FIELD_CODE +
-          ' = "' +
-          escapedConstructionId +
-          '" limit 1',
+        'GET',
 
-        fields: [
-          '$id',
-          CONSTRUCTION_ID_FIELD_CODE
-        ]
-      }
+        {
+          app:
+            CONSTRUCTION_REPORT_APP_ID,
+
+          query:
+            CONSTRUCTION_ID_FIELD_CODE +
+            ' = "' +
+            escapedConstructionId +
+            '" limit 1',
+
+          fields:
+            CONSTRUCTION_REPORT_FIELDS
+        }
+      );
+
+    return (
+      response.records[0] ||
+      null
     );
-
-    return response.records[0] || null;
   }
 
   /**
-   * リンクを有効化
+   * 青いアイコンを有効化
    *
    * @param {NodeList|Array} links
    * @param {string} detailUrl
@@ -752,60 +833,102 @@
     links,
     detailUrl
   ) {
-    Array.from(links).forEach(function (link) {
-      link.setAttribute('href', detailUrl);
-      link.setAttribute('target', '_blank');
-      link.setAttribute('rel', 'noopener noreferrer');
-  
+    Array.from(
+      links
+    ).forEach(function (link) {
+      var linkTitle =
+        link.getAttribute(
+          'data-link-title'
+        ) || '';
+
+      /**
+       * 将来、遷移先で対象箇所を
+       * スクロール・強調するための値
+       */
+      var targetUrl =
+        detailUrl +
+        '&karteTarget=' +
+        encodeURIComponent(
+          linkTitle
+        );
+
+      link.setAttribute(
+        'href',
+        targetUrl
+      );
+
+      link.setAttribute(
+        'target',
+        '_blank'
+      );
+
+      link.setAttribute(
+        'rel',
+        'noopener noreferrer'
+      );
+
       link.title =
         '工事報告の詳細を新しいタブで開く';
-  
+
       link.classList.remove(
         'karte-construction-report-link--disabled'
       );
-  
-      link.removeAttribute('aria-disabled');
-  
-      /*
-       * 以前のクリック処理が残っている可能性を避ける。
+
+      link.removeAttribute(
+        'aria-disabled'
+      );
+
+      /**
+       * 以前のクリック処理が残るのを防止
        */
       link.onclick = null;
-  
-      /*
+
+      /**
        * 青いアイコンを押したとき、
-       * 工事報告294の詳細画面を新しいタブで開く。
+       * 工事報告294を新しいタブで開く
        */
       link.addEventListener(
         'click',
+
         function (event) {
           event.preventDefault();
           event.stopPropagation();
           event.stopImmediatePropagation();
-  
+
           console.log(
             '[karte-list-modal] 工事報告リンククリック:',
-            detailUrl
+            {
+              title:
+                linkTitle,
+
+              url:
+                targetUrl
+            }
           );
-  
-          var openedWindow = window.open(
-            detailUrl,
-            '_blank'
-          );
-  
-          /*
-           * ブラウザで新規タブがブロックされた場合の予備処理。
+
+          var openedWindow =
+            window.open(
+              targetUrl,
+              '_blank'
+            );
+
+          /**
+           * ポップアップブロック時
            */
           if (!openedWindow) {
             console.warn(
               '[karte-list-modal] 新しいタブがブロックされました。'
             );
-  
-            location.href = detailUrl;
+
+            location.href =
+              targetUrl;
+
             return;
           }
-  
+
           try {
-            openedWindow.opener = null;
+            openedWindow.opener =
+              null;
           } catch (error) {
             console.warn(
               '[karte-list-modal] opener設定を変更できませんでした。',
@@ -813,13 +936,14 @@
             );
           }
         },
+
         true
       );
     });
   }
 
   /**
-   * リンクを無効化
+   * 青いアイコンを無効化
    *
    * @param {NodeList|Array} links
    * @param {string} message
@@ -828,51 +952,63 @@
     links,
     message
   ) {
-    Array.from(links).forEach(
-      function (link) {
-        link.removeAttribute('href');
-        link.removeAttribute('target');
-        link.removeAttribute('rel');
+    Array.from(
+      links
+    ).forEach(function (link) {
+      link.removeAttribute(
+        'href'
+      );
 
-        link.title = message;
+      link.removeAttribute(
+        'target'
+      );
 
-        link.setAttribute(
-          'aria-disabled',
-          'true'
-        );
+      link.removeAttribute(
+        'rel'
+      );
 
-        link.classList.add(
-          'karte-construction-report-link--disabled'
-        );
-      }
-    );
+      link.title =
+        message;
+
+      link.setAttribute(
+        'aria-disabled',
+        'true'
+      );
+
+      link.classList.add(
+        'karte-construction-report-link--disabled'
+      );
+    });
   }
 
   /**
    * カルテHTML生成
    *
-   * @param {Object} record
+   * @param {Object} data
    * @returns {string}
    */
-  function buildKarteHtmlForModal(record) {
+  function buildKarteHtmlForModal(data) {
     if (
       window.KarteDetailRenderer &&
       typeof window.KarteDetailRenderer.render ===
         'function'
     ) {
       return window.KarteDetailRenderer.render(
-        record
+        data
       );
     }
 
     return (
       '<div class="karte-render-error">' +
+
         '<p>' +
           'カルテHTML生成関数が見つかりません。' +
         '</p>' +
+
         '<p>' +
           'pc-detail.js が先に読み込まれているか確認してください。' +
         '</p>' +
+
       '</div>'
     );
   }
@@ -909,8 +1045,14 @@
    */
   function escapeKintoneQueryValue(value) {
     return String(value)
-      .replace(/\\/g, '\\\\')
-      .replace(/"/g, '\\"');
+      .replace(
+        /\\/g,
+        '\\\\'
+      )
+      .replace(
+        /"/g,
+        '\\"'
+      );
   }
 
   /**
@@ -921,7 +1063,9 @@
    */
   function escapeHtml(value) {
     return String(
-      value == null ? '' : value
+      value == null
+        ? ''
+        : value
     )
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')

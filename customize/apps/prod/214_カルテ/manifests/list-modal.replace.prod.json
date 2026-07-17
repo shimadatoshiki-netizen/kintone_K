@@ -1,0 +1,18 @@
+{
+  "appId": 214,
+  "appName": "カルテ",
+  "appDir": "214_カルテ",
+  "env": "prod",
+  "target": "list-modal-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-list.js",
+    "src/pc-detail.js",
+    "src/pc-list-modal.js"
+  ],
+  "addDesktopCssFromSrc": [
+    "src/pc-detail.css",
+    "src/pc-list-modal.css"
+  ]
+}

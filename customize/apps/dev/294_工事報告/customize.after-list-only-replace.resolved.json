@@ -6,7 +6,7 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "202604280211322D21E4A49291449F9313A22D64E7BBAD270",
+          "fileKey": "202607160827467BC65897AC924BFFAE47232781070528096",
           "name": "pc-main.js",
           "contentType": "application/octet-stream",
           "size": "39926"
@@ -15,21 +15,31 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "20260428045553B358C3B7C0BA4C429869765C266C337F116",
+          "fileKey": "20260717143757916285AB53C84B4DA93A26AC0E325186329",
           "name": "pc-detail.js",
           "contentType": "application/octet-stream",
-          "size": "15500"
+          "size": "22221"
         }
       },
       {
         "type": "FILE",
         "name": "pc-list.js",
         "file": {
-          "fileKey": "6e888a33-fba8-4085-841b-cbdf64ef0065"
+          "fileKey": "50c565bd-cbf1-465b-813c-2a09fab1e81e"
         }
       }
     ],
-    "css": []
+    "css": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202607171437579E23DCE04A14422BA0CA31AB717FA563019",
+          "name": "pc-detail-karte-jump.css",
+          "contentType": "application/octet-stream",
+          "size": "189"
+        }
+      }
+    ]
   },
   "mobile": {
     "js": [],
