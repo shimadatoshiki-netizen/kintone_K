@@ -11,7 +11,11 @@
    */
 
   window.__karteDetailVersion =
-    'karte-detail-prod214-workreport-gross-2026-07-17-v4';
+    'karte-detail-prod214-workreport-gross-2026-07-21-v7';
+
+  /** プレースホルダ表示ブロック用の注記 */
+  var PLACEHOLDER_IMAGE_NOTE =
+    '※現状、対象のデータ参照先が未定義（フィールド値がない）のため要確認';
 
   /**
    * カルテ青アイコン → 遷移先アプリの karteTarget キー
@@ -103,7 +107,10 @@
     images: {
       floorplan: '間取図',
       siteMap: '現場地図'
-    }
+    },
+
+    /** 特記事項（工事報告97） */
+    specialNotes: '特記事項等'
   };
 
   /**
@@ -472,6 +479,46 @@
   }
 
   /**
+   * 特記事項ブロックを生成
+   * 工事報告97の「特記事項等」を表示
+   *
+   * @param {Object|null} record
+   * @returns {string}
+   */
+  function renderSpecialNotes(record) {
+    if (!record) {
+      return (
+        '<p class="placeholder-text">' +
+          '未登録' +
+        '</p>'
+      );
+    }
+
+    var notes =
+      getFieldValue(
+        record,
+        FIELD_CODES.specialNotes
+      );
+
+    if (!notes) {
+      return (
+        '<p class="placeholder-text">' +
+          '未登録' +
+        '</p>'
+      );
+    }
+
+    return (
+      '<p class="notes-text">' +
+        escapeHtml(notes).replace(
+          /\r?\n/g,
+          '<br>'
+        ) +
+      '</p>'
+    );
+  }
+
+  /**
    * 郵送先ブロックを生成
    * 工事報告97の「文字列__複数行__1」を表示
    * 入力がなければプレースホルダを表示
@@ -765,6 +812,10 @@
 
           'block-body--sales-report',
 
+          true,
+
+          PLACEHOLDER_IMAGE_NOTE,
+
           true
         ) +
 
@@ -777,6 +828,10 @@
           '</p>',
 
           'block-body--construction-report',
+
+          true,
+
+          PLACEHOLDER_IMAGE_NOTE,
 
           true
         ) +
@@ -1568,7 +1623,9 @@
 
           true,
 
-          '※MAX3回分ほど'
+          PLACEHOLDER_IMAGE_NOTE,
+
+          true
         ) +
 
         renderBlock(
@@ -1610,7 +1667,9 @@
 
           true,
 
-          '※常に最新3回分'
+          PLACEHOLDER_IMAGE_NOTE,
+
+          true
         ) +
 
         renderBlock(
@@ -1632,11 +1691,9 @@
         renderBlock(
           '特記事項',
 
-          '<p class="placeholder-text">' +
-            '駐車スペース2台分あり。' +
-            '施工時は北側出入口を使用。' +
-            'ペット（犬）あり—事前連絡要。' +
-          '</p>',
+          renderSpecialNotes(
+            constructionReportRecord
+          ),
 
           'block-body--notes',
 
@@ -1655,6 +1712,7 @@
    * @param {string} bodyClass
    * @param {boolean|string} linkKind true/'construction' → 工事報告97, 'inspection' → 点検123, 'estimate' → 見積141
    * @param {string} [titleNote] タイトル右の注記
+   * @param {boolean} [isWarningNote] 注記を警告色（赤）で表示
    * @returns {string}
    */
   function renderBlock(
@@ -1662,7 +1720,8 @@
     bodyHtml,
     bodyClass,
     linkKind,
-    titleNote
+    titleNote,
+    isWarningNote
   ) {
     var bodyClasses =
       'block-body' +
@@ -1692,7 +1751,9 @@
 
     var titleNoteHtml = titleNote
       ? (
-          '<span class="block-title-note">' +
+          '<span class="block-title-note' +
+            (isWarningNote ? ' block-title-note--warning' : '') +
+          '">' +
             escapeHtml(titleNote) +
           '</span>'
         )
@@ -1707,9 +1768,9 @@
             escapeHtml(title) +
           '</span>' +
 
-          linkHtml +
-
           titleNoteHtml +
+
+          linkHtml +
 
         '</div>' +
 

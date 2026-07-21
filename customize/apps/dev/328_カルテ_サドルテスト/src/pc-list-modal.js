@@ -63,6 +63,7 @@
     'ルックアップ_27',
     '間取図',
     '現場地図',
+    '特記事項等',
     '計算_25',
     '数値_28',
     '数値_29',
@@ -76,7 +77,7 @@
     'ベイトシステム代計算_T2'
   ];
 
-  window.__karteListModalVersion = 'karte-list-modal-workreport-gross-2026-07-17-v22';
+  window.__karteListModalVersion = 'karte-list-modal-workreport-gross-2026-07-21-v23';
 
   /**
    * 旧HTML（data-karte-target なし）向けフォールバック

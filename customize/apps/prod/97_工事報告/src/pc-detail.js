@@ -389,7 +389,7 @@
 (function () {
   'use strict';
 
-  window.__karteJumpVersion = 'karte-jump-97-2026-07-17-v2';
+  window.__karteJumpVersion = 'karte-jump-97-2026-07-21-v3';
 
   var KARTE_JUMP_STORAGE_KEY = 'karteJumpTarget';
   var jumpCompleted = false;
@@ -414,7 +414,7 @@
     constructionHistory: '工事開始日_js',
     monitoring: '保証テーブル_js',
     siteMap: '現場地図',
-    specialNotes: '文字列__複数行__0'
+    specialNotes: '特記事項等'
   };
 
   var RETRY_DELAYS_MS = [300, 600, 1000, 1500, 2200];
