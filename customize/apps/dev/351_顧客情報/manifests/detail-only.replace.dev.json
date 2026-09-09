@@ -1,0 +1,11 @@
+{
+  "appId": 351,
+  "appName": "顧客情報",
+  "appDir": "351_顧客情報",
+  "env": "dev",
+  "target": "detail-only-replace",
+  "removeDesktopJsByName": ["pc-detail.js"],
+  "removeDesktopCssByName": ["pc-detail.css"],
+  "addDesktopJsFromSrc": ["src/pc-detail.js"],
+  "addDesktopCssFromSrc": ["src/pc-detail.css"]
+}

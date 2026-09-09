@@ -1,0 +1,20 @@
+{
+  "app": 347,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "name": "pc-main.js",
+        "file": {
+          "fileKey": "45ce7a79-f803-4c1c-a8be-177c555be990"
+        }
+      }
+    ],
+    "css": []
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

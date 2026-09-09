@@ -1,0 +1,37 @@
+{
+  "app": 290,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260421034422686865A72EAA4E1A8957C9BFD2D1F143300",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "1833"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.js",
+        "file": {
+          "fileKey": "e42fa3ff-3a32-463b-80dd-abb956cba36e"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "name": "pc-detail.css",
+        "file": {
+          "fileKey": "41a0baf9-6478-463b-a3fb-239c382b6b5f"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

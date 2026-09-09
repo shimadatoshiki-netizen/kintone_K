@@ -77,7 +77,10 @@
     'ベイトシステム代計算_T2'
   ];
 
-  window.__karteListModalVersion = 'karte-list-modal-workreport-gross-2026-07-21-v23';
+  window.__karteListModalVersion = 'karte-list-modal-responsive-stack-2026-07-22-v24';
+
+  /** この幅以下で縦積みレスポンシブ表示（デスクトップ4列は変更しない） */
+  var RESPONSIVE_MAX_WIDTH = 900;
 
   /**
    * 旧HTML（data-karte-target なし）向けフォールバック
@@ -124,6 +127,7 @@
       event.target.closest('.js-inspection-link') ||
       event.target.closest('.js-estimate-link') ||
       event.target.closest('.js-karte-image-zoom') ||
+      event.target.closest('.js-karte-stack-jump') ||
       event.target.closest('.karte-image-lightbox')
     )) return;
 
@@ -239,6 +243,7 @@
     setupInspectionLinks(overlay, inspectionRecords || []);
     setupEstimateLinks(overlay, estimateRecord || null);
     setupImageZoom(overlay);
+    setupStackJumpNav(overlay);
     bindModalFitEvents(overlay);
     hydrateKarteImages(overlay);
   }
@@ -508,7 +513,59 @@
   }
 
   /**
+   * 狭い画面では縦積みスクロール、広い画面では従来の scale フィット
+   *
+   * @param {HTMLElement} overlay
+   * @returns {boolean}
+   */
+  function syncResponsiveMode(overlay) {
+    var narrow =
+      window.innerWidth <= RESPONSIVE_MAX_WIDTH ||
+      (
+        window.matchMedia &&
+        window.matchMedia('(max-width: ' + RESPONSIVE_MAX_WIDTH + 'px)').matches
+      );
+    overlay.classList.toggle('karte-list-modal--responsive', narrow);
+    return narrow;
+  }
+
+  /**
+   * レスポンシブ時のページ内ジャンプ
+   *
+   * @param {HTMLElement} overlay
+   */
+  function setupStackJumpNav(overlay) {
+    overlay.addEventListener('click', function (event) {
+      var button =
+        event.target &&
+        event.target.closest &&
+        event.target.closest('.js-karte-stack-jump');
+      if (!button) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      var targetId = button.getAttribute('data-karte-stack-target');
+      if (!targetId) return;
+
+      var target = overlay.querySelector('#' + targetId);
+      var viewport = overlay.querySelector('.karte-fit-viewport');
+      if (!target || !viewport) return;
+
+      if (typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      } else {
+        viewport.scrollTop = Math.max(0, target.offsetTop - 8);
+      }
+    });
+  }
+
+  /**
    * カルテHTMLをモーダル表示領域に収まるよう scale する
+   * （レスポンシブ縦積み時は scale せずスクロール表示）
    *
    * @param {HTMLElement} overlay
    */
@@ -527,6 +584,11 @@
       content.style.transform = 'none';
       content.style.marginLeft = '0';
       content.style.marginTop = '0';
+
+      if (syncResponsiveMode(overlay)) {
+        content.style.transformOrigin = 'top left';
+        return;
+      }
 
       var availW = viewport.clientWidth;
       var availH = viewport.clientHeight;

@@ -7,6 +7,11 @@ git commit -m "アプリ名: list/detail/main統合"
 
 ■ 2. 反映
 
+汎用（中身は prepare → apply を順実行）:
+node scripts/deploy-customize.mjs --env=dev --app=294 --list
+node scripts/deploy-customize.mjs --env=dev --app=294 --targets=main-only
+npm run deploy:294:dev
+
 /全体
 npm run deploy:all:dev
 

@@ -73,6 +73,17 @@
   max-width: none;
 }
 
+/* レスポンシブ縦積み時は scale せずスクロール */
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  contain: none;
+}
+
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport > * {
+  will-change: auto;
+}
+
 /**
  * ブロックタイトル内の青いアイコン
  */

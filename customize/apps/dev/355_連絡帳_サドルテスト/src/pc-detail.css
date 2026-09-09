@@ -1,0 +1,188 @@
+.js-karte-lookup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px 16px;
+  box-sizing: border-box;
+}
+
+.js-karte-lookup-dialog {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: #333;
+}
+
+.js-karte-lookup-header {
+  padding: 16px 20px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.js-karte-lookup-body {
+  padding: 8px 20px 16px;
+}
+
+.js-karte-lookup-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.js-karte-lookup-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.js-karte-lookup-select,
+.js-karte-lookup-input {
+  height: 32px;
+  border: 1px solid #e3e7e8;
+  border-radius: 4px;
+  padding: 0 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.js-karte-lookup-select {
+  min-width: 120px;
+  background: #fff;
+}
+
+.js-karte-lookup-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.js-karte-lookup-logic {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 8px;
+  font-size: 13px;
+}
+
+.js-karte-lookup-clear {
+  display: inline-block;
+  margin: 4px 0 12px;
+  color: #3498db;
+  cursor: pointer;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.js-karte-lookup-clear:hover {
+  text-decoration: underline;
+}
+
+.js-karte-lookup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.js-karte-lookup-btn {
+  min-width: 88px;
+  height: 36px;
+  border-radius: 4px;
+  border: 1px solid #e3e7e8;
+  background: #fff;
+  color: #3498db;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.js-karte-lookup-btn-primary {
+  background: #3498db;
+  border-color: #3498db;
+  color: #fff;
+}
+
+.js-karte-lookup-status {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #666;
+}
+
+.js-karte-lookup-table-wrap {
+  margin-top: 12px;
+  overflow: auto;
+  max-height: 320px;
+  border: 1px solid #e3e7e8;
+}
+
+.js-karte-lookup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.js-karte-lookup-table th,
+.js-karte-lookup-table td {
+  border-bottom: 1px solid #e3e7e8;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  white-space: pre-wrap;
+}
+
+.js-karte-lookup-table th {
+  background: #f7f9fa;
+  position: sticky;
+  top: 0;
+}
+
+.js-karte-lookup-table tbody tr {
+  cursor: pointer;
+}
+
+.js-karte-lookup-table tbody tr:hover {
+  background: #eaf4fb;
+}
+
+.js-karte-lookup-table td:first-child {
+  white-space: nowrap;
+}
+
+.js-karte-open-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  margin-left: 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #3498db;
+  cursor: pointer;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+
+.js-karte-open-icon:hover {
+  background: #eaf4fb;
+}
+
+td.lookup-cell-gaia .line-cell-gaia,
+td[class*="value-5527159"] .line-cell-gaia {
+  display: flex;
+  align-items: center;
+}
+
+.karte-list-modal-overlay {
+  z-index: 2147483000 !important;
+}

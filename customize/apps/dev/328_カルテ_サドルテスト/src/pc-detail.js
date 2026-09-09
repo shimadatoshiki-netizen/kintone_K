@@ -11,11 +11,33 @@
    */
 
   window.__karteDetailVersion =
-    'karte-detail-workreport-gross-2026-07-21-v33';
+    'karte-detail-responsive-stack-2026-07-22-v34';
 
   /** プレースホルダ表示ブロック用の注記 */
   var PLACEHOLDER_IMAGE_NOTE =
     '※現状、対象のデータ参照先が未定義（フィールド値がない）のため要確認';
+
+  /**
+   * レスポンシブ縦積み時の表示順（デスクトップ4列レイアウトには影響しない）
+   */
+  var STACK_ORDER_BY_TITLE = {
+    '請求先': 3,
+    '工事先': 4,
+    '郵送先': 5,
+    '施工明細': 8,
+    '受注金額': 9,
+    '粗利計算': 10,
+    'コミッション・紹介・保証情報': 11,
+    '営業報告': 12,
+    '工事報告': 13,
+    '各工程の作業者': 14,
+    '間取図': 15,
+    '施工履歴': 16,
+    '点検状況': 17,
+    'モニタリング状況': 18,
+    '現場地図': 19,
+    '特記事項': 20
+  };
 
   /**
    * カルテ青アイコン → 遷移先アプリの karteTarget キー
@@ -137,6 +159,7 @@
 
     return (
       '<div class="karte-dashboard-wrap">' +
+        renderStackJumpNav() +
         '<div class="karte-layout">' +
           renderColumnLeft(
             karteRecord,
@@ -158,6 +181,25 @@
           ) +
         '</div>' +
       '</div>'
+    );
+  }
+
+  /**
+   * レスポンシブ専用: 主要項目へのページ内ジャンプ
+   * （デスクトップでは CSS で非表示）
+   *
+   * @returns {string}
+   */
+  function renderStackJumpNav() {
+    return (
+      '<nav class="karte-stack-jump" data-karte-stack="1" aria-label="主要項目へページ内ジャンプ">' +
+        '<div class="karte-stack-jump-title">主要項目へページ内ジャンプ</div>' +
+        '<div class="karte-stack-jump-buttons">' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-code">請求コード</button>' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-dates">締日・着日・支払日</button>' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-status">ステータス</button>' +
+        '</div>' +
+      '</nav>'
     );
   }
 
@@ -297,13 +339,13 @@
    */
   function renderBillingStatusGrid() {
     return (
-      '<div class="karte-info-strip karte-info-strip--5col">' +
+      '<div class="karte-info-strip karte-info-strip--5col" data-karte-stack="2" id="karte-stack-billing-strip">' +
         '<div class="karte-info-strip-row karte-info-strip-row--title">' +
-          '<div class="karte-info-strip-cell">請求コード</div>' +
-          '<div class="karte-info-strip-cell">締日</div>' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-code">請求コード</div>' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-dates">締日</div>' +
           '<div class="karte-info-strip-cell">着日</div>' +
           '<div class="karte-info-strip-cell">支払日</div>' +
-          '<div class="karte-info-strip-cell">ステータス</div>' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-status">ステータス</div>' +
         '</div>' +
         '<div class="karte-info-strip-row karte-info-strip-row--value">' +
           '<div class="karte-info-strip-cell">' +
@@ -328,7 +370,7 @@
 
   function renderConstructionDateStrip() {
     return (
-      '<div class="karte-info-strip karte-info-strip--2col">' +
+      '<div class="karte-info-strip karte-info-strip--2col" data-karte-stack="7" id="karte-stack-construction-dates">' +
         '<div class="karte-info-strip-row karte-info-strip-row--title">' +
           '<div class="karte-info-strip-cell">着工日</div>' +
           '<div class="karte-info-strip-cell">完了日</div>' +
@@ -353,7 +395,7 @@
    */
   function renderSalesOrderStrip() {
     return (
-      '<div class="karte-info-strip karte-info-strip--2col">' +
+      '<div class="karte-info-strip karte-info-strip--2col" data-karte-stack="6" id="karte-stack-sales-order">' +
         '<div class="karte-info-strip-row karte-info-strip-row--title">' +
           '<div class="karte-info-strip-cell">担当営業</div>' +
           '<div class="karte-info-strip-cell">受注日</div>' +
@@ -1601,23 +1643,7 @@
         renderBlock(
           '施工履歴',
 
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '2024/03' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              'しろあり防除（新築時）' +
-            '</span>' +
-          '</div>' +
-
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '2026/03' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              '5年点検・追加処理' +
-            '</span>' +
-          '</div>',
+          renderMiniRow('施工完了日', ''),
 
           'block-body--history',
 
@@ -1759,8 +1785,24 @@
         )
       : '';
 
+    var stackOrder = STACK_ORDER_BY_TITLE[title];
+    var stackAttr =
+      stackOrder
+        ? ' data-karte-stack="' + stackOrder + '"'
+        : '';
+    var karteTarget = KARTE_TARGET_BY_TITLE[title] || '';
+    var stackIdAttr =
+      karteTarget
+        ? ' id="karte-stack-' + escapeHtml(karteTarget) + '"'
+        : '';
+
     return (
-      '<section class="' + sectionClass + '">' +
+      '<section class="' +
+        sectionClass +
+        '"' +
+        stackAttr +
+        stackIdAttr +
+      '>' +
 
         '<div class="block-title">' +
 

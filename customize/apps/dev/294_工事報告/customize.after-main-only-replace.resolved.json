@@ -6,7 +6,7 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "202607210037366027E9CD35C14D2C942C9104D339FCC1165",
+          "fileKey": "20260823060138F3CBF98CE20444BEA3ED0DE9C897D9E5142",
           "name": "pc-detail.js",
           "contentType": "application/octet-stream",
           "size": "22213"
@@ -15,7 +15,7 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "202607210037448EB3144A419C4214AB99D67B0AB8C514104",
+          "fileKey": "202608230601481EE0D3E20BE947AF8AE4CE1C3BCE7008094",
           "name": "pc-list.js",
           "contentType": "application/octet-stream",
           "size": "18182"
@@ -25,7 +25,7 @@
         "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "aa82e46b-65ab-4e3c-862a-95820a318bf8"
+          "fileKey": "311dc876-8867-485b-b2ca-f0f54a071b4d"
         }
       }
     ],
@@ -33,7 +33,7 @@
       {
         "type": "FILE",
         "file": {
-          "fileKey": "20260721003736EEB06EED96E64039816E82F2472CFB8F103",
+          "fileKey": "202608230601385A78625C80C94DABA00A991FB2058974023",
           "name": "pc-detail-karte-jump.css",
           "contentType": "application/octet-stream",
           "size": "189"

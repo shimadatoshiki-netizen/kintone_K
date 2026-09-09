@@ -1,0 +1,17 @@
+/* 点検・アフター情報: 見出し固定 + データ行はスクロール */
+.js-aftercare-ref-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-width: 100%;
+}
+
+.js-aftercare-ref-scroll table {
+  margin: 0;
+}
+
+.js-aftercare-ref-scroll thead th,
+.js-aftercare-ref-scroll thead td {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}

@@ -1,0 +1,13 @@
+{
+  "appId": 89,
+  "appName": "担当者マスタ",
+  "appDir": "89_担当者マスタ",
+  "env": "prod",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

@@ -1,0 +1,238 @@
+.survey-paper-wrap {
+  max-width: 920px;
+  margin: 0 auto 16px;
+  padding: 12px 16px 20px;
+  background: #fff;
+  border: 1px solid #111;
+  color: #111;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.survey-paper-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  margin: 8px 0 10px;
+}
+
+.survey-paper-date {
+  text-align: right;
+  margin: 0 8px 18px;
+  font-size: 14px;
+}
+.survey-paper-date input[type="date"] {
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  font-size: 14px;
+}
+
+.survey-paper-customer {
+  margin: 0 8px 14px;
+}
+.survey-paper-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.survey-paper-line .lbl {
+  flex: 0 0 3.2em;
+  letter-spacing: 0.4em;
+}
+.survey-paper-line input,
+.survey-paper-line textarea {
+  flex: 1;
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+}
+.survey-paper-line textarea {
+  border-bottom: 1px dotted #333;
+  min-height: 2.4em;
+  resize: vertical;
+}
+.survey-paper-honor {
+  flex: 0 0 1.5em;
+}
+
+.survey-paper-mid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  min-height: 320px;
+  border: 1px solid #111;
+}
+.survey-paper-floor {
+  border-right: 1px solid #111;
+  min-height: 320px;
+  position: relative;
+  padding: 8px;
+}
+.survey-paper-floor-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  color: #888;
+  pointer-events: none;
+  z-index: 0;
+}
+.survey-paper-floor.has-file .survey-paper-floor-label {
+  display: none;
+}
+.survey-paper-right {
+  display: flex;
+  flex-direction: column;
+}
+.survey-paper-box {
+  padding: 8px 10px;
+}
+.survey-paper-box + .survey-paper-box {
+  border-top: 1px solid #111;
+}
+.survey-paper-box h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  text-align: center;
+  letter-spacing: 0.2em;
+}
+.survey-paper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.survey-paper-row .k {
+  width: 3.2em;
+  flex-shrink: 0;
+}
+.survey-paper-situation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.survey-paper-situation textarea {
+  width: 100%;
+  min-height: 150px;
+  border: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  background: transparent;
+}
+
+.survey-phrase-ui {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+}
+.survey-phrase-ui select,
+.survey-phrase-ui input,
+.survey-phrase-ui button {
+  height: 26px;
+}
+.survey-phrase-ui select {
+  min-width: 160px;
+  flex: 1;
+}
+
+.survey-paper-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  border: 1px solid #111;
+  border-top: none;
+}
+.survey-paper-grid > div {
+  padding: 6px 10px;
+}
+.survey-paper-grid .left-col {
+  border-right: 1px solid #111;
+}
+.survey-paper-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  border-bottom: 1px dotted #ccc;
+  padding: 4px 0;
+}
+.survey-paper-item .k {
+  width: 5.5em;
+  flex-shrink: 0;
+  letter-spacing: 0.12em;
+}
+.survey-paper-item input[type="text"],
+.survey-paper-item input[type="number"],
+.survey-paper-item select {
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  min-width: 4em;
+  font-family: inherit;
+}
+.survey-paper-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.survey-paper-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 18px;
+  padding: 0 8px;
+}
+.survey-paper-company {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.survey-paper-staff {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.survey-paper-staff input {
+  border: none;
+  border-bottom: 1px dotted #333;
+  min-width: 8em;
+  background: transparent;
+  font-size: 14px;
+}
+
+.survey-paper-wrap.readonly input,
+.survey-paper-wrap.readonly textarea,
+.survey-paper-wrap.readonly select {
+  pointer-events: none;
+}
+.survey-paper-wrap.readonly .survey-phrase-ui {
+  display: none;
+}
+
+.survey-paper-wrap label.opt {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media print {
+  .survey-phrase-ui {
+    display: none !important;
+  }
+  .survey-paper-wrap {
+    border: 1px solid #000;
+    max-width: none;
+  }
+}

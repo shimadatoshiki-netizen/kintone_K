@@ -1,0 +1,9 @@
+{
+  "appId": 215,
+  "appName": "現地調査",
+  "appDir": "215_現地調査",
+  "env": "prod",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": ["pc-main.js"],
+  "addDesktopJsFromSrc": ["src/pc-main.js"]
+}

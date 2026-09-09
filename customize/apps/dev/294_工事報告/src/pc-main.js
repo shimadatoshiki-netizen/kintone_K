@@ -1030,3 +1030,179 @@
       return event;
     });
   })();
+
+/**
+ * 工事実績テーブル「作業者」選択肢を 302 担当者マスタから自動同期
+ * （CSV取込などで 302 側 JS が動かない場合の保険）
+ */
+(function () {
+  'use strict';
+
+  var WORK_REPORT_APP_ID = Number(kintone.app.getId());
+  var MASTER_APP_ID = 302;
+  var SUBTABLE_CODE = 'テーブル_15';
+  var FIELD_CODE = '作業者_実績';
+  var FIELD_LABEL = '作業者';
+  var MASTER_NAME_FIELD = '文字列__1行_';
+  var syncing = false;
+  var RELOAD_FLAG = 'workerOptionsSyncedReload';
+
+  function fetchAllWorkerNames() {
+    var names = [];
+    var offset = 0;
+    var limit = 500;
+
+    function fetchPage() {
+      return kintone.api(kintone.api.url('/k/v1/records.json', true), 'GET', {
+        app: MASTER_APP_ID,
+        query: 'order by $id asc limit ' + limit + ' offset ' + offset,
+        fields: [MASTER_NAME_FIELD]
+      }).then(function (resp) {
+        var records = resp.records || [];
+        records.forEach(function (rec) {
+          var name = String(
+            (rec[MASTER_NAME_FIELD] && rec[MASTER_NAME_FIELD].value) || ''
+          ).trim();
+          if (name) names.push(name);
+        });
+        if (records.length < limit) return names;
+        offset += limit;
+        return fetchPage();
+      });
+    }
+
+    return fetchPage().then(function () {
+      var seen = {};
+      return names.filter(function (name) {
+        if (seen[name]) return false;
+        seen[name] = true;
+        return true;
+      });
+    });
+  }
+
+  function buildOptions(names) {
+    var options = {};
+    names.forEach(function (name, index) {
+      options[name] = { label: name, index: String(index) };
+    });
+    return options;
+  }
+
+  function optionsEqual(a, b) {
+    var ka = Object.keys(a || {}).sort();
+    var kb = Object.keys(b || {}).sort();
+    if (ka.length !== kb.length) return false;
+    return ka.every(function (key, i) {
+      return key === kb[i];
+    });
+  }
+
+  function waitDeploy() {
+    return new Promise(function (resolve, reject) {
+      var tries = 0;
+      function poll() {
+        tries += 1;
+        kintone.api(kintone.api.url('/k/v1/preview/app/deploy.json', true), 'GET', {
+          apps: [WORK_REPORT_APP_ID]
+        }).then(function (resp) {
+          var status = resp.apps && resp.apps[0] && resp.apps[0].status;
+          if (status === 'SUCCESS') return resolve();
+          if (status === 'FAIL' || status === 'CANCEL') {
+            return reject(new Error('deploy failed: ' + status));
+          }
+          if (tries >= 40) return reject(new Error('deploy timeout'));
+          setTimeout(poll, 1500);
+        }).catch(reject);
+      }
+      poll();
+    });
+  }
+
+  function syncWorkerOptionsFromMaster() {
+    if (syncing) return Promise.resolve({ updated: false });
+    syncing = true;
+
+    return fetchAllWorkerNames()
+      .then(function (names) {
+        if (!names.length) return { updated: false };
+        var nextOptions = buildOptions(names);
+
+        return kintone.api(
+          kintone.api.url('/k/v1/preview/app/form/fields.json', true),
+          'GET',
+          { app: WORK_REPORT_APP_ID }
+        ).then(function (form) {
+          var subtable = form.properties && form.properties[SUBTABLE_CODE];
+          var field = subtable && subtable.fields && subtable.fields[FIELD_CODE];
+          if (!field) return { updated: false };
+          if (optionsEqual(field.options, nextOptions)) return { updated: false };
+
+          var props = {};
+          props[SUBTABLE_CODE] = {
+            type: 'SUBTABLE',
+            code: SUBTABLE_CODE,
+            label: (subtable && subtable.label) || '工事実績',
+            fields: {}
+          };
+          props[SUBTABLE_CODE].fields[FIELD_CODE] = {
+            type: 'MULTI_SELECT',
+            code: FIELD_CODE,
+            label: FIELD_LABEL,
+            noLabel: false,
+            required: false,
+            options: nextOptions,
+            defaultValue: field.defaultValue || []
+          };
+
+          return kintone.api(
+            kintone.api.url('/k/v1/preview/app/form/fields.json', true),
+            'PUT',
+            { app: WORK_REPORT_APP_ID, properties: props }
+          )
+            .then(function () {
+              return kintone.api(
+                kintone.api.url('/k/v1/preview/app/deploy.json', true),
+                'POST',
+                { apps: [{ app: WORK_REPORT_APP_ID }] }
+              );
+            })
+            .then(function () {
+              return waitDeploy();
+            })
+            .then(function () {
+              console.info(
+                '[294] 作業者選択肢を302から同期しました',
+                names.length + '件'
+              );
+              return { updated: true };
+            });
+        });
+      })
+      .catch(function (error) {
+        console.warn('[294] 作業者選択肢の同期に失敗しました', error);
+        return { updated: false };
+      })
+      .then(function (result) {
+        syncing = false;
+        return result;
+      });
+  }
+
+  kintone.events.on(
+    ['app.record.create.show', 'app.record.edit.show'],
+    function (event) {
+      syncWorkerOptionsFromMaster().then(function (result) {
+        if (result && result.updated && !sessionStorage.getItem(RELOAD_FLAG)) {
+          sessionStorage.setItem(RELOAD_FLAG, '1');
+          location.reload();
+          return;
+        }
+        if (!result || !result.updated) {
+          sessionStorage.removeItem(RELOAD_FLAG);
+        }
+      });
+      return event;
+    }
+  );
+})();

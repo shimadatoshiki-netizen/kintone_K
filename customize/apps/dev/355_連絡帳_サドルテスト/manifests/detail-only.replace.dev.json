@@ -1,0 +1,27 @@
+{
+  "appId": 355,
+  "appName": "連絡帳_サドルテスト",
+  "appDir": "355_連絡帳_サドルテスト",
+  "env": "dev",
+  "target": "detail-only-replace",
+  "removeDesktopJsByName": [
+    "karte-detail-renderer.js",
+    "karte-view-modal.js",
+    "pc-detail.js"
+  ],
+  "removeDesktopCssByName": [
+    "karte-detail.css",
+    "karte-list-modal.css",
+    "pc-detail.css"
+  ],
+  "addDesktopJsFromSrc": [
+    "src/karte-detail-renderer.js",
+    "src/karte-view-modal.js",
+    "src/pc-detail.js"
+  ],
+  "addDesktopCssFromSrc": [
+    "src/karte-detail.css",
+    "src/karte-list-modal.css",
+    "src/pc-detail.css"
+  ]
+}

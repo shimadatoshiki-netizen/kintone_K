@@ -33,6 +33,13 @@
     '顧客名',
     '現場場所',
     'コミッション',
+    'コミッション率_js',
+    'コミッション_分割1',
+    'コミッション_担当1',
+    'コミッション_分割2',
+    'コミッション_担当2',
+    'コミッション_分割3',
+    'コミッション_担当3',
     '紹介元',
     '紹介料',
     '入金日',
@@ -42,6 +49,8 @@
     '請求書作成日',
     '書類郵送日_請求',
     '書類郵送日_保証',
+    '紹介料支払日',
+    'コミッション支払日',
     '文字列__複数行__1',
     '_1_工事契約区分',
     '_2_害虫',
@@ -50,17 +59,22 @@
     '_4_建物の構造',
     '階建の場合のみ記入',
     '_5_面積',
-    'ルックアップ_17',
-    'ルックアップ_18',
-    'ルックアップ_19',
-    'ルックアップ_20',
-    'ルックアップ_21',
-    'ルックアップ_22',
-    'ルックアップ_23',
-    'ルックアップ_24',
-    'ルックアップ_25',
-    'ルックアップ_26',
-    'ルックアップ_27',
+    '_6_床高',
+    '_7_築年',
+    '_8_種別',
+    '_9_消毒歴',
+    '他社',
+    '_10_床下',
+    '_11_換気',
+    '_12_カビ',
+    '_13_湿気',
+    '_14_水漏れ',
+    '_15_井戸',
+    '_16_池',
+    '_17_動物',
+    '_18_動物詳細',
+    '_19_ねがらみ',
+    'テーブル_15',
     '間取図',
     '現場地図',
     '特記事項等',
@@ -74,10 +88,16 @@
     '薬剤代計算_T2',
     '保険代計算_T2',
     '車代計算_T2',
-    'ベイトシステム代計算_T2'
+    'ベイトシステム代計算_T2',
+    '付属手当計算_T2'
   ];
 
-  window.__karteListModalVersion = 'karte-list-modal-prod214-workreport-gross-2026-07-21-v8';
+  window.__karteListModalVersion = 'karte-list-modal-pinch-zoom-mobile-prod214-2026-08-28-v4';
+
+  /** この幅以下で縦積みレスポンシブ表示（一覧モーダルでは未使用） */
+  var RESPONSIVE_MAX_WIDTH = 900;
+  var ZOOM_MIN = 0.5;
+  var ZOOM_MAX = 6;
 
   /**
    * 旧HTML（data-karte-target なし）向けフォールバック
@@ -107,6 +127,7 @@
 
   kintone.events.on('app.record.index.show', function (event) {
     latestIndexRecords = event.records || [];
+    maybeOpenKarteFromQuery();
     return event;
   });
 
@@ -124,6 +145,7 @@
       event.target.closest('.js-inspection-link') ||
       event.target.closest('.js-estimate-link') ||
       event.target.closest('.js-karte-image-zoom') ||
+      event.target.closest('.js-karte-stack-jump') ||
       event.target.closest('.karte-image-lightbox')
     )) return;
 
@@ -172,6 +194,23 @@
     });
     var rowIndex = rows.indexOf(row);
     return rowIndex < 0 ? null : (latestIndexRecords[rowIndex] || null);
+  }
+
+
+  function maybeOpenKarteFromQuery() {
+    try {
+      var params = new URLSearchParams(location.search);
+      var recordId = params.get('openKarte');
+      if (!recordId) return;
+      if (window.__karteAutoOpened === recordId) return;
+      window.__karteAutoOpened = recordId;
+      params.delete('openKarte');
+      var nextSearch = params.toString();
+      history.replaceState(null, '', location.pathname + (nextSearch ? '?' + nextSearch : '') + location.hash);
+      openKarteModalByRecordId(recordId);
+    } catch (error) {
+      console.warn('[karte-list-modal] openKarte query failed', error);
+    }
   }
 
   function getRecordId(record) {
@@ -234,12 +273,17 @@
         '</div>' +
       '</div>';
     document.body.appendChild(overlay);
+    if (supportsTouchPinchZoom()) {
+      overlay.classList.add('karte-list-modal-overlay--touch-zoom');
+    }
     bindModalCloseEvents(overlay);
     setupConstructionReportLinks(overlay, constructionReportRecord);
     setupInspectionLinks(overlay, inspectionRecords || []);
     setupEstimateLinks(overlay, estimateRecord || null);
     setupImageZoom(overlay);
+    setupStackJumpNav(overlay);
     bindModalFitEvents(overlay);
+    bindModalZoomGestures(overlay);
     hydrateKarteImages(overlay);
   }
 
@@ -474,8 +518,14 @@
 
     window.addEventListener('resize', scheduleFit);
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', scheduleFit);
-      window.visualViewport.addEventListener('scroll', scheduleFit);
+      var onViewportResize = function () {
+        var zoomState = overlay._karteZoomState;
+        if (zoomState && (zoomState.pinching || zoomState.userScale > 1.01)) return;
+        scheduleFit();
+      };
+      window.visualViewport.addEventListener('resize', onViewportResize);
+      window.visualViewport.addEventListener('scroll', onViewportResize);
+      overlay._karteViewportResize = onViewportResize;
     }
 
     var observers = [];
@@ -496,9 +546,10 @@
       if (fitTimer) clearTimeout(fitTimer);
       safetyTimers.forEach(function (id) { clearTimeout(id); });
       window.removeEventListener('resize', scheduleFit);
-      if (window.visualViewport) {
-        window.visualViewport.removeEventListener('resize', scheduleFit);
-        window.visualViewport.removeEventListener('scroll', scheduleFit);
+      if (window.visualViewport && overlay._karteViewportResize) {
+        window.visualViewport.removeEventListener('resize', overlay._karteViewportResize);
+        window.visualViewport.removeEventListener('scroll', overlay._karteViewportResize);
+        overlay._karteViewportResize = null;
       }
       observers.forEach(function (observer) {
         observer.disconnect();
@@ -508,12 +559,497 @@
   }
 
   /**
+   * タッチ端末かどうか（ピンチズーム対象）
+   *
+   * @returns {boolean}
+   */
+  function supportsTouchPinchZoom() {
+    return (
+      ('ontouchstart' in window) ||
+      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0)
+    );
+  }
+
+  /**
+   * ズーム状態（自動フィット + ユーザー操作）
+   *
+   * @param {HTMLElement} overlay
+   * @returns {Object}
+   */
+  function getZoomState(overlay) {
+    if (!overlay._karteZoomState) {
+      overlay._karteZoomState = {
+        baseScale: 1,
+        userScale: 1,
+        offsetX: 0,
+        offsetY: 0,
+        panX: 0,
+        panY: 0,
+        pinching: false,
+        panning: false,
+        innerScrollTarget: null
+      };
+    }
+    return overlay._karteZoomState;
+  }
+
+  /**
+   * タッチ開始位置が縦スクロール可能な block-body か判定
+   *
+   * @param {EventTarget|null} target
+   * @returns {HTMLElement|null}
+   */
+  function getScrollableTouchTarget(target) {
+    var el =
+      target &&
+      target.closest &&
+      target.closest('.karte-dashboard-wrap .block-body');
+    while (el) {
+      var style = window.getComputedStyle(el);
+      var overflowY = style.overflowY;
+      if (
+        (overflowY === 'auto' || overflowY === 'scroll') &&
+        el.scrollHeight > el.clientHeight + 1
+      ) {
+        return el;
+      }
+      var parent = el.parentElement;
+      el =
+        parent &&
+        parent.closest &&
+        parent.closest('.karte-dashboard-wrap .block-body');
+    }
+    return null;
+  }
+
+  /**
+   * ピンチ中心を固定したまま userScale を変えたとき pan を補正
+   *
+   * @param {Object} state
+   * @param {number} focalX viewport 内 X
+   * @param {number} focalY viewport 内 Y
+   * @param {number} prevUserScale
+   * @param {number} nextUserScale
+   */
+  function adjustPanForPinchFocalPoint(state, focalX, focalY, prevUserScale, nextUserScale) {
+    if (!prevUserScale || prevUserScale <= 0.001) return;
+    if (Math.abs(nextUserScale - prevUserScale) < 0.0001) return;
+
+    var ratio = nextUserScale / prevUserScale;
+    state.panX = focalX - state.offsetX - (focalX - state.offsetX - state.panX) * ratio;
+    state.panY = focalY - state.offsetY - (focalY - state.offsetY - state.panY) * ratio;
+  }
+
+  /**
+   * 2本指タッチの中点を viewport 座標で返す
+   *
+   * @param {HTMLElement} viewport
+   * @param {TouchList} touches
+   * @returns {{x:number,y:number}}
+   */
+  function getPinchFocalPoint(viewport, touches) {
+    var rect = viewport.getBoundingClientRect();
+    return {
+      x: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
+      y: (touches[0].clientY + touches[1].clientY) / 2 - rect.top
+    };
+  }
+
+  /**
+   * 自動フィットとユーザー拡大を合成して反映
+   *
+   * @param {HTMLElement} overlay
+   */
+  function applyKarteTransform(overlay) {
+    var viewport = overlay.querySelector('.karte-fit-viewport');
+    var content = viewport && viewport.firstElementChild;
+    if (!content) return;
+
+    var state = getZoomState(overlay);
+    var scale = state.baseScale * state.userScale;
+    var offsetX = state.offsetX + state.panX;
+    var offsetY = state.offsetY + state.panY;
+
+    content.style.transformOrigin = 'top left';
+    content.style.transform = 'scale(' + scale + ')';
+    content.style.marginLeft = offsetX + 'px';
+    content.style.marginTop = offsetY + 'px';
+
+    overlay.classList.toggle('karte-list-modal--zoomed', state.userScale > 1.01);
+  }
+
+  /**
+   * モバイル向けピンチズーム・ドラッグ移動
+   *
+   * @param {HTMLElement} overlay
+   */
+  function bindModalZoomGestures(overlay) {
+    if (!supportsTouchPinchZoom()) return;
+
+    var viewport = overlay.querySelector('.karte-fit-viewport');
+    if (!viewport) return;
+
+    var pinchStartDist = 0;
+    var pinchStartScale = 1;
+    var panStartX = 0;
+    var panStartY = 0;
+    var panOriginX = 0;
+    var panOriginY = 0;
+
+    var onTouchStart = function (event) {
+      if (event.touches.length === 2) {
+        var state = getZoomState(overlay);
+        state.pinching = true;
+        state.panning = false;
+        state.innerScrollTarget = null;
+        pinchStartScale = state.userScale;
+        var dx = event.touches[0].clientX - event.touches[1].clientX;
+        var dy = event.touches[0].clientY - event.touches[1].clientY;
+        pinchStartDist = Math.sqrt(dx * dx + dy * dy) || 1;
+        event.preventDefault();
+        return;
+      }
+
+      if (event.touches.length === 1) {
+        var zoomState = getZoomState(overlay);
+        var scrollTarget = getScrollableTouchTarget(event.target);
+        if (scrollTarget) {
+          zoomState.innerScrollTarget = scrollTarget;
+          zoomState.panning = false;
+          return;
+        }
+        zoomState.innerScrollTarget = null;
+        if (zoomState.userScale > 1.01) {
+          zoomState.panning = true;
+          panStartX = event.touches[0].clientX;
+          panStartY = event.touches[0].clientY;
+          panOriginX = zoomState.panX;
+          panOriginY = zoomState.panY;
+        }
+      }
+    };
+
+    var onTouchMove = function (event) {
+      var state = getZoomState(overlay);
+
+      if (event.touches.length === 2 && state.pinching) {
+        var prevUserScale = state.userScale;
+        var dx = event.touches[0].clientX - event.touches[1].clientX;
+        var dy = event.touches[0].clientY - event.touches[1].clientY;
+        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nextUserScale = Math.max(
+          ZOOM_MIN,
+          Math.min(ZOOM_MAX, pinchStartScale * (dist / pinchStartDist))
+        );
+        if (nextUserScale <= 1.001) {
+          state.userScale = 1;
+          state.panX = 0;
+          state.panY = 0;
+        } else {
+          var focal = getPinchFocalPoint(viewport, event.touches);
+          adjustPanForPinchFocalPoint(
+            state,
+            focal.x,
+            focal.y,
+            prevUserScale,
+            nextUserScale
+          );
+          state.userScale = nextUserScale;
+        }
+        applyKarteTransform(overlay);
+        event.preventDefault();
+        return;
+      }
+
+      if (event.touches.length === 1 && state.innerScrollTarget) {
+        return;
+      }
+
+      if (event.touches.length === 1 && state.panning) {
+        state.panX = panOriginX + (event.touches[0].clientX - panStartX);
+        state.panY = panOriginY + (event.touches[0].clientY - panStartY);
+        applyKarteTransform(overlay);
+        event.preventDefault();
+      }
+    };
+
+    var onTouchEnd = function (event) {
+      var state = getZoomState(overlay);
+      if (event.touches.length < 2) state.pinching = false;
+      if (event.touches.length < 1) {
+        state.panning = false;
+        state.innerScrollTarget = null;
+      }
+    };
+
+    viewport.addEventListener('touchstart', onTouchStart, { passive: false });
+    viewport.addEventListener('touchmove', onTouchMove, { passive: false });
+    viewport.addEventListener('touchend', onTouchEnd);
+    viewport.addEventListener('touchcancel', onTouchEnd);
+
+    overlay._karteZoomCleanup = function () {
+      viewport.removeEventListener('touchstart', onTouchStart);
+      viewport.removeEventListener('touchmove', onTouchMove);
+      viewport.removeEventListener('touchend', onTouchEnd);
+      viewport.removeEventListener('touchcancel', onTouchEnd);
+      overlay._karteZoomCleanup = null;
+      overlay._karteZoomState = null;
+    };
+
+    var prevCleanup = overlay._karteFitCleanup;
+    overlay._karteFitCleanup = function () {
+      if (typeof overlay._karteZoomCleanup === 'function') {
+        overlay._karteZoomCleanup();
+      }
+      if (typeof prevCleanup === 'function') {
+        prevCleanup();
+      }
+    };
+  }
+
+  /**
+   * 一覧モーダルは常に4列 + scale フィット（縦積みレスポンシブは使わない）
+   *
+   * @param {HTMLElement} overlay
+   * @returns {boolean}
+   */
+  function syncResponsiveMode(overlay) {
+    overlay.classList.remove('karte-list-modal--responsive');
+    return false;
+  }
+
+  /**
+   * レスポンシブ時のページ内ジャンプ
+   *
+   * @param {HTMLElement} overlay
+   */
+  function setupStackJumpNav(overlay) {
+    overlay.addEventListener('click', function (event) {
+      var button =
+        event.target &&
+        event.target.closest &&
+        event.target.closest('.js-karte-stack-jump');
+      if (!button) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      var targetId = button.getAttribute('data-karte-stack-target');
+      if (!targetId) return;
+
+      var target = overlay.querySelector('#' + targetId);
+      var viewport = overlay.querySelector('.karte-fit-viewport');
+      if (!target || !viewport) return;
+
+      if (typeof target.scrollIntoView === 'function') {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      } else {
+        viewport.scrollTop = Math.max(0, target.offsetTop - 8);
+      }
+    });
+  }
+
+  /**
+   * block-body の高さスタイルをクリア
+   *
+   * @param {HTMLElement|null} body
+   */
+  function clearBlockBodyHeight(body) {
+    if (!body) return;
+    body.style.height = '';
+    body.style.minHeight = '';
+    body.style.maxHeight = '';
+  }
+
+  /**
+   * block-body に高さを設定（最小 40px）
+   *
+   * @param {HTMLElement|null} body
+   * @param {number} targetHeight
+   */
+  function applyBlockBodyHeight(body, targetHeight) {
+    if (!body || !isFinite(targetHeight)) return;
+    var height = Math.max(40, Math.floor(targetHeight));
+    body.style.height = height + 'px';
+    body.style.minHeight = height + 'px';
+    body.style.maxHeight = height + 'px';
+  }
+
+  /**
+   * 受注金額・建物詳細の底面をモニタリング状況の底面に揃える
+   * （scale 前の layout 高さで同期）
+   *
+   * @param {HTMLElement} overlay
+   */
+  function syncOrderAndBuildingHeightsToMonitoring(overlay) {
+    var orderBody = overlay.querySelector('.block-body--order-amount');
+    var buildingBody = overlay.querySelector('.block-body--building-detail');
+    var monitoringBody = overlay.querySelector('.block-body--monitoring');
+
+    clearBlockBodyHeight(orderBody);
+    clearBlockBodyHeight(buildingBody);
+
+    if (!monitoringBody) {
+      if (orderBody && buildingBody) {
+        applyBlockBodyHeight(buildingBody, orderBody.offsetHeight);
+      }
+      return;
+    }
+
+    var pass;
+    for (pass = 0; pass < 2; pass++) {
+      var monitoringBottom = monitoringBody.getBoundingClientRect().bottom;
+
+      if (buildingBody) {
+        var buildingTop = buildingBody.getBoundingClientRect().top;
+        applyBlockBodyHeight(buildingBody, monitoringBottom - buildingTop);
+      }
+
+      if (orderBody) {
+        var orderTop = orderBody.getBoundingClientRect().top;
+        applyBlockBodyHeight(orderBody, monitoringBottom - orderTop);
+      }
+    }
+  }
+
+  /**
+   * 作業者タイトル上面を現場地図タイトル上面に揃える
+   *
+   * @param {HTMLElement} overlay
+   */
+  function syncWorkersTopToSiteMapTitle(overlay) {
+    var workersSection = overlay.querySelector('#karte-stack-worker');
+    var siteMapSection = overlay.querySelector('#karte-stack-siteMap');
+    if (!workersSection || !siteMapSection) return;
+
+    workersSection.style.marginTop = '0px';
+
+    var workersTitle = workersSection.querySelector('.block-title');
+    var siteMapTitle = siteMapSection.querySelector('.block-title');
+    if (!workersTitle || !siteMapTitle) return;
+
+    var workersTop = workersTitle.getBoundingClientRect().top;
+    var siteMapTop = siteMapTitle.getBoundingClientRect().top;
+    var delta = Math.round(siteMapTop - workersTop);
+
+    if (!isFinite(delta) || Math.abs(delta) < 1) return;
+
+    workersSection.style.marginTop = delta + 'px';
+  }
+
+  /**
+   * ヘッダー右端を建物詳細セクション右端に揃える
+   *
+   * @param {HTMLElement} overlay
+   */
+  function syncHeaderWidthToBuildingDetail(overlay) {
+    var headerRow = overlay.querySelector('.karte-header-row');
+    var building = overlay.querySelector('#karte-stack-constructionDetail');
+    if (!headerRow || !building) return;
+
+    headerRow.style.width = '';
+
+    var headerLeft = headerRow.getBoundingClientRect().left;
+    var buildingRight = building.getBoundingClientRect().right;
+    var width = Math.round(buildingRight - headerLeft);
+
+    if (!isFinite(width) || width < 120) return;
+
+    headerRow.style.width = width + 'px';
+  }
+
+  /**
+   * 右列（施工履歴〜現場地図）の上面をヘッダー「完了日」上面に揃える
+   *
+   * @param {HTMLElement} overlay
+   */
+  function syncRightColumnTopToHeader(overlay) {
+    var headerStrip = overlay.querySelector('#karte-stack-construction-dates');
+    var rightCol = overlay.querySelector('.karte-column-sub--right');
+    if (!headerStrip || !rightCol) return;
+
+    rightCol.style.marginTop = '0px';
+
+    var headerTop = headerStrip.getBoundingClientRect().top;
+    var rightTop = rightCol.getBoundingClientRect().top;
+    var delta = Math.round(rightTop - headerTop);
+
+    if (!isFinite(delta) || Math.abs(delta) < 1) return;
+
+    rightCol.style.marginTop = -delta + 'px';
+  }
+
+  /**
+   * 現場地図セクションの底面を作業者セクションの底面に揃える
+   *
+   * @param {HTMLElement} overlay
+   */
+  function syncMapBottomToWorkersBottom(overlay) {
+    var workers = overlay.querySelector('#karte-stack-worker');
+    var mapSection = overlay.querySelector('#karte-stack-siteMap');
+    var mapBody =
+      (mapSection && mapSection.querySelector('.block-body--map-small')) ||
+      overlay.querySelector('.block-body--map-small');
+    if (!workers || !mapSection || !mapBody) return;
+
+    mapBody.style.height = '';
+    mapBody.style.minHeight = '';
+    mapBody.style.maxHeight = '';
+
+    var workersRect = workers.getBoundingClientRect();
+    var mapSectionRect = mapSection.getBoundingClientRect();
+    var mapBodyRect = mapBody.getBoundingClientRect();
+
+    var titleHeight = Math.max(0, mapSectionRect.height - mapBodyRect.height);
+    var targetSectionHeight = workersRect.bottom - mapSectionRect.top;
+    var targetBodyHeight = Math.floor(targetSectionHeight - titleHeight);
+
+    if (!isFinite(targetBodyHeight) || targetBodyHeight < 40) {
+      targetBodyHeight = 40;
+    }
+
+    mapBody.style.height = targetBodyHeight + 'px';
+    mapBody.style.minHeight = targetBodyHeight + 'px';
+    mapBody.style.maxHeight = targetBodyHeight + 'px';
+  }
+
+  /**
+   * 長い値テキストを1行に収めるようフォントサイズを縮小
+   *
+   * @param {HTMLElement} overlay
+   */
+  function fitShrinkValueTexts(overlay) {
+    var nodes = overlay.querySelectorAll('.mini-row-value--shrink-fit');
+    if (!nodes.length) return;
+
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.style.fontSize = '';
+      var computed = window.getComputedStyle(el);
+      var baseSize = parseFloat(computed.fontSize) || 12;
+      var size = baseSize;
+      var minSize = 7;
+
+      while (size > minSize && el.scrollWidth > el.clientWidth + 1) {
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+      }
+    });
+  }
+
+  /**
    * カルテHTMLをモーダル表示領域に収まるよう scale する
+   * （レスポンシブ縦積み時は scale せずスクロール表示）
    *
    * @param {HTMLElement} overlay
    */
   function fitKarteModalContent(overlay) {
     if (!overlay || overlay._karteFitting) return;
+
+    var zoomState = getZoomState(overlay);
+    if (zoomState.pinching) return;
 
     var viewport = overlay.querySelector('.karte-fit-viewport');
     if (!viewport) return;
@@ -527,6 +1063,15 @@
       content.style.transform = 'none';
       content.style.marginLeft = '0';
       content.style.marginTop = '0';
+
+      syncRightColumnTopToHeader(overlay);
+      syncOrderAndBuildingHeightsToMonitoring(overlay);
+      syncWorkersTopToSiteMapTitle(overlay);
+      syncHeaderWidthToBuildingDetail(overlay);
+      syncMapBottomToWorkersBottom(overlay);
+      fitShrinkValueTexts(overlay);
+
+      syncResponsiveMode(overlay);
 
       var availW = viewport.clientWidth;
       var availH = viewport.clientHeight;
@@ -552,10 +1097,10 @@
       var offsetX = Math.max(0, (availW - scaledW) / 2);
       var offsetY = Math.max(0, (availH - scaledH) / 2);
 
-      content.style.transformOrigin = 'top left';
-      content.style.transform = 'scale(' + scale + ')';
-      content.style.marginLeft = offsetX + 'px';
-      content.style.marginTop = offsetY + 'px';
+      zoomState.baseScale = scale;
+      zoomState.offsetX = offsetX;
+      zoomState.offsetY = offsetY;
+      applyKarteTransform(overlay);
     } finally {
       overlay._karteFitting = false;
     }

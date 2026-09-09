@@ -11,11 +11,33 @@
    */
 
   window.__karteDetailVersion =
-    'karte-detail-prod214-workreport-gross-2026-07-21-v7';
+    'karte-detail-prod214-from337-2026-08-07-v1';
 
   /** プレースホルダ表示ブロック用の注記 */
   var PLACEHOLDER_IMAGE_NOTE =
     '※現状、対象のデータ参照先が未定義（フィールド値がない）のため要確認';
+
+  /**
+   * レスポンシブ縦積み時の表示順（デスクトップ4列レイアウトには影響しない）
+   */
+  var STACK_ORDER_BY_TITLE = {
+    '請求先': 3,
+    '工事先': 4,
+    '郵送先': 5,
+    '建物詳細': 8,
+    '受注金額': 9,
+    '粗利計算': 10,
+    'コミッション・紹介・保証情報': 11,
+    '営業報告': 12,
+    '工事報告': 13,
+    '作業者': 14,
+    '間取図': 15,
+    '施工履歴': 16,
+    '点検状況': 17,
+    'モニタリング状況': 18,
+    '現場地図': 19,
+    '特記事項': 20
+  };
 
   /**
    * カルテ青アイコン → 遷移先アプリの karteTarget キー
@@ -33,8 +55,8 @@
     '粗利計算': 'grossProfit',
     '営業報告': 'salesReport',
     '工事報告': 'constructionReport',
-    '施工明細': 'constructionDetail',
-    '各工程の作業者': 'worker',
+    '建物詳細': 'constructionDetail',
+    '作業者': 'worker',
     '間取図': 'floorPlan',
     '施工履歴': 'constructionHistory',
     '点検状況': 'inspection',
@@ -62,11 +84,18 @@
       phone: '電話番号'
     },
 
-    /** コミッション・紹介・保証（332 UI 準拠） */
+    /** コミッション・紹介・保証（336 UI 準拠） */
     custom: {
       commission: 'コミッション',
+      commissionPayDate: 'コミッション支払日',
+      commissionSplits: [
+        { amount: 'コミッション_分割1', assignee: 'コミッション_担当1' },
+        { amount: 'コミッション_分割2', assignee: 'コミッション_担当2' },
+        { amount: 'コミッション_分割3', assignee: 'コミッション_担当3' }
+      ],
       introducer: '紹介元',
       introductionFee: '紹介料',
+      introductionPayDate: '紹介料支払日',
       depositDate: '入金日',
       warrantyNo: '保証書番号',
       warrantyDate: '保証書作成日',
@@ -77,30 +106,37 @@
       mailingAddress: '文字列__複数行__1'
     },
 
-    /** 施工明細（チェックボックス等） */
-    constructionDetail: {
+    /** 建物詳細（旧：施工明細）工事報告97 */
+    buildingDetail: {
       contractType: '_1_工事契約区分',
       pest: '_2_害虫',
       pestOther: 'その他の場合入力',
       building: '_3_建物',
       structure: '_4_建物の構造',
       structureFloors: '階建の場合のみ記入',
-      area: '_5_面積'
+      area: '_5_面積',
+      floorHeight: '_6_床高',
+      buildingAge: '_7_築年',
+      buildingType: '_8_種別',
+      disinfection: '_9_消毒歴',
+      disinfectionOtherYears: '他社',
+      underfloor: '_10_床下',
+      ventilation: '_11_換気',
+      mold: '_12_カビ',
+      humidity: '_13_湿気',
+      waterLeak: '_14_水漏れ',
+      well: '_15_井戸',
+      pond: '_16_池',
+      animals: '_17_動物',
+      animalsDetail: '_18_動物詳細',
+      negarami: '_19_ねがらみ'
     },
 
-    /** 各工程の作業者（ルックアップ） */
+    /** 作業者（工事報告97 テーブル_15） */
     workers: {
-      woodDrill: 'ルックアップ_17',
-      woodInject: 'ルックアップ_18',
-      entranceDrill: 'ルックアップ_19',
-      entranceInject: 'ルックアップ_20',
-      woodenPlug: 'ルックアップ_21',
-      finalChecker: 'ルックアップ_22',
-      charcoalSpray: 'ルックアップ_23',
-      fanModule: 'ルックアップ_24',
-      solarWiring: 'ルックアップ_25',
-      fanBody: 'ルックアップ_26',
-      pestWorker: 'ルックアップ_27'
+      table: 'テーブル_15',
+      datetime: '日時_0',
+      names: '作業者_実績'
     },
 
     /** 画像添付 */
@@ -137,6 +173,13 @@
 
     return (
       '<div class="karte-dashboard-wrap">' +
+        renderStackJumpNav() +
+        '<div class="karte-header-row">' +
+          renderHeaderBlock1() +
+          renderHeaderBlock2() +
+          renderHeaderBlock3() +
+          renderHeaderBlock4() +
+        '</div>' +
         '<div class="karte-layout">' +
           renderColumnLeft(
             karteRecord,
@@ -147,17 +190,32 @@
             estimateRecord,
             constructionReportRecord
           ) +
-          renderColumnCenterRight(
-            karteRecord,
-            constructionReportRecord
-          ) +
-          renderColumnRight(
+          renderColumn3And4(
             karteRecord,
             constructionReportRecord,
             inspectionRecords
           ) +
         '</div>' +
       '</div>'
+    );
+  }
+
+  /**
+   * レスポンシブ専用: 主要項目へのページ内ジャンプ
+   * （デスクトップでは CSS で非表示）
+   *
+   * @returns {string}
+   */
+  function renderStackJumpNav() {
+    return (
+      '<nav class="karte-stack-jump" data-karte-stack="1" aria-label="主要項目へページ内ジャンプ">' +
+        '<div class="karte-stack-jump-title">主要項目へページ内ジャンプ</div>' +
+        '<div class="karte-stack-jump-buttons">' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-code">請求コード</button>' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-dates">締日・着日・支払日</button>' +
+          '<button type="button" class="karte-stack-jump-btn js-karte-stack-jump" data-karte-stack-target="karte-stack-billing-status">ステータス</button>' +
+        '</div>' +
+      '</nav>'
     );
   }
 
@@ -229,86 +287,67 @@
   ) {
     return (
       '<div class="karte-column">' +
-
-        renderBillingStatusGrid() +
-
-        /**
-         * 請求先
-         *
-         * 工事報告97の実データを表示
-         */
         renderBlock(
           '請求先',
-
-          renderBillingDestination(
-            constructionReportRecord
-          ),
-
+          renderBillingDestination(constructionReportRecord),
           '',
-
           true
         ) +
-
-        /**
-         * 工事先
-         *
-         * 工事報告97の実データを表示
-         */
         renderBlock(
           '工事先',
-
-          renderConstructionSite(
-            constructionReportRecord
-          ),
-
+          renderConstructionSite(constructionReportRecord),
           '',
-
           true
         ) +
-
         renderBlock(
           '郵送先',
-
-          renderMailingAddress(
-            constructionReportRecord
-          ),
-
+          renderMailingAddress(constructionReportRecord),
           '',
-
           true
         ) +
-
-        renderBlock(
-          'コミッション・紹介・保証情報',
-          renderCommissionInfo(constructionReportRecord),
-          '',
-          false
-        ) +
-
+        '<div class="karte-blue-section" data-karte-stack="11" id="karte-stack-commissionInfo">' +
+          renderCommissionInfo(constructionReportRecord) +
+        '</div>' +
       '</div>'
     );
   }
 
   /**
-   * 請求コード / 締日 / 着日 / 支払日 / ステータス
-   * ワイヤーフレーム準拠: タイトル行＋値行の 2行×5列
+   * 最上段ヘッダー: 請求コード
+   * （4ブロック＋隙間。各セル均等幅は CSS、右端は建物詳細に JS 同期）
    *
    * @returns {string}
    */
-  function renderBillingStatusGrid() {
+  function renderHeaderBlock1() {
     return (
-      '<div class="karte-info-strip karte-info-strip--5col">' +
+      '<div class="karte-info-strip karte-info-strip--1col" data-karte-stack="2" id="karte-stack-billing-strip">' +
         '<div class="karte-info-strip-row karte-info-strip-row--title">' +
-          '<div class="karte-info-strip-cell">請求コード</div>' +
-          '<div class="karte-info-strip-cell">締日</div>' +
-          '<div class="karte-info-strip-cell">着日</div>' +
-          '<div class="karte-info-strip-cell">支払日</div>' +
-          '<div class="karte-info-strip-cell">ステータス</div>' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-code">請求コード</div>' +
         '</div>' +
         '<div class="karte-info-strip-row karte-info-strip-row--value">' +
           '<div class="karte-info-strip-cell">' +
             escapeHtml('INV-2026-0042') +
           '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /**
+   * 最上段ヘッダー: 締日・着日・支払日・ステータス
+   *
+   * @returns {string}
+   */
+  function renderHeaderBlock2() {
+    return (
+      '<div class="karte-info-strip karte-info-strip--4col">' +
+        '<div class="karte-info-strip-row karte-info-strip-row--title">' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-dates">締日</div>' +
+          '<div class="karte-info-strip-cell">着日</div>' +
+          '<div class="karte-info-strip-cell">支払日</div>' +
+          '<div class="karte-info-strip-cell" id="karte-stack-billing-status">ステータス</div>' +
+        '</div>' +
+        '<div class="karte-info-strip-row karte-info-strip-row--value">' +
           '<div class="karte-info-strip-cell">' +
             escapeHtml('2026/03/31') +
           '</div>' +
@@ -326,34 +365,14 @@
     );
   }
 
-  function renderConstructionDateStrip() {
-    return (
-      '<div class="karte-info-strip karte-info-strip--2col">' +
-        '<div class="karte-info-strip-row karte-info-strip-row--title">' +
-          '<div class="karte-info-strip-cell">着工日</div>' +
-          '<div class="karte-info-strip-cell">完了日</div>' +
-        '</div>' +
-        '<div class="karte-info-strip-row karte-info-strip-row--value">' +
-          '<div class="karte-info-strip-cell">' +
-            escapeHtml('2026/03/01') +
-          '</div>' +
-          '<div class="karte-info-strip-cell">' +
-            escapeHtml('2026/03/05') +
-          '</div>' +
-        '</div>' +
-      '</div>'
-    );
-  }
-
   /**
-   * 担当営業 / 受注日
-   * ワイヤーフレーム準拠: タイトル行＋値行の 2行×2列
+   * 最上段ヘッダー: 担当営業・受注日
    *
    * @returns {string}
    */
-  function renderSalesOrderStrip() {
+  function renderHeaderBlock3() {
     return (
-      '<div class="karte-info-strip karte-info-strip--2col">' +
+      '<div class="karte-info-strip karte-info-strip--2col" data-karte-stack="6" id="karte-stack-sales-order">' +
         '<div class="karte-info-strip-row karte-info-strip-row--title">' +
           '<div class="karte-info-strip-cell">担当営業</div>' +
           '<div class="karte-info-strip-cell">受注日</div>' +
@@ -371,111 +390,214 @@
   }
 
   /**
-   * コミッション・紹介・保証情報（332 UI 準拠）
-   * リンク付き行: コミッション / 紹介者 / 紹介料
-   * リンクなし行: 入金日〜書類郵送日
+   * 最上段ヘッダー: 着工日・完了日
+   *
+   * @returns {string}
+   */
+  function renderHeaderBlock4() {
+    return (
+      '<div class="karte-info-strip karte-info-strip--2col" data-karte-stack="7" id="karte-stack-construction-dates">' +
+        '<div class="karte-info-strip-row karte-info-strip-row--title">' +
+          '<div class="karte-info-strip-cell">着工日</div>' +
+          '<div class="karte-info-strip-cell">完了日</div>' +
+        '</div>' +
+        '<div class="karte-info-strip-row karte-info-strip-row--value">' +
+          '<div class="karte-info-strip-cell">' +
+            escapeHtml('2026/03/01') +
+          '</div>' +
+          '<div class="karte-info-strip-cell">' +
+            escapeHtml('2026/03/05') +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  /**
+   * 保証・紹介・コミッション（336 UI: 青枠・並び順）
+   * 保証書作成日 / 保証書番号 / コミッション は最大3件の「値(担当者)」表示
    *
    * @param {Object|null} constructionReportRecord
    * @returns {string}
    */
   function renderCommissionInfo(constructionReportRecord) {
-    if (constructionReportRecord) {
-      return (
-        renderMiniRowWithLink(
-          'コミッション',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.commission
-          ),
-          true
-        ) +
-        renderMiniRowWithLink(
-          '紹介者',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.introducer
-          ),
-          true
-        ) +
-        renderMiniRowWithLink(
-          '紹介料',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.introductionFee
-          ),
-          true
-        ) +
-        renderMiniRowWithLink(
-          '入金日',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.depositDate
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '保証書番号',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.warrantyNo
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '保証書作成日',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.warrantyDate
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '報告書作成日',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.reportDate
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '請求書作成日',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.invoiceDate
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '書類郵送日（請求）',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.mailDateInvoice
-          ),
-          false
-        ) +
-        renderMiniRowWithLink(
-          '書類郵送日（保証）',
-          getFieldValue(
-            constructionReportRecord,
-            FIELD_CODES.custom.mailDateWarranty
-          ),
-          false
-        )
-      );
-    }
+    var record = constructionReportRecord;
+    var getVal = function (code) {
+      return record ? getFieldValue(record, code) : '';
+    };
 
     return (
-      renderMiniRowWithLink('コミッション', '未登録', true) +
-      renderMiniRowWithLink('紹介者', '未登録', true) +
-      renderMiniRowWithLink('紹介料', '未登録', true) +
-      renderMiniRowWithLink('入金日', '未登録', false) +
-      renderMiniRowWithLink('保証書番号', '未登録', false) +
-      renderMiniRowWithLink('保証書作成日', '未登録', false) +
-      renderMiniRowWithLink('報告書作成日', '未登録', false) +
-      renderMiniRowWithLink('請求書作成日', '未登録', false) +
-      renderMiniRowWithLink('書類郵送日（請求）', '未登録', false) +
-      renderMiniRowWithLink('書類郵送日（保証）', '未登録', false)
+      renderMiniRowWithLink(
+        '保証書作成日',
+        formatMultiValueAssigneeDisplay(
+          getMultiValueAssigneePairs(record, 'warrantyDate'),
+          getVal(FIELD_CODES.custom.warrantyDate)
+        ),
+        false,
+        { shrinkFit: true }
+      ) +
+      renderMiniRowWithLink(
+        '保証書番号',
+        formatMultiValueAssigneeDisplay(
+          getMultiValueAssigneePairs(record, 'warrantyNo'),
+          getVal(FIELD_CODES.custom.warrantyNo)
+        ),
+        false,
+        { shrinkFit: true }
+      ) +
+      renderMiniRowWithLink(
+        '報告書作成日',
+        getVal(FIELD_CODES.custom.reportDate),
+        false
+      ) +
+      renderMiniRowWithLink(
+        '請求書作成日',
+        getVal(FIELD_CODES.custom.invoiceDate),
+        false
+      ) +
+      renderMiniRowWithLink(
+        '保証書郵送日',
+        getVal(FIELD_CODES.custom.mailDateWarranty),
+        false
+      ) +
+      renderMiniRowWithLink(
+        '請求書郵送日',
+        getVal(FIELD_CODES.custom.mailDateInvoice),
+        false
+      ) +
+      renderMiniRowWithLink(
+        '入金日',
+        getVal(FIELD_CODES.custom.depositDate),
+        false
+      ) +
+      renderMiniRowWithLink(
+        '紹介者',
+        getVal(FIELD_CODES.custom.introducer),
+        true
+      ) +
+      renderMiniRowWithLink(
+        '紹介料',
+        getVal(FIELD_CODES.custom.introductionFee),
+        true
+      ) +
+      renderMiniRowWithLink(
+        '紹介料支払日',
+        getVal(FIELD_CODES.custom.introductionPayDate),
+        false
+      ) +
+      renderMiniRowWithLink(
+        'コミッション',
+        formatMultiValueAssigneeDisplay(
+          getMultiValueAssigneePairs(record, 'commission'),
+          getVal(FIELD_CODES.custom.commission)
+        ),
+        true,
+        { shrinkFit: true }
+      ) +
+      renderMiniRowWithLink(
+        'コミッション支払日',
+        getVal(FIELD_CODES.custom.commissionPayDate),
+        false
+      )
     );
+  }
+
+  /**
+   * 保証書作成日 / 保証書番号 / コミッション の複数値＋営業担当（最大3件）
+   *
+   * コミッションは 97 の分割フィールドから取得。
+   * 保証書作成日・保証書番号の紐付けは後続指示待ち。
+   *
+   * @param {Object|null} record
+   * @param {'warrantyDate'|'warrantyNo'|'commission'} kind
+   * @returns {Array<{value:string,assignee:string}>}
+   */
+  function getMultiValueAssigneePairs(record, kind) {
+    if (!record) return [];
+
+    if (kind === 'commission') {
+      var defs = FIELD_CODES.custom.commissionSplits || [];
+      return defs
+        .map(function (def) {
+          var amount = getFieldValue(record, def.amount);
+          var assignee = getUserSelectNames(record, def.assignee);
+          if (amount) {
+            amount = formatAmount(amount) || amount;
+          }
+          return { value: amount, assignee: assignee };
+        })
+        .filter(function (pair) {
+          return Boolean(pair.value || pair.assignee);
+        });
+    }
+
+    // TODO: warrantyDate / warrantyNo の反映箇所は後に指示予定
+    return [];
+  }
+
+  /**
+   * ユーザー選択フィールドの表示名を「、」区切りで取得
+   *
+   * @param {Object|null} record
+   * @param {string} fieldCode
+   * @returns {string}
+   */
+  function getUserSelectNames(record, fieldCode) {
+    if (
+      !record ||
+      !record[fieldCode] ||
+      record[fieldCode].value == null
+    ) {
+      return '';
+    }
+
+    var value = record[fieldCode].value;
+    if (!Array.isArray(value)) {
+      return String(value).trim();
+    }
+
+    return value
+      .map(function (user) {
+        if (!user) return '';
+        if (typeof user === 'object') {
+          return user.name || user.code || '';
+        }
+        return String(user);
+      })
+      .filter(Boolean)
+      .join('、')
+      .trim();
+  }
+
+  /**
+   * 「値(担当者名)」をカンマ区切りで整形（最大3件）
+   * pairs が空のときは fallbackValue をそのまま使う
+   *
+   * @param {Array<{value:string,assignee:string}>} pairs
+   * @param {string} fallbackValue
+   * @returns {string}
+   */
+  function formatMultiValueAssigneeDisplay(pairs, fallbackValue) {
+    var list = Array.isArray(pairs) ? pairs.slice(0, 3) : [];
+    var parts = list
+      .map(function (pair) {
+        if (!pair) return '';
+        var value = String(pair.value == null ? '' : pair.value).trim();
+        var assignee = String(
+          pair.assignee == null ? '' : pair.assignee
+        ).trim();
+        if (!value && !assignee) return '';
+        if (value && assignee) return value + '(' + assignee + ')';
+        if (value) return value;
+        return '(' + assignee + ')';
+      })
+      .filter(Boolean);
+
+    if (parts.length) {
+      return parts.join(', ');
+    }
+
+    return fallbackValue == null ? '' : String(fallbackValue).trim();
   }
 
   /**
@@ -702,14 +824,28 @@
    *
    * @param {string} label
    * @param {*} value
-   * @param {boolean} preserveLineBreaks
+   * @param {boolean|Object} [preserveLineBreaksOrOptions]
+   * @param {Object} [options]
    * @returns {string}
    */
   function renderMiniRow(
     label,
     value,
-    preserveLineBreaks
+    preserveLineBreaksOrOptions,
+    options
   ) {
+    var preserveLineBreaks = false;
+    var opts = options || {};
+
+    if (
+      preserveLineBreaksOrOptions &&
+      typeof preserveLineBreaksOrOptions === 'object'
+    ) {
+      opts = preserveLineBreaksOrOptions;
+    } else {
+      preserveLineBreaks = !!preserveLineBreaksOrOptions;
+    }
+
     var normalizedValue =
       value == null ||
       String(value).trim() === ''
@@ -727,9 +863,15 @@
         );
     }
 
+    var labelClass =
+      'mini-row-label' +
+      (opts.shrinkFitLabel
+        ? ' mini-row-label--shrink-fit'
+        : '');
+
     return (
       '<div class="mini-row">' +
-        '<span class="mini-row-label">' +
+        '<span class="' + labelClass + '">' +
           escapeHtml(label) +
         '</span>' +
 
@@ -747,9 +889,11 @@
    * @param {string} label
    * @param {*} value
    * @param {boolean} hasLink
+   * @param {{shrinkFit?:boolean}} [options]
    * @returns {string}
    */
-  function renderMiniRowWithLink(label, value, hasLink) {
+  function renderMiniRowWithLink(label, value, hasLink, options) {
+    var opts = options || {};
     var normalizedValue =
       value == null || String(value).trim() === ''
         ? '未登録'
@@ -759,13 +903,16 @@
     var linkHtml = hasLink
       ? renderConstructionReportLink(label)
       : '';
+    var valueClass =
+      'mini-row-value' +
+      (opts.shrinkFit ? ' mini-row-value--shrink-fit' : '');
 
     return (
       '<div class="mini-row mini-row--with-link">' +
         '<span class="mini-row-label">' +
           escapeHtml(label) +
         '</span>' +
-        '<span class="mini-row-value">' +
+        '<span class="' + valueClass + '">' +
           valueHtml +
         '</span>' +
         linkHtml +
@@ -784,8 +931,6 @@
   function renderColumnCenterLeft(record, estimateRecord, constructionReportRecord) {
     return (
       '<div class="karte-column karte-column--center-left">' +
-
-        renderSalesOrderStrip() +
 
         renderBlock(
           '受注金額',
@@ -881,7 +1026,7 @@
               ' × ' + escapeHtml(unitPrice) + ' 円' +
             '</span>' +
             '<span class="order-line-amount">' +
-              '= ' + escapeHtml(amount) + ' 円' +
+              escapeHtml(amount) + ' 円' +
             '</span>' +
           '</div>' +
         '</div>'
@@ -909,7 +1054,7 @@
           getFieldValue(estimateRecord, '調整金_js')
         ) +
         renderOrderAmountTotalRow(
-          '合計',
+          '税抜金額',
           getFieldValue(estimateRecord, '合計')
         ) +
         renderOrderAmountTotalRow(
@@ -932,13 +1077,14 @@
    * @returns {string}
    */
   function renderOrderAmountTotalRow(label, rawValue) {
+    var formattedVal = formatAmount(rawValue);
     return (
       '<div class="order-total-row">' +
         '<span class="order-total-label">' +
           escapeHtml(label) +
         '</span>' +
         '<span class="order-total-amount">' +
-          '= ' + escapeHtml(formatAmount(rawValue)) + ' 円' +
+          escapeHtml(formattedVal ? formattedVal : '0') + ' 円' +
         '</span>' +
       '</div>'
     );
@@ -986,7 +1132,8 @@
     { label: '薬剤代', type: 'subtable', table: '薬剤代計算_T2', subtotal: '計算_36' },
     { label: '保険代', type: 'subtable', table: '保険代計算_T2', subtotal: '計算_37' },
     { label: '車代', type: 'subtable', table: '車代計算_T2', subtotal: '計算_38' },
-    { label: 'ベイトシステム代', type: 'subtable', table: 'ベイトシステム代計算_T2', subtotal: '計算_39' }
+    { label: 'ベイトシステム代', type: 'subtable', table: 'ベイトシステム代計算_T2', subtotal: '計算_39' },
+    { label: '付属手当', type: 'subtable', table: '付属手当計算_T2', subtotal: '計算_1' }
   ];
 
   /** 粗利ブロック用: 未入力は 0 表示 */
@@ -1002,7 +1149,54 @@
   }
 
   /**
+   * 金額が 0 / 空 / 未入力か
+   *
+   * @param {*} value
+   * @returns {boolean}
+   */
+  function isZeroAmount(value) {
+    if (value == null || value === '') {
+      return true;
+    }
+    var number = Number(String(value).replace(/,/g, '').trim());
+    return !Number.isFinite(number) || number === 0;
+  }
+
+  /**
+   * コミッション率_js を「4%」形式に整形（空なら空文字）
+   *
+   * @param {string} value
+   * @returns {string}
+   */
+  function formatCommissionRateSuffix(value) {
+    var text = value == null ? '' : String(value).trim();
+    if (!text) {
+      return '';
+    }
+    if (/%$/.test(text)) {
+      return text;
+    }
+    return text + '%';
+  }
+
+  /**
+   * 粗利経費1件の生値を取得
+   *
+   * @param {Object} record
+   * @param {Object} item
+   * @returns {string}
+   */
+  function getGrossProfitCostRawValue(record, item) {
+    if (item.type === 'field') {
+      return getFieldValue(record, item.code);
+    }
+    return sumSubtableField(record, item.table, item.subtotal);
+  }
+
+  /**
    * 粗利計算ブロック（工事報告97）
+   * コミッションは売上列（付属手当の左隣）に表示
+   * 値が 0 の経費欄は省略して上に詰める
    *
    * @param {Object|null} constructionReportRecord
    * @returns {string}
@@ -1016,21 +1210,49 @@
       );
     }
 
-    var costItemsHtml = GROSS_PROFIT_COST_ITEMS.map(function (item) {
-      var rawValue = item.type === 'field'
-        ? getFieldValue(constructionReportRecord, item.code)
-        : sumSubtableField(constructionReportRecord, item.table, item.subtotal);
+    var commissionRaw = getFieldValue(constructionReportRecord, 'コミッション');
+    var commissionFooterHtml = '';
+    if (!isZeroAmount(commissionRaw)) {
+      var commissionLabel = 'コミッション';
+      var rateSuffix = formatCommissionRateSuffix(
+        getFieldValue(constructionReportRecord, 'コミッション率_js')
+      );
+      if (rateSuffix) {
+        commissionLabel = commissionLabel + ' ' + rateSuffix;
+      }
+      commissionFooterHtml =
+        '<div class="gross-profit-col-footer">' +
+          renderGrossProfitItem(
+            commissionLabel,
+            formatAmountOrZero(commissionRaw)
+          ) +
+        '</div>';
+    }
 
-      return renderGrossProfitItem(item.label, formatAmountOrZero(rawValue));
+    var costItemsHtml = GROSS_PROFIT_COST_ITEMS.map(function (item) {
+      var rawValue = getGrossProfitCostRawValue(
+        constructionReportRecord,
+        item
+      );
+      if (isZeroAmount(rawValue)) {
+        return '';
+      }
+      return renderGrossProfitItem(
+        item.label,
+        formatAmountOrZero(rawValue)
+      );
     }).join('');
 
     return (
       '<div class="gross-profit-layout">' +
         '<div class="gross-profit-col gross-profit-col--sales">' +
-          renderGrossProfitItem(
-            '売上（税抜）',
-            formatAmountOrZero(getFieldValue(constructionReportRecord, '計算_25'))
-          ) +
+          '<div class="gross-profit-col-main">' +
+            renderGrossProfitItem(
+              '売上（税抜）',
+              formatAmountOrZero(getFieldValue(constructionReportRecord, '計算_25'))
+            ) +
+          '</div>' +
+          commissionFooterHtml +
         '</div>' +
         '<div class="gross-profit-col gross-profit-col--op" aria-hidden="true">−</div>' +
         '<div class="gross-profit-col gross-profit-col--costs">' +
@@ -1038,14 +1260,18 @@
         '</div>' +
         '<div class="gross-profit-col gross-profit-col--op" aria-hidden="true">=</div>' +
         '<div class="gross-profit-col gross-profit-col--result">' +
-          renderGrossProfitItem(
-            '粗利益',
-            formatAmountOrZero(getFieldValue(constructionReportRecord, '計算_32'))
-          ) +
-          renderGrossProfitItem(
-            '粗利率',
-            formatPercentOrZero(getFieldValue(constructionReportRecord, '計算_33'))
-          ) +
+          '<div class="gross-profit-col-main">' +
+            renderGrossProfitItem(
+              '粗利益',
+              formatAmountOrZero(getFieldValue(constructionReportRecord, '計算_32'))
+            ) +
+          '</div>' +
+          '<div class="gross-profit-col-footer">' +
+            renderGrossProfitItem(
+              '粗利率',
+              formatPercentOrZero(getFieldValue(constructionReportRecord, '計算_33'))
+            ) +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -1139,71 +1365,145 @@
   }
 
   /**
-   * 施工明細ブロックを生成
-   * 工事報告97のチェック済み項目を「、」区切りで表示
+   * 建物詳細ブロックを生成（旧：施工明細）
+   * 工事報告97の _1_〜_5_ ＋ _6_〜_19_ / 他社 を表示
    *
    * @param {Object|null} record
    * @returns {string}
    */
-  function renderConstructionDetails(record) {
+  function renderBuildingDetails(record) {
+    var codes = FIELD_CODES.buildingDetail;
+
     var pestValue = appendExtraWithUnit(
-      getCheckedValuesJoined(
-        record,
-        FIELD_CODES.constructionDetail.pest
-      ),
-      getFieldValue(
-        record,
-        FIELD_CODES.constructionDetail.pestOther
-      ),
+      getCheckedValuesJoined(record, codes.pest),
+      getFieldValue(record, codes.pestOther),
       ''
     );
 
     var structureValue = appendExtraWithUnit(
-      getCheckedValuesJoined(
-        record,
-        FIELD_CODES.constructionDetail.structure
-      ),
-      getFieldValue(
-        record,
-        FIELD_CODES.constructionDetail.structureFloors
-      ),
+      getCheckedValuesJoined(record, codes.structure),
+      getFieldValue(record, codes.structureFloors),
       '階建'
     );
+
+    var floorHeight = getFieldValue(record, codes.floorHeight);
+    var buildingAge = getFieldValue(record, codes.buildingAge);
+    var buildingType = getCheckedOrTextValue(record, codes.buildingType);
+
+    var disinfection = getCheckedOrTextValue(record, codes.disinfection);
+    var disinfectionOtherYears = getFieldValue(
+      record,
+      codes.disinfectionOtherYears
+    );
+    var disinfectionValue = joinDisplayParts([
+      disinfection,
+      disinfectionOtherYears
+        ? '他社' + disinfectionOtherYears + '年前'
+        : ''
+    ], ' ');
+
+    var animals = getCheckedOrTextValue(record, codes.animals);
+    var animalsDetail = getCheckedOrTextValue(record, codes.animalsDetail);
+    var animalsValue = animals;
+    if (animalsDetail) {
+      animalsValue = animals
+        ? animals + '（' + animalsDetail + '）'
+        : animalsDetail;
+    }
 
     return (
       renderMiniRow(
         '1.工事（契約）の区分',
-        getCheckedValuesJoined(
-          record,
-          FIELD_CODES.constructionDetail.contractType
-        )
+        getCheckedValuesJoined(record, codes.contractType)
       ) +
-      renderMiniRow(
-        '2.害虫',
-        pestValue
-      ) +
+      renderMiniRow('2.害虫', pestValue) +
       renderMiniRow(
         '3.建物',
-        getCheckedValuesJoined(
-          record,
-          FIELD_CODES.constructionDetail.building
-        )
+        getCheckedValuesJoined(record, codes.building)
       ) +
-      renderMiniRow(
-        '4.建物の構造',
-        structureValue
-      ) +
+      renderMiniRow('4.建物の構造', structureValue) +
       renderMiniRow(
         '5.面積',
         appendExtraWithUnit(
           '',
-          getCheckedValuesJoined(
-            record,
-            FIELD_CODES.constructionDetail.area
-          ),
+          getCheckedValuesJoined(record, codes.area) ||
+            getFieldValue(record, codes.area),
           '㎡'
         )
+      ) +
+      renderMiniRow(
+        '6.床高',
+        floorHeight ? floorHeight + 'cm' : ''
+      ) +
+      renderMiniRow(
+        '7.築年',
+        buildingAge ? buildingAge + '年' : ''
+      ) +
+      renderMiniRow('8.種別', buildingType) +
+      renderMiniRow('9.消毒歴', disinfectionValue) +
+      renderMiniRow(
+        '10.床下',
+        getCheckedOrTextValue(record, codes.underfloor)
+      ) +
+      renderMiniRow(
+        '11.換気',
+        getCheckedOrTextValue(record, codes.ventilation)
+      ) +
+      renderMiniRow(
+        '12.カビ',
+        getCheckedOrTextValue(record, codes.mold)
+      ) +
+      renderMiniRow(
+        '13.湿気',
+        getCheckedOrTextValue(record, codes.humidity)
+      ) +
+      renderMiniRow(
+        '14.水漏れ',
+        getCheckedOrTextValue(record, codes.waterLeak)
+      ) +
+      renderMiniRow(
+        '15.井戸',
+        getCheckedOrTextValue(record, codes.well)
+      ) +
+      renderMiniRow(
+        '16.池',
+        getCheckedOrTextValue(record, codes.pond)
+      ) +
+      renderMiniRow('17.動物', animalsValue) +
+      renderMiniRow(
+        '19.ねがらみ',
+        getCheckedOrTextValue(record, codes.negarami)
       )
+    );
+  }
+
+  /**
+   * 表示用パーツを結合（空要素を除く）
+   *
+   * @param {Array<string>} parts
+   * @param {string} separator
+   * @returns {string}
+   */
+  function joinDisplayParts(parts, separator) {
+    return (parts || [])
+      .map(function (part) {
+        return part == null ? '' : String(part).trim();
+      })
+      .filter(Boolean)
+      .join(separator || ' / ');
+  }
+
+  /**
+   * チェックボックス／ドロップダウン／文字列をまとめて取得
+   *
+   * @param {Object|null} record
+   * @param {string} fieldCode
+   * @returns {string}
+   */
+  function getCheckedOrTextValue(record, fieldCode) {
+    return (
+      getCheckedValuesJoined(record, fieldCode) ||
+      getFieldValue(record, fieldCode)
     );
   }
 
@@ -1272,112 +1572,43 @@
   }
 
   /**
-   * 各工程の作業者ブロックを生成
-   * 工事報告97のルックアップ値を、帳票イメージ準拠の3列で表示
+   * 作業者ブロックを生成
+   * 工事報告97 テーブル_15 の 日時_0 / 作業者_実績 を行表示
    *
    * @param {Object|null} record
    * @returns {string}
    */
   function renderWorkers(record) {
-    return (
-      '<div class="karte-workers">' +
-        '<div class="karte-workers-head">' +
-          '<span class="karte-workers-head-spacer"></span>' +
-          '<span class="karte-workers-head-label">施工者名</span>' +
-        '</div>' +
+    var rows = getWorkResultRows(record);
 
-        renderWorkerSection(
-          '（床下及び天井）',
-          [
-            { item: '木部穿孔', code: FIELD_CODES.workers.woodDrill },
-            { item: '木部注入', code: FIELD_CODES.workers.woodInject }
-          ],
-          record
-        ) +
+    if (!rows.length) {
+      return (
+        '<p class="placeholder-text">' +
+          '作業者の登録はありません' +
+        '</p>'
+      );
+    }
 
-        renderWorkerSection(
-          '（フロ・トイレ・\n玄関・勝手口・部分）',
-          [
-            { item: '穿　孔', code: FIELD_CODES.workers.entranceDrill },
-            { item: '注　入', code: FIELD_CODES.workers.entranceInject },
-            { item: '木栓・セメント', code: FIELD_CODES.workers.woodenPlug },
-            {
-              item: '最終確認者\n（リーダー）',
-              code: FIELD_CODES.workers.finalChecker
-            }
-          ],
-          record
-        ) +
-
-        renderWorkerSection(
-          '■木竹炭／調湿剤',
-          [
-            { item: '散　布', code: FIELD_CODES.workers.charcoalSpray }
-          ],
-          record
-        ) +
-
-        renderWorkerSection(
-          '■換気扇',
-          [
-            {
-              item: 'モジュール／タイマー',
-              code: FIELD_CODES.workers.fanModule
-            }
-          ],
-          record
-        ) +
-
-        renderWorkerSection(
-          'ソーラー\n［　電　気　］',
-          [
-            { item: '配　線', code: FIELD_CODES.workers.solarWiring },
-            { item: 'ファン本体', code: FIELD_CODES.workers.fanBody }
-          ],
-          record
-        ) +
-
-        renderWorkerSection(
-          '■ハチ・ムカデ\nダニ（ノミ）',
-          [
-            { item: '施工者', code: FIELD_CODES.workers.pestWorker }
-          ],
-          record
-        ) +
-      '</div>'
-    );
-  }
-
-  /**
-   * 作業者セクション（左:区分 / 中:項目 / 右:値）
-   *
-   * @param {string} groupLabel
-   * @param {Array<{item:string,code:string}>} rows
-   * @param {Object|null} record
-   * @returns {string}
-   */
-  function renderWorkerSection(groupLabel, rows, record) {
     var rowsHtml = rows
       .map(function (row) {
-        var value = getFieldValue(record, row.code);
         return (
-          '<div class="karte-workers-item">' +
-            escapeHtml(row.item).replace(/\n/g, '<br>') +
-          '</div>' +
-          '<div class="karte-workers-dots" aria-hidden="true">・・・</div>' +
-          '<div class="karte-workers-value">' +
-            escapeHtml(value) +
+          '<div class="karte-workers-row">' +
+            '<span class="karte-workers-datetime">' +
+              escapeHtml(row.datetime || '—') +
+            '</span>' +
+            '<span class="karte-workers-names">' +
+              escapeHtml(row.names || '—') +
+            '</span>' +
           '</div>'
         );
       })
       .join('');
 
     return (
-      '<div class="karte-workers-section" style="--worker-rows:' +
-        rows.length +
-      '">' +
-        '<div class="karte-workers-group">' +
-          escapeHtml(groupLabel).replace(/\n/g, '<br>') +
+      '<div class="karte-workers">' +
+        '<div class="karte-workers-head">' +
+          '<span class="karte-workers-datetime">日時</span>' +
+          '<span class="karte-workers-names">作業者</span>' +
         '</div>' +
         rowsHtml +
       '</div>'
@@ -1385,59 +1616,177 @@
   }
 
   /**
-   * 中央右列
+   * テーブル_15 から日時・作業者の行配列を取得
+   *
+   * @param {Object|null} record
+   * @returns {Array<{datetime:string,names:string}>}
+   */
+  function getWorkResultRows(record) {
+    var tableCode = FIELD_CODES.workers.table;
+    if (
+      !record ||
+      !record[tableCode] ||
+      !Array.isArray(record[tableCode].value)
+    ) {
+      return [];
+    }
+
+    return record[tableCode].value
+      .map(function (row) {
+        var fields = (row && row.value) || {};
+        var datetimeField = fields[FIELD_CODES.workers.datetime];
+        var namesField = fields[FIELD_CODES.workers.names];
+        var datetime = formatDateTimeSlash(
+          datetimeField && datetimeField.value
+        );
+        var names = formatMultiSelectValue(
+          namesField && namesField.value
+        );
+        return { datetime: datetime, names: names };
+      })
+      .filter(function (row) {
+        return Boolean(row.datetime || row.names);
+      });
+  }
+
+  /**
+   * 複数選択値を「、」区切り文字列に
+   *
+   * @param {*} value
+   * @returns {string}
+   */
+  function formatMultiSelectValue(value) {
+    if (value == null) {
+      return '';
+    }
+    if (Array.isArray(value)) {
+      return value
+        .map(function (item) {
+          if (item && typeof item === 'object') {
+            return item.name || item.code || item.value || '';
+          }
+          return item == null ? '' : String(item);
+        })
+        .filter(Boolean)
+        .join('、')
+        .trim();
+    }
+    return String(value).trim();
+  }
+
+  /**
+   * DATETIME を YYYY/MM/DD HH:mm 形式に
+   *
+   * @param {*} value
+   * @returns {string}
+   */
+  function formatDateTimeSlash(value) {
+    if (!value) {
+      return '';
+    }
+    var text = String(value).trim();
+    var match = text.match(
+      /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/
+    );
+    if (match) {
+      return (
+        match[1] +
+        '/' +
+        match[2] +
+        '/' +
+        match[3] +
+        ' ' +
+        match[4] +
+        ':' +
+        match[5]
+      );
+    }
+    return formatDateSlash(text);
+  }
+
+  /**
+   * 中央右＋右列（336 UI: 上段2分割＋間取図ワイド＋特記事項）
+   * 中身は337既存の描画関数を利用
    *
    * @param {Object} record
    * @param {Object|null} constructionReportRecord
+   * @param {Array<Object>} inspectionRecords
    * @returns {string}
    */
-  function renderColumnCenterRight(
+  function renderColumn3And4(
     record,
-    constructionReportRecord
+    constructionReportRecord,
+    inspectionRecords
   ) {
     return (
-      '<div class="karte-column">' +
-
-        renderConstructionDateStrip() +
-
-        renderBlock(
-          '施工明細',
-
-          renderConstructionDetails(
-            constructionReportRecord
-          ),
-
-          'block-body--tall block-body--construction-detail',
-
-          true
-        ) +
-
-        renderBlock(
-          '各工程の作業者',
-
-          renderWorkers(
-            constructionReportRecord
-          ),
-
-          'block-body--workers',
-
-          true
-        ) +
-
+      '<div class="karte-column-span2">' +
+        '<div class="karte-split-top">' +
+          '<div class="karte-column-sub karte-column-sub--center-right">' +
+            renderBlock(
+              '建物詳細',
+              renderBuildingDetails(constructionReportRecord),
+              'block-body--building-detail',
+              true
+            ) +
+            renderBlock(
+              '作業者',
+              renderWorkers(constructionReportRecord),
+              'block-body--workers',
+              true
+            ) +
+          '</div>' +
+          '<div class="karte-column-sub karte-column-sub--right">' +
+            renderBlock(
+              '施工履歴',
+              renderConstructionHistory(),
+              'block-body--history',
+              true,
+              PLACEHOLDER_IMAGE_NOTE,
+              true
+            ) +
+            renderBlock(
+              '点検状況',
+              renderInspectionStatus(inspectionRecords),
+              'block-body--inspection',
+              'inspection',
+              '※最新1件のみ表示'
+            ) +
+            renderBlock(
+              'モニタリング状況',
+              renderMonitoringStatus(inspectionRecords),
+              'block-body--monitoring',
+              'inspection',
+              '※最新1件のみ表示'
+            ) +
+            renderBlock(
+              '現場地図',
+              renderFileImages(
+                constructionReportRecord,
+                FIELD_CODES.images.siteMap,
+                '現場地図未登録'
+              ),
+              'block-body--map block-body--map-small',
+              true,
+              '※表示は小さめ'
+            ) +
+          '</div>' +
+        '</div>' +
         renderBlock(
           '間取図',
-
           renderFileImages(
             constructionReportRecord,
             FIELD_CODES.images.floorplan,
             '間取図未登録'
           ),
-
-          'block-body--floorplan',
-
+          'block-body--floorplan block-body--floorplan-large',
           true
         ) +
-
+        renderBlock(
+          '特記事項',
+          renderSpecialNotes(constructionReportRecord),
+          'block-body--notes',
+          true
+        ) +
       '</div>'
     );
   }
@@ -1527,7 +1876,7 @@
 
   /**
    * 点検状況ブロックを生成
-   * 点検・アフター123の点検完了日（最新順・最大3件）
+   * 点検・アフター123の点検完了日（最新1件のみ）
    *
    * @param {Array<Object>} inspectionRecords
    * @returns {string}
@@ -1535,7 +1884,7 @@
   function renderInspectionStatus(inspectionRecords) {
     var records =
       Array.isArray(inspectionRecords)
-        ? inspectionRecords
+        ? inspectionRecords.slice(0, 1)
         : [];
 
     if (!records.length) {
@@ -1547,14 +1896,9 @@
     }
 
     return records
-      .map(function (record, index) {
+      .map(function (record) {
         return renderMiniRow(
-          '点検完了日' +
-            (
-              records.length > 1
-                ? '（' + (index + 1) + '）'
-                : ''
-            ),
+          '点検完了日',
           formatDateSlash(
             getFieldValue(
               record,
@@ -1564,6 +1908,49 @@
         );
       })
       .join('');
+  }
+
+  /**
+   * 施工履歴ブロック（施工完了日）
+   * ※参照先フィールドが未定義のため日付は空（未登録表示）
+   *
+   * @returns {string}
+   */
+  function renderConstructionHistory() {
+    return renderMiniRow('施工完了日', '');
+  }
+
+  /**
+   * モニタリング状況ブロックを生成
+   * ※暫定: 点検状況と同じく点検・アフター123の点検完了日（最新1件・1行）
+   *
+   * @param {Array<Object>} inspectionRecords
+   * @returns {string}
+   */
+  function renderMonitoringStatus(inspectionRecords) {
+    var records =
+      Array.isArray(inspectionRecords)
+        ? inspectionRecords.slice(0, 1)
+        : [];
+
+    if (!records.length) {
+      return (
+        '<p class="placeholder-text">' +
+          '対応する点検完了日はありません' +
+        '</p>'
+      );
+    }
+
+    return renderMiniRow(
+      'モニタリング完了日',
+      formatDateSlash(
+        getFieldValue(
+          records[0],
+          '点検完了日'
+        )
+      ),
+      { shrinkFitLabel: true }
+    );
   }
 
   /**
@@ -1580,128 +1967,6 @@
     return String(value)
       .trim()
       .replace(/-/g, '/');
-  }
-
-  /**
-   * 右列
-   *
-   * @param {Object} record
-   * @param {Object|null} constructionReportRecord
-   * @param {Array<Object>} inspectionRecords
-   * @returns {string}
-   */
-  function renderColumnRight(
-    record,
-    constructionReportRecord,
-    inspectionRecords
-  ) {
-    return (
-      '<div class="karte-column karte-column--right">' +
-
-        renderBlock(
-          '施工履歴',
-
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '2024/03' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              'しろあり防除（新築時）' +
-            '</span>' +
-          '</div>' +
-
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '2026/03' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              '5年点検・追加処理' +
-            '</span>' +
-          '</div>',
-
-          'block-body--history',
-
-          true,
-
-          PLACEHOLDER_IMAGE_NOTE,
-
-          true
-        ) +
-
-        renderBlock(
-          '点検状況',
-
-          renderInspectionStatus(
-            inspectionRecords
-          ),
-
-          'block-body--inspection',
-
-          'inspection',
-
-          '※MAX3回分ほど点検日時が表示'
-        ) +
-
-        renderBlock(
-          'モニタリング状況',
-
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '設置数' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              '4箇所' +
-            '</span>' +
-          '</div>' +
-
-          '<div class="mini-row">' +
-            '<span class="mini-row-label">' +
-              '最終確認' +
-            '</span>' +
-            '<span class="mini-row-value">' +
-              '2026/03/05 捕獲0' +
-            '</span>' +
-          '</div>',
-
-          'block-body--monitoring',
-
-          true,
-
-          PLACEHOLDER_IMAGE_NOTE,
-
-          true
-        ) +
-
-        renderBlock(
-          '現場地図',
-
-          renderFileImages(
-            constructionReportRecord,
-            FIELD_CODES.images.siteMap,
-            '現場地図未登録'
-          ),
-
-          'block-body--map block-body--map-small',
-
-          true,
-
-          '※表示は小さめ'
-        ) +
-
-        renderBlock(
-          '特記事項',
-
-          renderSpecialNotes(
-            constructionReportRecord
-          ),
-
-          'block-body--notes',
-
-          true
-        ) +
-
-      '</div>'
-    );
   }
 
   /**
@@ -1759,8 +2024,24 @@
         )
       : '';
 
+    var stackOrder = STACK_ORDER_BY_TITLE[title];
+    var stackAttr =
+      stackOrder
+        ? ' data-karte-stack="' + stackOrder + '"'
+        : '';
+    var karteTarget = KARTE_TARGET_BY_TITLE[title] || '';
+    var stackIdAttr =
+      karteTarget
+        ? ' id="karte-stack-' + escapeHtml(karteTarget) + '"'
+        : '';
+
     return (
-      '<section class="' + sectionClass + '">' +
+      '<section class="' +
+        sectionClass +
+        '"' +
+        stackAttr +
+        stackIdAttr +
+      '>' +
 
         '<div class="block-title">' +
 

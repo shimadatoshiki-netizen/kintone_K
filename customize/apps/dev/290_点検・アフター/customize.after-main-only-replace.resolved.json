@@ -5,13 +5,32 @@
     "js": [
       {
         "type": "FILE",
+        "file": {
+          "fileKey": "202608230601281216F07F09BF4C7EB0633EC1E505C418143",
+          "name": "pc-detail.js",
+          "contentType": "application/octet-stream",
+          "size": "6096"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "f3282564-59de-44d5-bce2-11a9df059727"
+          "fileKey": "36195bc2-acf2-43d3-930a-de961ff36ab4"
         }
       }
     ],
-    "css": []
+    "css": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202608230601287FB78475F75A432BA6EB2C96621C47EC264",
+          "name": "pc-detail.css",
+          "contentType": "application/octet-stream",
+          "size": "189"
+        }
+      }
+    ]
   },
   "mobile": {
     "js": [],

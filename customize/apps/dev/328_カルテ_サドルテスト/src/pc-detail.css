@@ -811,3 +811,174 @@
   cursor: default;
   max-width: none;
 }
+
+/* --- レスポンシブ縦積み（狭い画面のみ。デスクトップ4列は変更しない） --- */
+
+.karte-dashboard-wrap .karte-stack-jump {
+  display: none;
+}
+
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  contain: none;
+}
+
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport > * {
+  will-change: auto;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  box-shadow: none;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-layout,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column {
+  display: contents;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack] {
+  width: 100%;
+  max-width: 100%;
+  flex: none;
+  min-height: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump {
+  display: block;
+  order: 1;
+  border: 2px solid #222;
+  background: #fff;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1px solid #222;
+  background: #fafafa;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.3;
+  color: #222;
+  cursor: pointer;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-btn:active {
+  background: #eee;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="1"] { order: 1; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="2"] { order: 2; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="3"] { order: 3; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="4"] { order: 4; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="5"] { order: 5; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="6"] { order: 6; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="7"] { order: 7; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="8"] { order: 8; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="9"] { order: 9; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="10"] { order: 10; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="11"] { order: 11; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="12"] { order: 12; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="13"] { order: 13; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="14"] { order: 14; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="15"] { order: 15; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="16"] { order: 16; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="17"] { order: 17; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="18"] { order: 18; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="19"] { order: 19; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="20"] { order: 20; }
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-block,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-block--fill {
+  flex: none;
+  display: block;
+  min-height: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--center-left > .karte-block,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--right > .karte-block {
+  flex: none;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--center-left .block-body,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--right .block-body {
+  flex: none;
+  overflow: visible;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--floorplan,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--map-small {
+  height: auto;
+  min-height: 160px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-image-thumb {
+  height: auto;
+  min-height: 140px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-image-thumb img {
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-layout {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--costs,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-info-strip--5col .karte-info-strip-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-info-strip-cell {
+  font-size: 11px;
+  padding: 4px 2px;
+  word-break: break-word;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-title-note {
+  white-space: normal;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--workers,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--construction-detail {
+  overflow-x: auto;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--tall {
+  min-height: 0;
+}

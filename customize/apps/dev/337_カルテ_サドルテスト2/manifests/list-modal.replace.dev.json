@@ -1,0 +1,18 @@
+{
+  "appId": 337,
+  "appName": "カルテ_サドルテスト2",
+  "appDir": "337_カルテ_サドルテスト2",
+  "env": "dev",
+  "target": "list-modal-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-list.js",
+    "src/pc-detail.js",
+    "src/pc-list-modal.js"
+  ],
+  "addDesktopCssFromSrc": [
+    "src/pc-detail.css",
+    "src/pc-list-modal.css"
+  ]
+}

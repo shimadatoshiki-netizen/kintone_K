@@ -1,0 +1,13 @@
+{
+  "appId": 302,
+  "appName": "担当者マスタ",
+  "appDir": "302_担当者マスタ",
+  "env": "dev",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": [],
+  "removeDesktopCssByName": [],
+  "addDesktopJsFromSrc": [
+    "src/pc-main.js"
+  ],
+  "addDesktopCssFromSrc": []
+}

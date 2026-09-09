@@ -1,0 +1,9 @@
+{
+  "appId": 347,
+  "appName": "現地調査",
+  "appDir": "347_現地調査",
+  "env": "dev",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": ["pc-main.js"],
+  "addDesktopJsFromSrc": ["src/pc-main.js"]
+}

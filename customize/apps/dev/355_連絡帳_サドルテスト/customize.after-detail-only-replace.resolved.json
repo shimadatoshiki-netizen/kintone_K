@@ -1,0 +1,56 @@
+{
+  "app": 355,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "name": "karte-detail-renderer.js",
+        "file": {
+          "fileKey": "b1f27670-db7a-41bb-90c7-ed263483b3f5"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-view-modal.js",
+        "file": {
+          "fileKey": "7b609848-2ce9-4922-8cef-2934d27415f5"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.js",
+        "file": {
+          "fileKey": "9827f450-0c59-4c56-814b-957c3745b670"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "name": "karte-detail.css",
+        "file": {
+          "fileKey": "62f228c6-3e9f-4fd3-a25d-50ed8b653a4b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-list-modal.css",
+        "file": {
+          "fileKey": "95b4589d-9b46-4ab7-adb3-d5d6cae4edcd"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.css",
+        "file": {
+          "fileKey": "7c69befe-019c-410c-8a4a-6937295a1213"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

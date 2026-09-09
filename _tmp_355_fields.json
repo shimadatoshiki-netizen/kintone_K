@@ -1,0 +1,532 @@
+{
+  "revision": "35",
+  "summary": [
+    {
+      "code": "取引区分",
+      "type": "RADIO_BUTTON",
+      "label": "取引区分"
+    },
+    {
+      "code": "通話日時",
+      "type": "DATETIME",
+      "label": "通話日時"
+    },
+    {
+      "code": "電話メモID",
+      "type": "RECORD_NUMBER",
+      "label": "連絡帳ID"
+    },
+    {
+      "code": "工務店電話番号_0",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "工務店電話番号"
+    },
+    {
+      "code": "更新者",
+      "type": "MODIFIER",
+      "label": "更新者"
+    },
+    {
+      "code": "現場住所",
+      "type": "MULTI_LINE_TEXT",
+      "label": "現場住所"
+    },
+    {
+      "code": "ステータス",
+      "type": "STATUS",
+      "label": "ステータス"
+    },
+    {
+      "code": "カテゴリー",
+      "type": "CATEGORY",
+      "label": "カテゴリー"
+    },
+    {
+      "code": "連絡者電話番号",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "連絡者電話番号"
+    },
+    {
+      "code": "連絡者氏名",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "連絡者氏名"
+    },
+    {
+      "code": "電話番号",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "電話番号"
+    },
+    {
+      "code": "工務店名",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "工務店名"
+    },
+    {
+      "code": "工務店担当者",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "工務店担当者"
+    },
+    {
+      "code": "事務担当者",
+      "type": "USER_SELECT",
+      "label": "事務担当者"
+    },
+    {
+      "code": "連絡者ふりがな",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "ふりがな"
+    },
+    {
+      "code": "作業者",
+      "type": "STATUS_ASSIGNEE",
+      "label": "作業者"
+    },
+    {
+      "code": "作成者",
+      "type": "CREATOR",
+      "label": "対応者"
+    },
+    {
+      "code": "共通項目",
+      "type": "GROUP",
+      "label": "共通項目"
+    },
+    {
+      "code": "現場名",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "現場名"
+    },
+    {
+      "code": "更新日時",
+      "type": "UPDATED_TIME",
+      "label": "更新日時"
+    },
+    {
+      "code": "工務店住所",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "工務店住所"
+    },
+    {
+      "code": "連絡者住所",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "連絡者住所"
+    },
+    {
+      "code": "通話内容",
+      "type": "MULTI_LINE_TEXT",
+      "label": "通話内容"
+    },
+    {
+      "code": "BtoC",
+      "type": "GROUP",
+      "label": "BtoC"
+    },
+    {
+      "code": "電話番号_予備",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "電話番号（予備）"
+    },
+    {
+      "code": "BtoB",
+      "type": "GROUP",
+      "label": "BtoB"
+    },
+    {
+      "code": "通話項目",
+      "type": "DROP_DOWN",
+      "label": "通話項目"
+    },
+    {
+      "code": "現場ふりがな",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "ふりがな"
+    },
+    {
+      "code": "FAX",
+      "type": "SINGLE_LINE_TEXT",
+      "label": "FAX"
+    },
+    {
+      "code": "営業担当者",
+      "type": "USER_SELECT",
+      "label": "営業担当者"
+    },
+    {
+      "code": "電話ステータス",
+      "type": "DROP_DOWN",
+      "label": "電話ステータス"
+    },
+    {
+      "code": "作成日時",
+      "type": "CREATED_TIME",
+      "label": "作成日時"
+    }
+  ],
+  "properties": {
+    "取引区分": {
+      "type": "RADIO_BUTTON",
+      "code": "取引区分",
+      "label": "取引区分",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "BtoC": {
+          "label": "BtoC",
+          "index": "1"
+        },
+        "BtoB": {
+          "label": "BtoB",
+          "index": "0"
+        }
+      },
+      "defaultValue": "BtoB",
+      "align": "HORIZONTAL"
+    },
+    "通話日時": {
+      "type": "DATETIME",
+      "code": "通話日時",
+      "label": "通話日時",
+      "noLabel": false,
+      "required": false,
+      "unique": false,
+      "defaultValue": "",
+      "defaultNowValue": true
+    },
+    "電話メモID": {
+      "type": "RECORD_NUMBER",
+      "code": "電話メモID",
+      "label": "連絡帳ID",
+      "noLabel": false
+    },
+    "工務店電話番号_0": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "工務店電話番号_0",
+      "label": "工務店電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新者": {
+      "type": "MODIFIER",
+      "code": "更新者",
+      "label": "更新者",
+      "noLabel": false
+    },
+    "現場住所": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "現場住所",
+      "label": "現場住所",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "ステータス": {
+      "type": "STATUS",
+      "code": "ステータス",
+      "label": "ステータス",
+      "enabled": false
+    },
+    "カテゴリー": {
+      "type": "CATEGORY",
+      "code": "カテゴリー",
+      "label": "カテゴリー",
+      "enabled": false
+    },
+    "連絡者電話番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "連絡者電話番号",
+      "label": "連絡者電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "連絡者氏名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "連絡者氏名",
+      "label": "連絡者氏名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "電話番号": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "電話番号",
+      "label": "電話番号",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "13",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "工務店名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "工務店名",
+      "label": "工務店名",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "工務店担当者": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "工務店担当者",
+      "label": "工務店担当者",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "事務担当者": {
+      "type": "USER_SELECT",
+      "code": "事務担当者",
+      "label": "事務担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "連絡者ふりがな": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "連絡者ふりがな",
+      "label": "ふりがな",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "作業者": {
+      "type": "STATUS_ASSIGNEE",
+      "code": "作業者",
+      "label": "作業者",
+      "enabled": false
+    },
+    "作成者": {
+      "type": "CREATOR",
+      "code": "作成者",
+      "label": "対応者",
+      "noLabel": false
+    },
+    "共通項目": {
+      "type": "GROUP",
+      "code": "共通項目",
+      "label": "共通項目",
+      "noLabel": true,
+      "openGroup": true
+    },
+    "現場名": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "現場名",
+      "label": "現場名",
+      "noLabel": false,
+      "required": true,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "更新日時": {
+      "type": "UPDATED_TIME",
+      "code": "更新日時",
+      "label": "更新日時",
+      "noLabel": false
+    },
+    "工務店住所": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "工務店住所",
+      "label": "工務店住所",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "連絡者住所": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "連絡者住所",
+      "label": "連絡者住所",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "通話内容": {
+      "type": "MULTI_LINE_TEXT",
+      "code": "通話内容",
+      "label": "通話内容",
+      "noLabel": false,
+      "required": false,
+      "defaultValue": ""
+    },
+    "BtoC": {
+      "type": "GROUP",
+      "code": "BtoC",
+      "label": "BtoC",
+      "noLabel": true,
+      "openGroup": true
+    },
+    "電話番号_予備": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "電話番号_予備",
+      "label": "電話番号（予備）",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "BtoB": {
+      "type": "GROUP",
+      "code": "BtoB",
+      "label": "BtoB",
+      "noLabel": true,
+      "openGroup": true
+    },
+    "通話項目": {
+      "type": "DROP_DOWN",
+      "code": "通話項目",
+      "label": "通話項目",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "報告": {
+          "label": "報告",
+          "index": "7"
+        },
+        "見積": {
+          "label": "見積",
+          "index": "1"
+        },
+        "ハチ・樹木": {
+          "label": "ハチ・樹木",
+          "index": "2"
+        },
+        "害虫": {
+          "label": "害虫",
+          "index": "3"
+        },
+        "アフター": {
+          "label": "アフター",
+          "index": "0"
+        },
+        "施工（継続）依頼": {
+          "label": "施工（継続）依頼",
+          "index": "5"
+        },
+        "その他": {
+          "label": "その他",
+          "index": "4"
+        },
+        "クレーム": {
+          "label": "クレーム",
+          "index": "6"
+        }
+      },
+      "defaultValue": ""
+    },
+    "現場ふりがな": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "現場ふりがな",
+      "label": "ふりがな",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "FAX": {
+      "type": "SINGLE_LINE_TEXT",
+      "code": "FAX",
+      "label": "FAX",
+      "noLabel": false,
+      "required": false,
+      "minLength": "",
+      "maxLength": "",
+      "expression": "",
+      "hideExpression": false,
+      "unique": false,
+      "defaultValue": ""
+    },
+    "営業担当者": {
+      "type": "USER_SELECT",
+      "code": "営業担当者",
+      "label": "営業担当者",
+      "noLabel": false,
+      "required": false,
+      "entities": [],
+      "defaultValue": []
+    },
+    "電話ステータス": {
+      "type": "DROP_DOWN",
+      "code": "電話ステータス",
+      "label": "電話ステータス",
+      "noLabel": false,
+      "required": true,
+      "options": {
+        "完了": {
+          "label": "完了",
+          "index": "2"
+        },
+        "未処理": {
+          "label": "未処理",
+          "index": "0"
+        },
+        "処理中": {
+          "label": "処理中",
+          "index": "1"
+        }
+      },
+      "defaultValue": "未処理"
+    },
+    "作成日時": {
+      "type": "CREATED_TIME",
+      "code": "作成日時",
+      "label": "作成日時",
+      "noLabel": false
+    }
+  }
+}
