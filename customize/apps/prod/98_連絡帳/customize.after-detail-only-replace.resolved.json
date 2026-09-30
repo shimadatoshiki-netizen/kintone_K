@@ -1,0 +1,112 @@
+{
+  "app": 98,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "name": "kuroshiro.min.js",
+        "file": {
+          "fileKey": "73ff6996-1bf2-4041-bfe5-06081c6ddf71"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuroshiro-analyzer-kuromoji.min.js",
+        "file": {
+          "fileKey": "a0aabc8a-634b-49ae-9963-30f3bf48600f"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-a.js",
+        "file": {
+          "fileKey": "cdba65a2-7128-4db9-a397-bb32170ce8b0"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-b.js",
+        "file": {
+          "fileKey": "c9319a2e-8ddf-4560-9952-3b5987a184bb"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-detail-renderer.js",
+        "file": {
+          "fileKey": "81576bfd-63d4-4998-b241-d0983ec9286a"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-view-modal.js",
+        "file": {
+          "fileKey": "12431016-bb3f-4ab2-9b8c-b8f75b383f78"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.js",
+        "file": {
+          "fileKey": "b966a2ab-3c90-4358-82ed-01815890bec9"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-trade-type.js",
+        "file": {
+          "fileKey": "15cfd79e-dd4b-4e03-827e-0d58974f07db"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-status.js",
+        "file": {
+          "fileKey": "46fc5e29-90e1-4e18-b996-a6442121a14c"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-furigana.js",
+        "file": {
+          "fileKey": "0e2f2ac5-c4f4-4f45-a4a7-be72d48faae4"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-notice-title.js",
+        "file": {
+          "fileKey": "6f61324c-311a-4026-809c-474d5d54540e"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "name": "karte-detail.css",
+        "file": {
+          "fileKey": "cd2525e0-5442-4980-bd6c-81563cefa2e5"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-list-modal.css",
+        "file": {
+          "fileKey": "6882bc1e-3a5a-4d19-b108-2d121fece010"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-detail.css",
+        "file": {
+          "fileKey": "62d0191e-ba9c-45a3-b94b-fa92021b8c86"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

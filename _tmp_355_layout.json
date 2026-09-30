@@ -98,6 +98,13 @@
               "size": {
                 "width": "234"
               }
+            },
+            {
+              "type": "SINGLE_LINE_TEXT",
+              "code": "閲覧用カルテルックアップ",
+              "size": {
+                "width": "220"
+              }
             }
           ]
         },
@@ -139,6 +146,14 @@
               "code": "電話メモID",
               "size": {
                 "width": "120"
+              }
+            },
+            {
+              "type": "SPACER",
+              "elementId": "auto_copy",
+              "size": {
+                "width": "140",
+                "height": "50"
               }
             }
           ]
@@ -252,6 +267,31 @@
           "type": "ROW",
           "fields": [
             {
+              "type": "DROP_DOWN",
+              "code": "報告時電話ステータス",
+              "size": {
+                "width": "196"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ROW",
+          "fields": [
+            {
+              "type": "MULTI_LINE_TEXT",
+              "code": "対応内容",
+              "size": {
+                "width": "980",
+                "innerHeight": "88"
+              }
+            }
+          ]
+        },
+        {
+          "type": "ROW",
+          "fields": [
+            {
               "type": "USER_SELECT",
               "code": "事務担当者",
               "size": {
@@ -268,7 +308,19 @@
           ]
         }
       ]
+    },
+    {
+      "type": "ROW",
+      "fields": [
+        {
+          "type": "SINGLE_LINE_TEXT",
+          "code": "通知見出し",
+          "size": {
+            "width": "193"
+          }
+        }
+      ]
     }
   ],
-  "revision": "35"
+  "revision": "75"
 }

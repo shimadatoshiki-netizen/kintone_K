@@ -3,14 +3,23 @@
 
   var FIELD_CODE = '閲覧用カルテルックアップ';
   var RELATED_APP = 337;
+  var REPORT_APP = 294;
   var DIALOG_ID = 'js-karte-lookup-filter';
+  var DISPLAY_FIELD = '閲覧用カルテ';
+  var ID_FIELD = '閲覧用カルテID';
   var SHOW_EVENTS = ['app.record.create.show', 'app.record.edit.show'];
+  var EXTRA_FILTER_FIELDS = [
+    { code: 'phone', label: '電話番号', opLabel: '次のキーワードを含む', kind: 'report-like', fields: ['電話番号', '電話番号_予備'] },
+    { code: 'site-address', label: '現場住所(工事先)', opLabel: '次のキーワードを含む', kind: 'report-like', fields: ['現場場所'] },
+    { code: 'work-date', label: '施工日', opLabel: '等しい', kind: 'report-date', fields: ['日付_15'] }
+  ];
   var KARTE_ICON_SVG =
     '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
       '<path fill="currentColor" d="M7 3h8l5 5v13H7V3zm8 1.5V9h4.5L15 4.5zM9 12h9v1.5H9V12zm0 3.5h9V17H9v-1.5zM9 8.5h4V10H9V8.5z"/>' +
     '</svg>';
 
   var opening = false;
+  var allowNativeGet = false;
 
   function escapeHtml(value) {
     return String(value || '')
@@ -40,11 +49,364 @@
     return String(rec.record[FIELD_CODE].value || '').trim();
   }
 
-  function setLookupValue(name) {
+  function setLookupValue(name, workId) {
     var rec = kintone.app.record.get();
     if (!rec || !rec.record || !rec.record[FIELD_CODE]) return;
-    rec.record[FIELD_CODE].value = name;
+    var trimmed = String(name || '').trim();
+    rec.record[FIELD_CODE].value = trimmed;
     kintone.app.record.set(rec);
+    if (!trimmed) return;
+    allowNativeGet = true;
+    acquireLookup({
+      name: trimmed,
+      workId: String(workId || '').trim(),
+      remain: 45,
+      closeTries: 0,
+      clickedGet: false,
+      setTries: 0
+    });
+  }
+
+  function finishNativeGet() {
+    allowNativeGet = false;
+  }
+
+  function lookupInputReady(control, expected) {
+    var input = control.querySelector('input.input-text-cybozu, input');
+    return !input || input.value === expected;
+  }
+
+  function lookupAcquired(control) {
+    return !!(control && control.querySelector('.validator-valid-cybozu'));
+  }
+
+  function laterAcquire(state, wait) {
+    setTimeout(function () {
+      acquireLookup(state);
+    }, wait || 200);
+  }
+
+  function hideNativeLookupQuietly() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.lookup-selector-gaia, .lookup-selector-filter-dialog-gaia'),
+      function (node) {
+        var dialog = node.closest('.ocean-ui-dialog, .goog-modalpopup') || node;
+        dialog.style.display = 'none';
+        dialog.setAttribute('aria-hidden', 'true');
+        var prev = dialog.previousElementSibling;
+        if (prev && /ocean-ui-dialog-bg|goog-modalpopup-bg/.test(String(prev.className || ''))) {
+          prev.style.display = 'none';
+        }
+      }
+    );
+  }
+
+  function visibleLookupSelector() {
+    var nodes = document.querySelectorAll('.lookup-selector-gaia');
+    for (var i = 0; i < nodes.length; i++) {
+      if (isDisplayed(nodes[i])) return nodes[i];
+    }
+    return null;
+  }
+
+  function closeVisibleLookupSelectors() {
+    var closed = false;
+    var nodes = document.querySelectorAll('.lookup-selector-gaia');
+    for (var i = 0; i < nodes.length; i++) {
+      var dialog = nodes[i].closest('.ocean-ui-dialog, .goog-modalpopup') || nodes[i];
+      var closeBtn = dialog.querySelector(
+        '.ocean-ui-dialog-title-close, .ocean-ui-dialog-close, .gaia-argoui-dialog-close, [class*="dialog-close"], [aria-label="閉じる"], [aria-label="Close"]'
+      );
+      if (closeBtn && typeof closeBtn.click === 'function') closeBtn.click();
+      dialog.style.display = 'none';
+      dialog.setAttribute('aria-hidden', 'true');
+      var prev = dialog.previousElementSibling;
+      if (prev && /ocean-ui-dialog-bg|goog-modalpopup-bg/.test(String(prev.className || ''))) {
+        prev.style.display = 'none';
+      }
+      closed = true;
+    }
+    if (!closed) return;
+    var visibleDialog = false;
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.ocean-ui-dialog, .goog-modalpopup'),
+      function (dialog) {
+        if (dialog.style.display === 'none') return;
+        if (isDisplayed(dialog)) visibleDialog = true;
+      }
+    );
+    if (visibleDialog) return;
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.ocean-ui-dialog-bg, .goog-modalpopup-bg'),
+      function (bg) {
+        bg.style.display = 'none';
+      }
+    );
+  }
+
+  function acquireLookup(state) {
+    if (!allowNativeGet) return;
+    bindField();
+    var control = findFieldControl();
+    if (!control || !state.name) {
+      finishNativeGet();
+      return;
+    }
+    if (lookupAcquired(control)) {
+      finishNativeGet();
+      return;
+    }
+    if (!lookupInputReady(control, state.name)) {
+      if (state.remain > 0) {
+        state.remain -= 1;
+        laterAcquire(state, 80);
+        return;
+      }
+      finishNativeGet();
+      return;
+    }
+    if (!state.clickedGet) {
+      if (visibleLookupSelector() && state.closeTries < 8) {
+        state.closeTries += 1;
+        closeVisibleLookupSelectors();
+        laterAcquire(state, 250);
+        return;
+      }
+      state.clickedGet = true;
+      var opener = control.querySelector('button.input-lookup-gaia');
+      if (opener) opener.click();
+      laterAcquire(state, 500);
+      return;
+    }
+    var setButton = findMatchingSet(state.name, state.workId);
+    if (setButton && state.setTries < 4) {
+      state.setTries += 1;
+      setButton.click();
+      laterAcquire(state, 400);
+      return;
+    }
+    if (state.remain > 0) {
+      state.remain -= 1;
+      laterAcquire(state, 200);
+      return;
+    }
+    finishNativeGet();
+  }
+
+  function isSetButton(button) {
+    if (!button || button.classList.contains('js-karte-open-icon')) return false;
+    if (button.classList.contains('input-lookup-gaia')) return false;
+    var label = normalizeLabel(button.textContent).toLowerCase();
+    return label === '選択' || label === 'set' || label === '取得';
+  }
+
+  function findSetButton(row) {
+    var buttons = row.querySelectorAll('button');
+    var fallback = null;
+    for (var i = 0; i < buttons.length; i++) {
+      if (buttons[i].classList.contains('js-karte-open-icon')) continue;
+      if (isSetButton(buttons[i])) return buttons[i];
+      if (!fallback && buttons[i].classList.contains('button-simple-cybozu')) fallback = buttons[i];
+    }
+    return fallback;
+  }
+
+  function rowCellLabels(row) {
+    var labels = [];
+    var cells = row.querySelectorAll('td');
+    for (var i = 0; i < cells.length; i++) {
+      labels.push(normalizeLabel(cellTextWithoutIcon(cells[i])));
+    }
+    return labels;
+  }
+
+  function findMatchingSet(name, workId) {
+    var wantedName = normalizeLabel(name);
+    var wantedWorkId = normalizeLabel(workId);
+    var rows = document.querySelectorAll(
+      '.lookup-selector-gaia tr.lookup-tr-gaia, .lookup-tbody-gaia tr.lookup-tr-gaia'
+    );
+    var nameOnly = null;
+    for (var i = 0; i < rows.length; i++) {
+      var dialog = rows[i].closest('.ocean-ui-dialog, .lookup-selector-gaia');
+      if (dialog && !isDisplayed(dialog)) continue;
+      var labels = rowCellLabels(rows[i]);
+      if (labels.indexOf(wantedName) === -1) continue;
+      if (wantedWorkId && labels.indexOf(wantedWorkId) !== -1) {
+        return findSetButton(rows[i]);
+      }
+      if (!nameOnly) nameOnly = rows[i];
+    }
+    if (wantedWorkId) return null;
+    return nameOnly && findSetButton(nameOnly);
+  }
+
+  function hideKarteIdField() {
+    try {
+      kintone.app.record.setFieldShown(ID_FIELD, false);
+    } catch (error) {}
+    try {
+      kintone.app.record.setFieldShown(FIELD_CODE, false);
+    } catch (error) {}
+  }
+
+  function showKarteSavedNotice(name) {
+    var existing = document.getElementById('js-karte-saved-notice');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var notice = document.createElement('div');
+    notice.id = 'js-karte-saved-notice';
+    notice.className = 'js-karte-saved-notice';
+    notice.setAttribute('role', 'status');
+    notice.textContent = '「閲覧用カルテ」欄に入力しました。';
+    document.body.appendChild(notice);
+    setTimeout(function () {
+      if (notice.parentNode) notice.parentNode.removeChild(notice);
+    }, 1800);
+  }
+
+  function setKarteSelection(name, recordId) {
+    var rec = kintone.app.record.get();
+    if (!rec || !rec.record) return;
+    var trimmed = String(name || '').trim();
+    var id = String(recordId || '').trim();
+    if (!trimmed || !rec.record[DISPLAY_FIELD]) return;
+    rec.record[DISPLAY_FIELD].value = trimmed;
+    if (rec.record[ID_FIELD]) rec.record[ID_FIELD].value = id;
+    kintone.app.record.set(rec);
+    setTimeout(function () {
+      mountPickerButton();
+      var current = '';
+      try {
+        var next = kintone.app.record.get();
+        current = String((next.record[DISPLAY_FIELD] && next.record[DISPLAY_FIELD].value) || '').trim();
+      } catch (error) {}
+      if (current === trimmed) showKarteSavedNotice(trimmed);
+    }, 0);
+  }
+
+  function mountPickerButton(remain) {
+    var left = remain == null ? 20 : remain;
+    var el = null;
+    try {
+      el = kintone.app.record.getFieldElement(DISPLAY_FIELD);
+    } catch (error) {}
+    if (!el) {
+      if (left > 0) setTimeout(function () { mountPickerButton(left - 1); }, 200);
+      return;
+    }
+    var input = el.querySelector('input.input-text-cybozu, input');
+    if (input) input.readOnly = true;
+    if (el.querySelector('.js-karte-pick-btn')) return;
+    var valueEl = el.querySelector('.control-value-gaia') || el;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'js-karte-pick-btn';
+    button.textContent = 'カルテを検索';
+    button.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var current = '';
+      try {
+        var rec = kintone.app.record.get();
+        current = String((rec.record[DISPLAY_FIELD] && rec.record[DISPLAY_FIELD].value) || '');
+      } catch (err) {}
+      openDialog(current.trim());
+    });
+    valueEl.appendChild(button);
+  }
+
+  function openSavedKarte(recordId, name) {
+    var id = String(recordId || '').trim();
+    if (id) {
+      openKarteById(id);
+      return;
+    }
+    var customerName = String(name || '').trim();
+    if (!customerName) return;
+    kintone.api(kintone.api.url('/k/v1/records', true), 'GET', {
+      app: RELATED_APP,
+      query: '顧客名 = "' + escapeQueryValue(customerName) + '" order by $id desc limit 1',
+      fields: ['$id']
+    }).then(function (resp) {
+      var record = (resp.records || [])[0];
+      if (!record) {
+        alert('該当するカルテが見つかりませんでした。');
+        return;
+      }
+      openKarteById(fieldText(record, '$id'));
+    }).catch(function (err) {
+      console.warn('[karte-lookup] open saved karte failed', err);
+      alert('カルテの取得に失敗しました。');
+    });
+  }
+
+  function renderSavedKarteLink(name, recordId) {
+    var boundName = String(name || '').trim();
+    var boundId = String(recordId || '').trim();
+    if (!boundName) return;
+
+    function displayContent() {
+      var el = null;
+      try {
+        el = kintone.app.record.getFieldElement(DISPLAY_FIELD);
+      } catch (error) {}
+      if (el) {
+        var found = el.querySelector('.control-value-content-gaia');
+        if (found) return found;
+        if (el.classList && el.classList.contains('control-value-content-gaia')) return el;
+      }
+      var labels = document.querySelectorAll('.control-label-text-gaia');
+      for (var i = 0; i < labels.length; i++) {
+        if (normalizeLabel(labels[i].textContent) !== normalizeLabel(DISPLAY_FIELD)) continue;
+        var control = labels[i].closest('.control-gaia');
+        var content = control && control.querySelector('.control-value-content-gaia');
+        if (content) return content;
+      }
+      return null;
+    }
+
+    function apply() {
+      var content = displayContent();
+      if (!content) return;
+      if (normalizeLabel(content.textContent) !== normalizeLabel(boundName)) return;
+      if (content.dataset.karteLinkBound === '1') return;
+      content.dataset.karteLinkBound = '1';
+      content.classList.add('js-karte-saved-link');
+      content.setAttribute('role', 'link');
+      content.tabIndex = 0;
+      content.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSavedKarte(boundId, boundName);
+      });
+      content.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        openSavedKarte(boundId, boundName);
+      });
+    }
+
+    apply();
+    var root = document.getElementById('record-gaia') || document.body;
+    if (root.dataset.karteLinkWatch !== '1') {
+      root.dataset.karteLinkWatch = '1';
+      var timer = null;
+      var observer = new MutationObserver(function () {
+        if (timer) return;
+        timer = setTimeout(function () {
+          timer = null;
+          apply();
+        }, 50);
+      });
+      observer.observe(root, { childList: true, subtree: true });
+    }
+    var tries = 0;
+    var poll = setInterval(function () {
+      tries += 1;
+      apply();
+      var content = displayContent();
+      if ((content && content.dataset.karteLinkBound === '1') || tries > 40) clearInterval(poll);
+    }, 250);
   }
 
   function findFieldControl() {
@@ -100,6 +462,9 @@
     var overlay = document.getElementById(DIALOG_ID);
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
     closeNativeLookupWindows();
+    closeVisibleLookupSelectors();
+    setTimeout(closeVisibleLookupSelectors, 0);
+    setTimeout(closeVisibleLookupSelectors, 300);
   }
 
   function closeNativeLookupWindows() {
@@ -118,14 +483,101 @@
     hideExtraDialogMasks();
   }
 
-  function buildQuery(nameKw, addrKw, andMode) {
-    var parts = [];
-    if (nameKw) parts.push('顧客名 like "' + escapeQueryValue(nameKw) + '"');
-    if (addrKw) parts.push('住所 like "' + escapeQueryValue(addrKw) + '"');
+  function extraFieldByCode(code) {
+    for (var i = 0; i < EXTRA_FILTER_FIELDS.length; i++) {
+      if (EXTRA_FILTER_FIELDS[i].code === code) return EXTRA_FILTER_FIELDS[i];
+    }
+    return EXTRA_FILTER_FIELDS[0];
+  }
+
+  function extraFieldOptions(selected) {
+    return EXTRA_FILTER_FIELDS.map(function (field) {
+      var picked = field.code === selected ? ' selected' : '';
+      return '<option value="' + escapeHtml(field.code) + '"' + picked + '>' + escapeHtml(field.label) + '</option>';
+    }).join('');
+  }
+
+  function normalizeDate(value) {
+    var text = String(value || '').trim().replace(/[./]/g, '-');
+    var match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!match) {
+      var compact = text.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (!compact) return '';
+      match = compact;
+    }
+    return match[1] + '-' + ('0' + match[2]).slice(-2) + '-' + ('0' + match[3]).slice(-2);
+  }
+
+  function workIdClause(ids) {
+    if (!ids || !ids.length) return '__NO_MATCH__';
+    if (ids.length === 1) return '工事ID = ' + ids[0];
+    return '工事ID in (' + ids.join(',') + ')';
+  }
+
+  function workIdsForExtra(field, value) {
+    var query = '';
+    if (field.kind === 'report-date') {
+      query = field.fields[0] + ' = "' + normalizeDate(value) + '"';
+    } else {
+      var escaped = escapeQueryValue(value);
+      var ors = field.fields.map(function (code) {
+        return code + ' like "' + escaped + '"';
+      });
+      query = ors.length > 1 ? '(' + ors.join(' or ') + ')' : ors[0];
+    }
+    return kintone.api(kintone.api.url('/k/v1/records', true), 'GET', {
+      app: REPORT_APP,
+      query: query + ' order by $id desc limit 500',
+      fields: ['工事ID']
+    }).then(function (resp) {
+      var ids = [];
+      (resp.records || []).forEach(function (record) {
+        var id = String(fieldText(record, '工事ID') || '').trim();
+        if (/^\d+$/.test(id) && ids.indexOf(id) === -1) ids.push(id);
+      });
+      return ids;
+    });
+  }
+
+  function buildQuery(parts, andMode) {
+    var filled = (parts || []).filter(function (part) { return part; });
     var cond = '';
-    if (parts.length === 1) cond = parts[0];
-    else if (parts.length > 1) cond = parts.join(andMode ? ' and ' : ' or ');
+    if (filled.length === 1) cond = filled[0];
+    else if (filled.length > 1) cond = filled.join(andMode ? ' and ' : ' or ');
     return (cond ? cond + ' ' : '') + 'order by $id desc limit 100';
+  }
+
+  function syncAddConditionButton(overlay) {
+    var button = overlay.querySelector('[data-role="add-condition"]');
+    var rows = overlay.querySelectorAll('[data-role="extra-row"]');
+    if (button) button.disabled = rows.length >= EXTRA_FILTER_FIELDS.length;
+  }
+
+  function addExtraCondition(overlay) {
+    var list = overlay.querySelector('[data-role="extra-conditions"]');
+    if (!list) return;
+    if (list.querySelectorAll('[data-role="extra-row"]').length >= EXTRA_FILTER_FIELDS.length) return;
+    var row = document.createElement('div');
+    row.className = 'js-karte-lookup-row';
+    row.setAttribute('data-role', 'extra-row');
+    row.innerHTML =
+      '<select class="js-karte-lookup-select" data-role="extra-field">' + extraFieldOptions('phone') + '</select>' +
+      '<select class="js-karte-lookup-select" data-role="extra-op" disabled><option>次のキーワードを含む</option></select>' +
+      '<input class="js-karte-lookup-input" data-role="extra-value" type="text">' +
+      '<button type="button" class="js-karte-lookup-remove" data-role="extra-remove" aria-label="条件を削除">－</button>';
+    list.appendChild(row);
+    var fieldSelect = row.querySelector('[data-role="extra-field"]');
+    var opSelect = row.querySelector('[data-role="extra-op"]');
+    fieldSelect.addEventListener('change', function () {
+      var field = extraFieldByCode(fieldSelect.value);
+      opSelect.innerHTML = '<option>' + escapeHtml(field.opLabel) + '</option>';
+    });
+    row.querySelector('[data-role="extra-remove"]').addEventListener('click', function () {
+      row.parentNode.removeChild(row);
+      syncAddConditionButton(overlay);
+    });
+    syncAddConditionButton(overlay);
+    row.querySelector('[data-role="extra-value"]').focus();
   }
 
   function renderRows(records) {
@@ -135,7 +587,7 @@
     var rows = records.map(function (record) {
       var id = fieldText(record, '$id');
       return (
-        '<tr data-name="' + escapeHtml(fieldText(record, '顧客名')) + '" data-id="' + escapeHtml(id) + '">' +
+        '<tr data-name="' + escapeHtml(fieldText(record, '顧客名')) + '" data-id="' + escapeHtml(id) + '" data-work-id="' + escapeHtml(fieldText(record, '工事ID')) + '">' +
           '<td>' +
             '<button type="button" class="js-karte-open-icon" data-id="' + escapeHtml(id) + '" title="カルテを表示" aria-label="カルテを表示">' +
               KARTE_ICON_SVG +
@@ -167,14 +619,57 @@
     var andMode = overlay.querySelector('[data-role="logic-and"]').checked;
     var status = overlay.querySelector('[data-role="status"]');
     var result = overlay.querySelector('[data-role="result"]');
+    var parts = [];
+    if (nameKw) {
+      var nameQuery = escapeQueryValue(nameKw);
+      parts.push('(顧客名 like "' + nameQuery + '" or フリガナ like "' + nameQuery + '")');
+    }
+    if (addrKw) parts.push('住所 like "' + escapeQueryValue(addrKw) + '"');
+    var extras = [];
+    var extraRows = overlay.querySelectorAll('[data-role="extra-row"]');
+    for (var i = 0; i < extraRows.length; i++) {
+      var code = extraRows[i].querySelector('[data-role="extra-field"]').value;
+      var value = String(extraRows[i].querySelector('[data-role="extra-value"]').value || '').trim();
+      if (!value) continue;
+      var field = extraFieldByCode(code);
+      if (field.kind === 'report-date' && !normalizeDate(value)) {
+        status.textContent = field.label + 'は YYYY-MM-DD で入力してください。';
+        return;
+      }
+      extras.push({ field: field, value: value });
+    }
     status.textContent = '検索中...';
     result.innerHTML = '';
 
-    kintone.api(kintone.api.url('/k/v1/records', true), 'GET', {
-      app: RELATED_APP,
-      query: buildQuery(nameKw, addrKw, andMode),
-      fields: ['$id', '顧客名', '住所', 'フリガナ', '電話番号', '工事ID']
+    Promise.all(extras.map(function (extra) {
+      return workIdsForExtra(extra.field, extra.value);
+    })).then(function (idLists) {
+      var hadNoMatch = false;
+      for (var n = 0; n < idLists.length; n++) {
+        var clause = workIdClause(idLists[n]);
+        if (clause === '__NO_MATCH__') {
+          hadNoMatch = true;
+          if (andMode) {
+            status.textContent = '';
+            result.innerHTML = renderRows([]);
+            return null;
+          }
+          continue;
+        }
+        parts.push(clause);
+      }
+      if (!parts.length && hadNoMatch) {
+        status.textContent = '';
+        result.innerHTML = renderRows([]);
+        return null;
+      }
+      return kintone.api(kintone.api.url('/k/v1/records', true), 'GET', {
+        app: RELATED_APP,
+        query: buildQuery(parts, andMode),
+        fields: ['$id', '顧客名', '住所', 'フリガナ', '電話番号', '工事ID']
+      });
     }).then(function (resp) {
+      if (!resp) return;
       var records = resp.records || [];
       status.textContent = records.length ? (records.length + '件') : '';
       result.innerHTML = renderRows(records);
@@ -185,6 +680,7 @@
   }
 
   function openDialog(namePrefill) {
+    if (document.getElementById(DIALOG_ID)) return;
     closeDialog();
     var overlay = document.createElement('div');
     overlay.id = DIALOG_ID;
@@ -195,7 +691,7 @@
         '<div class="js-karte-lookup-body">' +
           '<div class="js-karte-lookup-section-title">条件</div>' +
           '<div class="js-karte-lookup-row">' +
-            '<select class="js-karte-lookup-select" disabled><option>顧客名</option></select>' +
+            '<select class="js-karte-lookup-select" disabled><option>顧客名・フリガナ</option></select>' +
             '<select class="js-karte-lookup-select" disabled><option>次のキーワードを含む</option></select>' +
             '<input class="js-karte-lookup-input" data-role="name" type="text">' +
           '</div>' +
@@ -204,6 +700,8 @@
             '<select class="js-karte-lookup-select" disabled><option>次のキーワードを含む</option></select>' +
             '<input class="js-karte-lookup-input" data-role="address" type="text">' +
           '</div>' +
+          '<div data-role="extra-conditions"></div>' +
+          '<button type="button" class="js-karte-lookup-add" data-role="add-condition" aria-label="条件を追加">＋</button>' +
           '<div class="js-karte-lookup-logic">' +
             '<label><input type="radio" name="js-karte-lookup-logic" data-role="logic-and" checked> すべての条件を満たす</label>' +
             '<label><input type="radio" name="js-karte-lookup-logic" data-role="logic-or"> いずれかの条件を満たす</label>' +
@@ -225,13 +723,18 @@
     overlay.querySelector('[data-role="apply"]').addEventListener('click', function () {
       searchRecords(overlay);
     });
+    overlay.querySelector('[data-role="add-condition"]').addEventListener('click', function () {
+      addExtraCondition(overlay);
+    });
     overlay.querySelector('[data-role="clear"]').addEventListener('click', function (e) {
       e.preventDefault();
       overlay.querySelector('[data-role="name"]').value = '';
       overlay.querySelector('[data-role="address"]').value = '';
       overlay.querySelector('[data-role="logic-and"]').checked = true;
+      overlay.querySelector('[data-role="extra-conditions"]').innerHTML = '';
       overlay.querySelector('[data-role="status"]').textContent = '';
       overlay.querySelector('[data-role="result"]').innerHTML = '';
+      syncAddConditionButton(overlay);
     });
     overlay.querySelector('[data-role="result"]').addEventListener('click', function (e) {
       var icon = e.target.closest('.js-karte-open-icon');
@@ -243,9 +746,8 @@
       }
       var row = e.target.closest('tr[data-name]');
       if (!row) return;
-      setLookupValue(row.getAttribute('data-name') || '');
-      closeNativeLookupWindows();
-      closeDialog();
+      setKarteSelection(row.getAttribute('data-name') || '', row.getAttribute('data-id') || '');
+      hideNativeLookupQuietly();
     });
 
     document.body.appendChild(overlay);
@@ -359,6 +861,7 @@
   }
 
   function openCustomFilter() {
+    if (document.getElementById(DIALOG_ID)) return;
     if (opening) return;
     opening = true;
     openDialog(getLookupValue());
@@ -371,7 +874,7 @@
     var control = findFieldControl();
     if (!control || !control.contains(e.target)) return;
     if (!isExactAction(e.target, '取得')) return;
-    if (getLookupValue()) return;
+    if (allowNativeGet || getLookupValue()) return;
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
@@ -379,6 +882,7 @@
   }
 
   function interceptLookupFilterButton(e) {
+    if (allowNativeGet) return;
     if (!e.target || !e.target.closest) return;
     if (e.target.closest('#' + DIALOG_ID)) return;
     var btn = e.target.closest('.lookup-selector-filter-button-gaia');
@@ -387,10 +891,11 @@
     e.stopPropagation();
     e.stopImmediatePropagation();
     closeNativeLookupWindows();
-    openCustomFilter();
+    if (!document.getElementById(DIALOG_ID)) openCustomFilter();
   }
 
   function interceptShibori(e) {
+    if (allowNativeGet) return;
     if (e.target.closest && e.target.closest('#' + DIALOG_ID)) return;
     if (!isExactAction(e.target, '絞り込む')) return;
     var dialog =
@@ -406,7 +911,7 @@
     e.stopPropagation();
     e.stopImmediatePropagation();
     closeNativeLookupWindows();
-    openCustomFilter();
+    if (!document.getElementById(DIALOG_ID)) openCustomFilter();
   }
 
   function bindField() {
@@ -439,7 +944,7 @@
             if (!visible && isDisplayed(el)) visible = el;
           }
         );
-        if (!visible) return;
+        if (!visible || allowNativeGet) return;
         closeNativeLookupWindows();
         if (!document.getElementById(DIALOG_ID)) openCustomFilter();
       }, 0);
@@ -462,10 +967,27 @@
 
   SHOW_EVENTS.forEach(function (ev) {
     kintone.events.on(ev, function (event) {
+      if (event.record[DISPLAY_FIELD]) event.record[DISPLAY_FIELD].disabled = true;
+      if (event.record[ID_FIELD]) event.record[ID_FIELD].disabled = true;
       setTimeout(function () {
+        hideKarteIdField();
+        mountPickerButton();
         bindWithRetry(10);
       }, 0);
       return event;
     });
+  });
+
+  kintone.events.on('app.record.detail.show', function (event) {
+    hideKarteIdField();
+    var record = event.record || {};
+    var name = String((record[DISPLAY_FIELD] && record[DISPLAY_FIELD].value) || '').trim();
+    var recordId = String((record[ID_FIELD] && record[ID_FIELD].value) || '').trim();
+    if (name) {
+      setTimeout(function () {
+        renderSavedKarteLink(name, recordId, 10);
+      }, 0);
+    }
+    return event;
   });
 })();

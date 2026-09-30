@@ -5,9 +5,17 @@
   "env": "dev",
   "target": "detail-only-replace",
   "removeDesktopJsByName": [
+    "kuroshiro.min.js",
+    "kuroshiro-analyzer-kuromoji.min.js",
+    "kuromoji-dict-a.js",
+    "kuromoji-dict-b.js",
     "karte-detail-renderer.js",
     "karte-view-modal.js",
-    "pc-detail.js"
+    "pc-detail.js",
+    "pc-trade-type.js",
+    "pc-status.js",
+    "pc-furigana.js",
+    "pc-notice-title.js"
   ],
   "removeDesktopCssByName": [
     "karte-detail.css",
@@ -15,9 +23,17 @@
     "pc-detail.css"
   ],
   "addDesktopJsFromSrc": [
+    "src/vendor/kuroshiro.min.js",
+    "src/vendor/kuroshiro-analyzer-kuromoji.min.js",
+    "src/vendor/kuromoji-dict-a.js",
+    "src/vendor/kuromoji-dict-b.js",
     "src/karte-detail-renderer.js",
     "src/karte-view-modal.js",
-    "src/pc-detail.js"
+    "src/pc-detail.js",
+    "src/pc-trade-type.js",
+    "src/pc-status.js",
+    "src/pc-furigana.js",
+    "src/pc-notice-title.js"
   ],
   "addDesktopCssFromSrc": [
     "src/karte-detail.css",

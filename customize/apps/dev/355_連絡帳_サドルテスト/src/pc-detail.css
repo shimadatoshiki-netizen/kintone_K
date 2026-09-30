@@ -1,3 +1,20 @@
+.js-karte-saved-notice {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  z-index: 100001;
+  transform: translateX(-50%);
+  padding: 14px 22px;
+  background: #eef9f1;
+  border: 1px solid #2e7d32;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: #1b5e20;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+
 .js-karte-lookup-overlay {
   position: fixed;
   inset: 0;
@@ -55,13 +72,42 @@
 }
 
 .js-karte-lookup-select {
-  min-width: 120px;
+  min-width: 168px;
   background: #fff;
 }
 
 .js-karte-lookup-input {
   flex: 1;
   min-width: 0;
+}
+
+.js-karte-lookup-add,
+.js-karte-lookup-remove {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border: 1px solid #e3e7e8;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+}
+
+.js-karte-lookup-add {
+  margin: 0 0 8px;
+}
+
+.js-karte-lookup-add:hover,
+.js-karte-lookup-remove:hover {
+  background: #f5f5f5;
+}
+
+.js-karte-lookup-add:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .js-karte-lookup-logic {
@@ -185,4 +231,72 @@ td[class*="value-5527159"] .line-cell-gaia {
 
 .karte-list-modal-overlay {
   z-index: 2147483000 !important;
+}
+
+.js-auto-copy-btn {
+  padding: 8px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 5px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+}
+
+.js-auto-copy-btn:hover {
+  background: #f5f5f5;
+}
+
+.js-auto-copy-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.js-furigana-convert-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1.15;
+  padding: 4px 10px;
+  min-width: 108px;
+}
+
+.js-furigana-convert-arrow {
+  font-size: 15px;
+}
+
+#user-js-furigana_convert,
+#user-js-furigana_convert_site {
+  padding-top: 10px;
+}
+
+.js-karte-pick-btn {
+  margin-left: 8px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  vertical-align: middle;
+}
+
+.js-karte-pick-btn:hover {
+  background: #f5f5f5;
+}
+
+.control-value-content-gaia.js-karte-saved-link,
+a.js-karte-saved-link {
+  color: #3498db !important;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.control-value-content-gaia.js-karte-saved-link:hover,
+a.js-karte-saved-link:hover {
+  text-decoration: underline;
 }

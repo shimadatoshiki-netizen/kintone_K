@@ -23,18 +23,46 @@
       },
       {
         "type": "FILE",
+        "name": "karte-detail-renderer.js",
+        "file": {
+          "fileKey": "1db85314-58e9-4afb-8e11-84a9e825290f"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-view-modal.js",
+        "file": {
+          "fileKey": "0f54b706-cec2-409f-a6a2-d48dd2527e3f"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-detail.js",
         "file": {
-          "fileKey": "bea06778-7efc-49b8-8db3-a54519701c80"
+          "fileKey": "490862cf-a0b1-45e7-980b-f992de5f5095"
         }
       }
     ],
     "css": [
       {
         "type": "FILE",
+        "name": "karte-detail.css",
+        "file": {
+          "fileKey": "79f13f67-4cfb-4d68-82b8-b5a90796d30a"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "karte-list-modal.css",
+        "file": {
+          "fileKey": "470474f6-38ab-4a9e-97d3-cc69d278e46f"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-detail.css",
         "file": {
-          "fileKey": "a54cd24e-ad81-4951-89fb-0eddd9e5e12a"
+          "fileKey": "da1f1f50-862e-4059-940a-c3d194c8e64c"
         }
       }
     ]

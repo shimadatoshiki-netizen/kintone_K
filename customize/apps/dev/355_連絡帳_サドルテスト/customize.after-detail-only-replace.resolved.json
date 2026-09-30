@@ -5,23 +5,79 @@
     "js": [
       {
         "type": "FILE",
+        "name": "kuroshiro.min.js",
+        "file": {
+          "fileKey": "862ba1cc-302c-4b96-9dff-df30f11a3c78"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuroshiro-analyzer-kuromoji.min.js",
+        "file": {
+          "fileKey": "670ae4c7-59ab-45ea-b268-42759727b4ba"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-a.js",
+        "file": {
+          "fileKey": "aeea30c1-3245-484b-8701-e71f70aedea7"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-b.js",
+        "file": {
+          "fileKey": "e81bbe54-7bb2-4652-b042-9835fac44ad4"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "karte-detail-renderer.js",
         "file": {
-          "fileKey": "b1f27670-db7a-41bb-90c7-ed263483b3f5"
+          "fileKey": "16b09c46-246a-42ff-bba5-7ab73d22bd0a"
         }
       },
       {
         "type": "FILE",
         "name": "karte-view-modal.js",
         "file": {
-          "fileKey": "7b609848-2ce9-4922-8cef-2934d27415f5"
+          "fileKey": "86919f80-6d20-436d-b3f5-f530f80d409f"
         }
       },
       {
         "type": "FILE",
         "name": "pc-detail.js",
         "file": {
-          "fileKey": "9827f450-0c59-4c56-814b-957c3745b670"
+          "fileKey": "51be2218-6110-4e2d-9342-d8101950def3"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-trade-type.js",
+        "file": {
+          "fileKey": "fe6bc8e7-98c2-4325-8b2c-98e2d3c5d8c4"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-status.js",
+        "file": {
+          "fileKey": "fd8e6123-76c4-4634-99f8-295876a7515b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-furigana.js",
+        "file": {
+          "fileKey": "23678950-1789-4204-9392-c1c49f9d3156"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-notice-title.js",
+        "file": {
+          "fileKey": "a7d5915c-aa10-46ad-8975-6456d6816697"
         }
       }
     ],
@@ -30,21 +86,21 @@
         "type": "FILE",
         "name": "karte-detail.css",
         "file": {
-          "fileKey": "62f228c6-3e9f-4fd3-a25d-50ed8b653a4b"
+          "fileKey": "25266676-e12c-424a-8af3-dfd5029c12a1"
         }
       },
       {
         "type": "FILE",
         "name": "karte-list-modal.css",
         "file": {
-          "fileKey": "95b4589d-9b46-4ab7-adb3-d5d6cae4edcd"
+          "fileKey": "d0d25895-4dcf-473d-9c9b-b0862ce4edd2"
         }
       },
       {
         "type": "FILE",
         "name": "pc-detail.css",
         "file": {
-          "fileKey": "7c69befe-019c-410c-8a4a-6937295a1213"
+          "fileKey": "3864a6c6-29f7-4b06-b09f-797fc42698e4"
         }
       }
     ]

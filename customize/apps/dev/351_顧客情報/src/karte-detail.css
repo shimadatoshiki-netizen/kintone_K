@@ -1,0 +1,1453 @@
+/* カルテ新様式 — 詳細画面スペース表示用（karte-dashboard 配下にスコープ） */
+
+.karte-dashboard-wrap {
+  width: 1400px;
+  margin: 0 auto;
+  background: #fff;
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+  font-size: 13px;
+  color: #222;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.karte-dashboard-wrap *,
+.karte-dashboard-wrap *::before,
+.karte-dashboard-wrap *::after {
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .karte-dashboard-header {
+  border-bottom: 3px solid #222;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+}
+
+.karte-dashboard-wrap .karte-dashboard-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+.karte-dashboard-wrap .karte-dashboard-header p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.karte-dashboard-wrap .karte-layout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.karte-dashboard-wrap .karte-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.karte-dashboard-wrap .karte-block {
+  border: 2px solid #222;
+  background: #fff;
+}
+
+.karte-dashboard-wrap .karte-block--fill {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-block--fill .block-body {
+  flex: 1 1 auto;
+}
+
+.karte-dashboard-wrap .block-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #f5f5f5;
+  border-bottom: 2px solid #222;
+  font-weight: bold;
+  font-size: 12px;
+  line-height: 1.4;
+  flex-shrink: 0;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .block-title-text {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .block-title-note {
+  font-size: 10px;
+  font-weight: normal;
+  color: #666;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.karte-dashboard-wrap .block-title-note--warning {
+  color: #c62828;
+  white-space: normal;
+  line-height: 1.3;
+  font-size: 12px;
+}
+
+.karte-dashboard-wrap .block-title .icon-link {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* 中央左列: ワイヤーフレーム比率で4ブロックを縦に伸ばす */
+.karte-dashboard-wrap .karte-column--center-left > .karte-info-strip {
+  flex: 0 0 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-left > .karte-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(1) {
+  flex: 2 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(2) {
+  flex: 0 1 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:has(.block-body--gross-profit) {
+  flex: 0 1 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(3),
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(4) {
+  flex: 2 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-body--order-amount,
+.karte-dashboard-wrap .karte-column--center-left .block-body--gross-profit {
+  min-height: 0;
+}
+
+/* 受注金額: 枠いっぱいに伸ばし、あふれた分は縦スクロール */
+.karte-dashboard-wrap .karte-column--center-left > .karte-block:has(.block-body--order-amount) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .block-body--order-amount {
+  flex: 1 1 auto;
+  max-height: none;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-body--gross-profit {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: 4px 6px;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-amount-lines {
+  margin-bottom: 6px;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #222;
+  padding: 4px 0;
+  border-bottom: 1px dotted #ddd;
+  word-break: break-word;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line-name {
+  margin-bottom: 2px;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line-detail {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line-calc {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line-amount {
+  flex: 0 0 auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-line:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-amount-totals {
+  border-top: 1px solid #ccc;
+  margin-top: 4px;
+  padding-top: 2px;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #222;
+  padding: 3px 0;
+  border-bottom: 1px dotted #ddd;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-total-label {
+  flex: 0 0 auto;
+  color: #555;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-total-amount {
+  flex: 0 0 auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-layout {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales,
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--costs,
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales,
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result {
+  position: relative;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* 売上は演算子と同じ縦位置（列中央）に固定 */
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales .gross-profit-col-main {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  z-index: 1;
+}
+
+/* コミッションは列下端（付属手当の左隣） */
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales .gross-profit-col-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+/* 粗利益は列中央、粗利率はその直後（縦位置・高さは従来の grid を維持） */
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  align-content: stretch;
+  justify-items: stretch;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result .gross-profit-col-main {
+  grid-row: 2;
+  position: static;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
+  z-index: 1;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result .gross-profit-col-footer {
+  grid-row: 3;
+  position: static;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  align-self: start;
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 3px;
+  z-index: 1;
+}
+
+/* 値欄の幅だけ列いっぱい（高さ・padding は共通 .gross-profit-value のまま） */
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result .gross-profit-item {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result .gross-profit-value {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--costs {
+  gap: 1px;
+  justify-content: flex-start;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--op {
+  flex: 0 0 12px;
+  width: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #333;
+  padding: 0;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  flex: 0 1 auto;
+  width: 100%;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--costs .gross-profit-item {
+  flex: 0 0 auto;
+  justify-content: center;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-label {
+  font-size: 8px;
+  line-height: 1.1;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karte-dashboard-wrap .block-body--gross-profit .gross-profit-value {
+  border: 1px solid #999;
+  background: #fff;
+  padding: 1px 3px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: right;
+  color: #222;
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-body--sales-report,
+.karte-dashboard-wrap .karte-column--center-left .block-body--construction-report {
+  min-height: 100px;
+  flex: 1 1 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-title-note {
+  white-space: normal;
+  line-height: 1.2;
+  font-size: 9px;
+}
+
+.karte-dashboard-wrap .karte-column--center-left .block-title-note--warning {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+/* 右列: ワイヤーフレーム比率（履歴・点検・モニタ / 地図小さめ / 特記事項大きめ） */
+.karte-dashboard-wrap .karte-column--right > .karte-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column--right > .karte-block:nth-of-type(1),
+.karte-dashboard-wrap .karte-column--right > .karte-block:nth-of-type(2),
+.karte-dashboard-wrap .karte-column--right > .karte-block:nth-of-type(3) {
+  flex: 2 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--right > .karte-block:nth-of-type(4) {
+  flex: 1.2 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--right > .karte-block:nth-of-type(5) {
+  flex: 3 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--right .block-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 施工履歴・点検状況・モニタリング: 最新1件のみ（スクロールなし） */
+.karte-dashboard-wrap .karte-column--right .block-body--history,
+.karte-dashboard-wrap .karte-column--right .block-body--inspection,
+.karte-dashboard-wrap .karte-column--right .block-body--monitoring {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.karte-dashboard-wrap .karte-column--right .block-body--map-small {
+  min-height: 72px;
+  height: auto;
+}
+
+/* 現場地図: 作業者底面に揃えた高さいっぱいに画像を収める */
+.karte-dashboard-wrap .karte-column-sub--right .block-body--map-small {
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+}
+
+.karte-dashboard-wrap .karte-column-sub--right .block-body--map-small .karte-image-list,
+.karte-dashboard-wrap .karte-column-sub--right .block-body--map-small .karte-image-thumb {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.karte-dashboard-wrap .karte-column-sub--right .block-body--map-small .karte-image-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.karte-dashboard-wrap .karte-column--right .block-body--notes {
+  min-height: 120px;
+}
+
+.karte-dashboard-wrap .karte-column--right .block-title-note {
+  max-width: 58%;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.2;
+  font-size: 9px;
+}
+
+.karte-dashboard-wrap .karte-column--right .block-title-note--warning {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.karte-dashboard-wrap .link-mark {
+  color: #1a5fb4;
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.karte-dashboard-wrap .block-body {
+  padding: 10px;
+  min-height: 48px;
+}
+
+/* 情報ストリップ（2行×N列）共通 */
+.karte-dashboard-wrap .karte-info-strip {
+  display: grid;
+  grid-template-rows: auto auto;
+  border: 2px solid #222;
+  margin: 0;
+  background: #fff;
+  overflow: hidden;
+}
+
+.karte-dashboard-wrap .karte-info-strip--2col .karte-info-strip-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.karte-dashboard-wrap .karte-info-strip--5col .karte-info-strip-row {
+  grid-template-columns: 1.2fr 0.7fr 0.7fr 0.7fr 0.9fr;
+}
+
+.karte-dashboard-wrap .karte-info-strip-row {
+  display: grid;
+}
+
+.karte-dashboard-wrap .karte-info-strip-row--title {
+  background: #f5f5f5;
+  border-bottom: 2px solid #222;
+}
+
+.karte-dashboard-wrap .karte-info-strip-cell {
+  padding: 6px 4px;
+  border-right: 1px solid #222;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 12px;
+  line-height: 1.3;
+  word-break: break-all;
+}
+
+.karte-dashboard-wrap .karte-info-strip-cell:last-child {
+  border-right: none;
+}
+
+.karte-dashboard-wrap .karte-info-strip-row--title .karte-info-strip-cell {
+  font-weight: bold;
+  font-size: 11px;
+  text-align: center;
+}
+
+.karte-dashboard-wrap .karte-info-strip-row--value .karte-info-strip-cell {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.karte-dashboard-wrap .mini-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px dotted #ccc;
+}
+
+.karte-dashboard-wrap .mini-row:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .mini-row-label {
+  flex: 0 0 88px;
+  font-size: 11px;
+  color: #555;
+}
+
+.karte-dashboard-wrap .mini-row-value {
+  flex: 1;
+  font-size: 12px;
+  color: #222;
+}
+
+/* 332 UI: コミッション行の右端に青アイコン */
+.karte-dashboard-wrap .mini-row--with-link {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  border-bottom: 1px solid #ccc;
+  padding: 6px 0;
+}
+
+.karte-dashboard-wrap .mini-row--with-link .mini-row-label {
+  flex: 0 0 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karte-dashboard-wrap .mini-row--with-link .mini-row-value {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.karte-dashboard-wrap .mini-row--with-link .icon-link {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.karte-dashboard-wrap .block-body--tall {
+  min-height: 120px;
+}
+
+/* 中央右列: 建物詳細は低め＋スクロール、作業者は行数に合わせ、間取図が余白を吸収 */
+.karte-dashboard-wrap .karte-column--center-right > .karte-info-strip {
+  flex: 0 0 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-right > .karte-block {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-right > .karte-block:nth-of-type(1) {
+  flex: 0 1 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-right > .karte-block:nth-of-type(2) {
+  flex: 0 0 auto;
+}
+
+.karte-dashboard-wrap .karte-column--center-right > .karte-block:nth-of-type(3) {
+  flex: 1 1 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-right .block-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column--center-right .block-body--workers {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+/* 建物詳細: 高さは JS で受注金額に同期。あふれた分は縦スクロール */
+.karte-dashboard-wrap .block-body--building-detail,
+.karte-dashboard-wrap .block-body--construction-detail {
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.karte-dashboard-wrap .block-body--building-detail .mini-row,
+.karte-dashboard-wrap .block-body--construction-detail .mini-row {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 2px 0;
+  align-items: center;
+}
+
+.karte-dashboard-wrap .block-body--building-detail .mini-row-label,
+.karte-dashboard-wrap .block-body--construction-detail .mini-row-label {
+  flex: 0 0 auto;
+  max-width: 48%;
+  font-size: 9px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .block-body--building-detail .mini-row-value,
+.karte-dashboard-wrap .block-body--construction-detail .mini-row-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 9px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 作業者: テーブル_15（日時 / 作業者）※高さは行数に合わせる */
+.karte-dashboard-wrap .block-body--workers {
+  padding: 4px 6px 6px;
+}
+
+.karte-dashboard-wrap .karte-workers {
+  width: 100%;
+  font-size: 9px;
+  line-height: 1.3;
+  color: #222;
+}
+
+.karte-dashboard-wrap .karte-workers-head,
+.karte-dashboard-wrap .karte-workers-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 42%) 1fr;
+  column-gap: 8px;
+  align-items: start;
+}
+
+.karte-dashboard-wrap .karte-workers-head {
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #ccc;
+  font-weight: bold;
+}
+
+.karte-dashboard-wrap .karte-workers-row {
+  padding: 2px 0;
+  border-bottom: 1px dotted #ddd;
+}
+
+.karte-dashboard-wrap .karte-workers-row:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .karte-workers-datetime {
+  white-space: nowrap;
+}
+
+.karte-dashboard-wrap .karte-workers-names {
+  min-width: 0;
+  word-break: break-all;
+}
+
+.karte-dashboard-wrap .block-body--map {
+  min-height: 140px;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #888;
+  font-size: 12px;
+  padding: 4px;
+}
+
+.karte-dashboard-wrap .block-body--map:has(.placeholder-text) {
+  background: repeating-linear-gradient(
+    45deg,
+    #f0f0f0,
+    #f0f0f0 8px,
+    #e4e4e4 8px,
+    #e4e4e4 16px
+  );
+}
+
+.karte-dashboard-wrap .block-body--floorplan {
+  min-height: 160px;
+  height: 100%;
+  border: 1px dashed #999;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  color: #888;
+  font-size: 12px;
+  background: #fafafa;
+  box-sizing: border-box;
+  padding: 4px;
+}
+
+.karte-dashboard-wrap .karte-image-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.karte-dashboard-wrap .karte-image-thumb {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.karte-dashboard-wrap .karte-image-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+.karte-dashboard-wrap .block-body--map-small .karte-image-thumb img {
+  object-fit: cover;
+}
+
+.karte-image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  cursor: zoom-out;
+}
+
+.karte-image-lightbox-inner {
+  position: relative;
+  max-width: min(96vw, 1400px);
+  max-height: 92vh;
+  cursor: default;
+}
+
+.karte-image-lightbox-inner img {
+  display: block;
+  max-width: 96vw;
+  max-height: 92vh;
+  object-fit: contain;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+
+.karte-image-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.karte-dashboard-wrap .placeholder-text {
+  margin: 0;
+  color: #999;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.karte-dashboard-wrap .notes-text {
+  margin: 0;
+  color: #222;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.karte-dashboard-wrap .status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid #222;
+  font-size: 11px;
+  background: #fff;
+}
+
+/* --- 一覧モーダル：全画面フィット --- */
+
+.karte-list-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.karte-list-modal {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  background: transparent;
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.karte-list-modal-header {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 10001;
+  display: flex;
+  justify-content: flex-end;
+  background: transparent;
+  padding: 0;
+}
+
+.karte-list-modal-close {
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  line-height: 1;
+  border: 1px solid #aaa;
+  background: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+}
+
+.karte-list-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  background: transparent;
+  cursor: pointer;
+}
+
+.karte-list-modal-body .karte-fit-viewport {
+  position: absolute;
+  inset: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  contain: layout paint;
+}
+
+.karte-list-modal-overlay--touch-zoom .karte-list-modal-body .karte-fit-viewport {
+  touch-action: none;
+}
+
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--order-amount,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--building-detail,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--construction-detail,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--sales-report,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--construction-report,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .block-body--notes,
+.karte-list-modal-overlay--touch-zoom .karte-dashboard-wrap .karte-column--center-left .block-body {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.karte-list-modal--zoomed .karte-fit-viewport {
+  cursor: grab;
+}
+
+.karte-list-modal--zoomed.karte-list-modal-overlay--touch-zoom .karte-fit-viewport {
+  cursor: grab;
+}
+
+.karte-list-modal-body .karte-fit-viewport > * {
+  transform-origin: top left;
+  will-change: transform;
+  cursor: default;
+  max-width: none;
+}
+
+/* モーダル: 列を縦に引き伸ばさず、中身の高さで scale フィットする */
+.karte-list-modal-overlay .karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(1) {
+  flex: 0 1 auto;
+}
+
+.karte-list-modal-overlay .karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(3),
+.karte-list-modal-overlay .karte-dashboard-wrap .karte-column--center-left > .karte-block:nth-of-type(4) {
+  flex: 0 1 auto;
+}
+
+.karte-list-modal-overlay .karte-dashboard-wrap .block-body--order-amount {
+  flex: 0 1 auto;
+  height: auto;
+  max-height: none;
+}
+
+.karte-list-modal-overlay .karte-dashboard-wrap .karte-column--center-left > #karte-stack-constructionReport,
+.karte-list-modal-overlay .karte-dashboard-wrap .karte-column-span2 > #karte-stack-specialNotes {
+  margin-top: 0;
+}
+
+/* --- レスポンシブ縦積み（狭い画面のみ。デスクトップ4列は変更しない） --- */
+
+.karte-dashboard-wrap .karte-stack-jump {
+  display: none;
+}
+
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  contain: none;
+}
+
+.karte-list-modal--responsive .karte-list-modal-body .karte-fit-viewport > * {
+  will-change: auto;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 8px;
+  box-shadow: none;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-layout,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column {
+  display: contents;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack] {
+  width: 100%;
+  max-width: 100%;
+  flex: none;
+  min-height: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump {
+  display: block;
+  order: 1;
+  border: 2px solid #222;
+  background: #fff;
+  padding: 8px 10px;
+  box-sizing: border-box;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1px solid #222;
+  background: #fafafa;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1.3;
+  color: #222;
+  cursor: pointer;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-stack-jump-btn:active {
+  background: #eee;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="1"] { order: 1; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="2"] { order: 2; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="3"] { order: 3; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="4"] { order: 4; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="5"] { order: 5; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="6"] { order: 6; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="7"] { order: 7; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="8"] { order: 8; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="9"] { order: 9; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="10"] { order: 10; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="11"] { order: 11; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="12"] { order: 12; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="13"] { order: 13; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="14"] { order: 14; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="15"] { order: 15; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="16"] { order: 16; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="17"] { order: 17; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="18"] { order: 18; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="19"] { order: 19; }
+.karte-list-modal--responsive .karte-dashboard-wrap [data-karte-stack="20"] { order: 20; }
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-block,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-block--fill {
+  flex: none;
+  display: block;
+  min-height: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--center-left > .karte-block,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--right > .karte-block {
+  flex: none;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--center-left .block-body,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column--right .block-body {
+  flex: none;
+  overflow: visible;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--floorplan,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--map-small {
+  height: auto;
+  min-height: 160px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-image-thumb {
+  height: auto;
+  min-height: 140px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-image-thumb img {
+  height: auto;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-layout {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--sales,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--costs,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--gross-profit .gross-profit-col--result {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-info-strip--5col .karte-info-strip-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-info-strip-cell {
+  font-size: 11px;
+  padding: 4px 2px;
+  word-break: break-word;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-title-note {
+  white-space: normal;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--workers,
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--construction-detail {
+  overflow-x: auto;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--tall {
+  min-height: 0;
+}
+
+/* =========================================================
+   336 UI 移植: ①ヘッダー / ②青枠 / ④間取図ワイド / ⑦受注金額強調
+   （粗利・建物詳細・作業者テーブル等の337独自仕様は維持）
+   ========================================================= */
+
+/* ① 最上段ヘッダー: 4ブロック＋隙間、セル幅は均等（1:4:2:2）、右端は建物詳細に同期 */
+.karte-dashboard-wrap .karte-header-row {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 75%;
+  max-width: 100%;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.karte-dashboard-wrap .karte-header-row .karte-info-strip {
+  display: grid;
+  grid-template-rows: 24px 34px;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* セル数に比例させて、各セル幅を均等に */
+.karte-dashboard-wrap .karte-header-row .karte-info-strip--1col {
+  flex: 1 1 0%;
+}
+
+.karte-dashboard-wrap .karte-header-row .karte-info-strip--4col {
+  flex: 4 1 0%;
+}
+
+.karte-dashboard-wrap .karte-header-row .karte-info-strip--2col {
+  flex: 2 1 0%;
+}
+
+.karte-dashboard-wrap .karte-info-strip--1col .karte-info-strip-row {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.karte-dashboard-wrap .karte-info-strip--4col .karte-info-strip-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.karte-dashboard-wrap .karte-info-strip--2col .karte-info-strip-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.karte-dashboard-wrap .karte-header-row .karte-info-strip-row--title .karte-info-strip-cell {
+  font-weight: bold;
+  font-size: 11px;
+  line-height: 24px;
+  text-align: center;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.karte-dashboard-wrap .karte-header-row .karte-info-strip-row--value .karte-info-strip-cell {
+  min-height: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 2px 4px;
+  word-break: break-all;
+}
+
+/* ④ レイアウト: 1列・2列・(3〜4列幅) */
+.karte-dashboard-wrap .karte-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.karte-dashboard-wrap .karte-column-span2 {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-split-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.karte-dashboard-wrap .karte-column-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column-sub--center-right > .karte-block:has(.block-body--building-detail) {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.karte-dashboard-wrap .karte-column-sub--center-right .block-body--building-detail {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+/* 右サブ列の上面は JS でヘッダー（完了日）上面に同期 */
+.karte-dashboard-wrap .karte-split-top > .karte-column-sub--right {
+  margin-top: 0;
+}
+
+/* 作業者: 行数に合わせる（旧 center-right ルールの代替） */
+.karte-dashboard-wrap .karte-column-sub--center-right > .karte-block:has(.block-body--workers) {
+  flex: 0 0 auto;
+}
+
+.karte-dashboard-wrap .karte-column-sub--center-right .block-body--workers {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+/* 間取図ワイド */
+.karte-dashboard-wrap .block-body--floorplan-large {
+  min-height: 380px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fafafa;
+  border: 1px dashed #999;
+  box-sizing: border-box;
+  padding: 4px;
+}
+
+.karte-dashboard-wrap .karte-column-span2 > .karte-block:has(.block-body--floorplan-large),
+.karte-dashboard-wrap .karte-column-span2 > .karte-block:has(.block-body--notes) {
+  flex: 0 0 auto;
+}
+
+.karte-dashboard-wrap .block-body--floorplan-large .karte-image-list,
+.karte-dashboard-wrap .block-body--floorplan-large .karte-image-thumb {
+  height: 100%;
+}
+
+.karte-dashboard-wrap .block-body--floorplan-large img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.karte-dashboard-wrap .karte-column-span2 > .karte-block:has(.block-body--notes) .block-body--notes,
+.karte-dashboard-wrap .block-body--notes {
+  min-height: 80px;
+}
+
+/* ② 青枠セクション（列幅を押し広げない） */
+.karte-dashboard-wrap .karte-blue-section {
+  border: 2px solid #1a5fb4;
+  background-color: transparent;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 2px 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.karte-dashboard-wrap .karte-blue-section .mini-row--with-link {
+  border-bottom: 1px solid #d0d7de;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  line-height: 1.3;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.karte-dashboard-wrap .karte-blue-section .mini-row--with-link:last-child {
+  border-bottom: none;
+}
+
+.karte-dashboard-wrap .karte-blue-section .mini-row-label {
+  color: #222;
+  font-weight: normal;
+  flex: 0 0 88px;
+  max-width: 88px;
+}
+
+.karte-dashboard-wrap .karte-blue-section .mini-row--with-link:not(:has(.icon-link))::after {
+  content: "";
+  display: inline-block;
+  width: 42px;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+/* 複数値(担当者)行: 枠幅固定のまま縮小で収める */
+.karte-dashboard-wrap .mini-row-value--shrink-fit {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  word-break: normal;
+  line-height: 1.2;
+}
+
+/* 長いラベル（モニタリング完了日など）: 折り返さず縮小で1行に収める */
+.karte-dashboard-wrap .mini-row-label--shrink-fit {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  white-space: nowrap;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+/* ⑦ 税抜金額・税込み金額を大きく */
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:nth-child(3),
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:last-child {
+  font-size: 1.5em;
+  font-weight: bold;
+  padding: 4px 0;
+}
+
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:nth-child(3) .order-total-label,
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:nth-child(3) .order-total-amount,
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:last-child .order-total-label,
+.karte-dashboard-wrap .block-body--order-amount .order-total-row:last-child .order-total-amount {
+  color: #111;
+  font-weight: bold;
+}
+
+/* レスポンシブ: 新ラッパーも display:contents で縦積み順を維持 */
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-header-row,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column-span2,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-split-top,
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-column-sub {
+  display: contents;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-split-top > .karte-column-sub--right {
+  margin-top: 0;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .block-body--floorplan-large {
+  height: auto;
+  min-height: 220px;
+}
+
+.karte-list-modal--responsive .karte-dashboard-wrap .karte-blue-section {
+  width: 100%;
+  max-width: 100%;
+  flex: none;
+}
+

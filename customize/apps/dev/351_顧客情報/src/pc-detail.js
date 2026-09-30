@@ -205,8 +205,7 @@
     event.stopImmediatePropagation();
     if (eventName !== 'click') return;
 
-    var popup = openBlankWindow();
-    openMatchingKarte(action.row, action.table, action.anchor, popup);
+    openMatchingKarte(action.row, action.table, action.anchor);
   }
 
   function findConstructionHistoryShowAction(target) {
@@ -277,27 +276,14 @@
     }
   }
 
-  function openBlankWindow() {
-    try {
-      return window.open('about:blank', '_blank');
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function openKarteInNewWindow(url, popup) {
-    if (popup && !popup.closed) {
-      popup.location.replace(url);
-      try { popup.opener = null; } catch (e) {}
+  function openKarteInCurrentTab(karteRecordId) {
+    if (typeof window.openKarteViewModal === 'function') {
+      window.openKarteViewModal(karteRecordId);
       return;
     }
+    var url = buildKarteListUrl(karteRecordId);
     var opened = window.open(url, '_blank');
     if (!opened) location.href = url;
-  }
-
-  function closePopup(popup) {
-    if (!popup || popup.closed) return;
-    try { popup.close(); } catch (e) {}
   }
 
   function buildKarteListUrl(karteRecordId) {
@@ -330,11 +316,8 @@
     });
   }
 
-  function openMatchingKarte(row, table, anchor, popup) {
-    if (row.getAttribute('data-karte-jumping') === '1') {
-      closePopup(popup);
-      return;
-    }
+  function openMatchingKarte(row, table, anchor) {
+    if (row.getAttribute('data-karte-jumping') === '1') return;
     row.setAttribute('data-karte-jumping', '1');
 
     var constructionId = getConstructionIdFromRow(row, table);
@@ -357,11 +340,10 @@
         if (!karteRecordId) {
           throw new Error('工事ID ' + constructionId + ' に対応するカルテが見つかりません。');
         }
-        openKarteInNewWindow(buildKarteListUrl(karteRecordId), popup);
+        openKarteInCurrentTab(karteRecordId);
         row.removeAttribute('data-karte-jumping');
       })
       .catch(function (error) {
-        closePopup(popup);
         console.warn('[construction-history-karte-jump]', error);
         showJumpError(error && error.message ? error.message : '対応するカルテを開けませんでした。');
         row.removeAttribute('data-karte-jumping');
