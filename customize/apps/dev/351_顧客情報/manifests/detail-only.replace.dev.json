@@ -7,7 +7,8 @@
   "removeDesktopJsByName": [
     "karte-detail-renderer.js",
     "karte-view-modal.js",
-    "pc-detail.js"
+    "pc-detail.js",
+    "pc-block-direct-create.js"
   ],
   "removeDesktopCssByName": [
     "karte-detail.css",
@@ -17,7 +18,14 @@
   "addDesktopJsFromSrc": [
     "src/karte-detail-renderer.js",
     "src/karte-view-modal.js",
-    "src/pc-detail.js"
+    "src/pc-detail.js",
+    "src/pc-block-direct-create.js"
+  ],
+  "removeMobileJsByName": [
+    "pc-block-direct-create.js"
+  ],
+  "addMobileJsFromSrc": [
+    "src/pc-block-direct-create.js"
   ],
   "addDesktopCssFromSrc": [
     "src/karte-detail.css",

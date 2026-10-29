@@ -76,6 +76,10 @@
   background: #fff;
 }
 
+.js-karte-lookup-select[data-role="extra-op"] {
+  min-width: 210px;
+}
+
 .js-karte-lookup-input {
   flex: 1;
   min-width: 0;

@@ -1,0 +1,684 @@
+.survey-paper-wrap {
+  max-width: 920px;
+  margin: 0 auto 16px;
+  padding: 12px 16px 20px;
+  background: #fff;
+  border: 1px solid #111;
+  color: #111;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.survey-paper-title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  margin: 8px 0 10px;
+}
+
+.survey-paper-date {
+  text-align: right;
+  margin: 0 8px 18px;
+  font-size: 14px;
+}
+.survey-paper-date input[type="date"] {
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  font-size: 14px;
+}
+
+.survey-paper-customer {
+  margin: 0 8px 14px;
+}
+.survey-paper-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.survey-paper-line .lbl {
+  flex: 0 0 3.2em;
+  letter-spacing: 0.4em;
+}
+.survey-paper-line input,
+.survey-paper-line textarea {
+  flex: 1;
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+}
+.survey-paper-line textarea {
+  border-bottom: 1px dotted #333;
+  min-height: 2.4em;
+  resize: vertical;
+}
+.survey-paper-honor {
+  flex: 0 0 1.5em;
+}
+
+.survey-paper-mid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  min-height: 320px;
+  border: 1px solid #111;
+}
+.survey-paper-floor {
+  border-right: 1px solid #111;
+  min-height: 320px;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+.survey-paper-floor-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  letter-spacing: 0.3em;
+  color: #888;
+  pointer-events: none;
+  z-index: 0;
+}
+.survey-paper-floor.has-file .survey-paper-floor-label {
+  display: none;
+}
+.survey-paper-right {
+  display: flex;
+  flex-direction: column;
+}
+.survey-paper-box {
+  padding: 8px 10px;
+}
+.survey-paper-box + .survey-paper-box {
+  border-top: 1px solid #111;
+}
+.survey-paper-box h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  text-align: center;
+  letter-spacing: 0.2em;
+}
+.survey-paper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.survey-paper-row .k {
+  width: 3.2em;
+  flex-shrink: 0;
+}
+.survey-paper-situation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.survey-paper-situation textarea {
+  width: 100%;
+  min-height: 150px;
+  border: none;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  background: transparent;
+}
+
+.survey-phrase-ui {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+}
+.survey-phrase-ui select,
+.survey-phrase-ui input,
+.survey-phrase-ui button {
+  height: 26px;
+}
+.survey-phrase-ui select {
+  min-width: 160px;
+  flex: 1;
+}
+
+.survey-paper-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  border: 1px solid #111;
+  border-top: none;
+}
+.survey-paper-grid > div {
+  padding: 6px 10px;
+}
+.survey-paper-grid .left-col {
+  border-right: 1px solid #111;
+}
+.survey-paper-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  border-bottom: 1px dotted #ccc;
+  padding: 4px 0;
+}
+.survey-paper-item .k {
+  width: 5.5em;
+  flex-shrink: 0;
+  letter-spacing: 0.12em;
+}
+.survey-paper-item input[type="text"],
+.survey-paper-item input[type="number"],
+.survey-paper-item select {
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  min-width: 4em;
+  font-family: inherit;
+}
+.survey-paper-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.survey-paper-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 18px;
+  padding: 0 8px;
+}
+.survey-paper-company {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+.survey-paper-staff {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.survey-paper-staff input {
+  border: none;
+  border-bottom: 1px dotted #333;
+  min-width: 8em;
+  background: transparent;
+  font-size: 14px;
+}
+
+.survey-paper-wrap.readonly input,
+.survey-paper-wrap.readonly textarea,
+.survey-paper-wrap.readonly select {
+  pointer-events: none;
+}
+.survey-paper-wrap.readonly .survey-phrase-ui {
+  display: none;
+}
+
+.survey-paper-wrap label.opt {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.survey-sheet-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 920px;
+  margin: 0 auto 10px;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+}
+.survey-sheet-nav button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+}
+.survey-sheet-nav button.is-active {
+  background: #3498db;
+  color: #fff;
+  border-color: #3498db;
+}
+.survey-sheet-nav .survey-print {
+  margin-left: auto;
+  background: #2c3e50;
+  color: #fff;
+  border-color: #2c3e50;
+}
+
+.survey-sheet {
+  display: none;
+}
+.survey-sheet.is-active {
+  display: block;
+}
+
+.survey-a4 {
+  width: 210mm;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  padding: 10mm 12mm;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+  font-size: 13px;
+  color: #111;
+}
+
+.photo-title,
+.work-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  margin: 0 0 10px;
+}
+
+.photo-meta {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.photo-meta th,
+.photo-meta td {
+  border: 1px solid #111;
+  padding: 4px 8px;
+  vertical-align: middle;
+}
+.photo-meta th {
+  width: 6.5em;
+  font-weight: 500;
+  text-align: left;
+}
+.photo-meta input[type="text"],
+.photo-meta input[type="date"],
+.photo-meta textarea,
+.work-name input,
+.work-date input[type="date"],
+.work-sign-staff input {
+  border: none;
+  border-bottom: 1px dotted #333;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+}
+.photo-meta textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 2.4em;
+}
+.photo-name,
+.work-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.photo-name input,
+.work-name input {
+  flex: 1;
+  min-width: 0;
+}
+.photo-meta .js-date-jp,
+.work-date .js-date-jp {
+  margin-left: 8px;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #111;
+  border-left: 1px solid #111;
+}
+.photo-cell {
+  border-right: 1px solid #111;
+  border-bottom: 1px solid #111;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.photo-cap {
+  border-bottom: 1px solid #111;
+  min-height: 1.8em;
+}
+.photo-cap input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 3px 4px;
+  box-sizing: border-box;
+}
+.photo-slot {
+  position: relative;
+  height: 58mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.survey-root:not(.readonly) .photo-slot {
+  cursor: pointer;
+}
+.photo-slot img {
+  max-width: 100%;
+  max-height: 58mm;
+  object-fit: contain;
+  display: none;
+}
+.photo-empty {
+  color: #888;
+  letter-spacing: 0.12em;
+  font-size: 14px;
+}
+.photo-file {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.photo-clear {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 2;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #ccc;
+  background: rgba(255, 255, 255, 0.92);
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+.photo-add {
+  margin: 8px 0;
+  height: 28px;
+  padding: 0 10px;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  cursor: pointer;
+}
+.photo-foot {
+  margin-top: 8px;
+}
+.photo-comment {
+  width: 100%;
+  min-height: 28mm;
+  border: 1px solid #111;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  resize: vertical;
+  background: transparent;
+}
+.photo-company {
+  text-align: right;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-top: 6px;
+  font-size: 16px;
+}
+
+.work-date {
+  text-align: right;
+  margin-bottom: 8px;
+}
+.work-name {
+  margin-bottom: 8px;
+}
+.work-name-label {
+  flex: 0 0 auto;
+}
+.work-floor {
+  border: 1px solid #111;
+}
+.work-floor-head {
+  text-align: center;
+  letter-spacing: 0.35em;
+  border-bottom: 1px solid #111;
+  padding: 4px 8px;
+}
+.work-floor-body {
+  position: relative;
+  height: 92mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.work-floor-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #888;
+  letter-spacing: 0.3em;
+  font-size: 18px;
+}
+#work-floor-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: none;
+}
+.work-comments {
+  margin-top: 8px;
+}
+.work-comment + .work-comment {
+  margin-top: 6px;
+}
+.work-comment-label {
+  display: inline-block;
+  border: 1px solid #111;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+}
+.work-comment textarea,
+.work-sales {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #111;
+  min-height: 16mm;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  background: transparent;
+}
+.work-comment textarea {
+  resize: vertical;
+}
+.work-sign {
+  display: grid;
+  grid-template-columns: 1.45fr 0.9fr;
+  border: 1px solid #111;
+  margin-top: 8px;
+}
+.work-sign-company {
+  padding: 8px 10px;
+  border-right: 1px solid #111;
+}
+.work-sign-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.work-sign-staff {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 8px;
+}
+.work-sign-k {
+  display: inline-block;
+  width: 5em;
+}
+
+#paper-floorplan .control-gaia {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  min-height: 0;
+  max-height: 52px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+}
+#paper-floorplan .control-label-gaia {
+  display: none !important;
+}
+#paper-floorplan .control-gaia img {
+  display: none !important;
+}
+.paper-floor-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
+  z-index: 1;
+  display: none;
+}
+#paper-floorplan.has-image .paper-floor-fill {
+  display: block;
+}
+.survey-paper-wrap:not(.readonly) #paper-floorplan.has-image .paper-floor-fill {
+  height: calc(100% - 52px);
+}
+.survey-paper-wrap.readonly #paper-floorplan .control-gaia {
+  display: none !important;
+}
+.survey-paper-wrap.is-page-fill {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.survey-paper-wrap.is-page-fill .survey-paper-mid {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.survey-paper-wrap.is-page-fill .survey-paper-floor,
+.survey-paper-wrap.is-page-fill .survey-paper-right {
+  min-height: 0;
+  height: 100%;
+}
+.survey-a4.is-page-fill {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.survey-a4.is-page-fill .work-floor {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.survey-a4.is-page-fill .work-floor-body {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.survey-root.readonly .survey-a4 input,
+.survey-root.readonly .survey-a4 textarea,
+.survey-root.readonly .survey-a4 select,
+.survey-root.readonly .photo-add,
+.survey-root.readonly .photo-clear,
+.survey-root.readonly .survey-phrase-ui {
+  pointer-events: none;
+}
+.survey-root.readonly .photo-empty,
+.survey-root.readonly .photo-add,
+.survey-root.readonly .photo-clear,
+.survey-root.readonly .survey-phrase-ui {
+  display: none;
+}
+
+.survey-print-mount {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 198mm;
+  overflow: hidden;
+  background: #fff;
+}
+.survey-print-mount.is-single {
+  height: 284mm;
+}
+.survey-print-mount .survey-paper-wrap,
+.survey-print-mount .survey-a4 {
+  max-width: none;
+  margin: 0;
+  box-shadow: none;
+}
+.survey-print-mount .survey-no-print,
+.survey-print-mount .survey-phrase-ui,
+.survey-print-mount .photo-empty,
+.survey-print-mount .photo-clear,
+.survey-print-mount .photo-add,
+.survey-print-mount #paper-floorplan .control-gaia {
+  display: none !important;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 6mm;
+}
+
+@media print {
+  .survey-phrase-ui,
+  .survey-no-print,
+  .photo-empty,
+  .photo-clear,
+  .photo-add {
+    display: none !important;
+  }
+  body.survey-printing > *:not(.survey-print-mount) {
+    display: none !important;
+  }
+  body.survey-printing > .survey-print-mount {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    width: 198mm !important;
+    margin: 0 !important;
+    background: #fff !important;
+    overflow: hidden !important;
+  }
+  body.survey-printing > .survey-print-mount.is-single {
+    height: 284mm !important;
+    max-height: 284mm !important;
+  }
+  html,
+  body.survey-printing {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  body.survey-printing:has(.survey-print-mount.is-single) {
+    height: 284mm !important;
+    overflow: hidden !important;
+  }
+}

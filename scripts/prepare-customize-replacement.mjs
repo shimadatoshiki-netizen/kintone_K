@@ -167,8 +167,27 @@ async function main() {
     manifest.addDesktopCssFromSrc
   );
 
+  let filteredMobileJs = removeByNames(
+    currentMobileJs,
+    manifest.removeMobileJsByName
+  );
+  let filteredMobileCss = removeByNames(
+    currentMobileCss,
+    manifest.removeMobileCssByName
+  );
+  filteredMobileJs = removeByAddedFileNames(
+    filteredMobileJs,
+    manifest.addMobileJsFromSrc
+  );
+  filteredMobileCss = removeByAddedFileNames(
+    filteredMobileCss,
+    manifest.addMobileCssFromSrc
+  );
+
   const newDesktopJs = await buildFileEntries(appDir, manifest.addDesktopJsFromSrc);
   const newDesktopCss = await buildFileEntries(appDir, manifest.addDesktopCssFromSrc);
+  const newMobileJs = await buildFileEntries(appDir, manifest.addMobileJsFromSrc);
+  const newMobileCss = await buildFileEntries(appDir, manifest.addMobileCssFromSrc);
 
   const resolved = {
     app: appId,
@@ -178,8 +197,8 @@ async function main() {
       css: [...filteredDesktopCss, ...newDesktopCss]
     },
     mobile: {
-      js: currentMobileJs,
-      css: currentMobileCss
+      js: [...filteredMobileJs, ...newMobileJs],
+      css: [...filteredMobileCss, ...newMobileCss]
     }
   };
 

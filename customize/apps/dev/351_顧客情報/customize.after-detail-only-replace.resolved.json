@@ -25,21 +25,28 @@
         "type": "FILE",
         "name": "karte-detail-renderer.js",
         "file": {
-          "fileKey": "5211c8ff-4071-4bb7-958a-ad133bebf0af"
+          "fileKey": "38fcbb35-35e7-4830-87f7-2c5d8113d73e"
         }
       },
       {
         "type": "FILE",
         "name": "karte-view-modal.js",
         "file": {
-          "fileKey": "188ad3ce-0ee0-4c13-a3d3-6dee40d568ab"
+          "fileKey": "0911ea30-99db-451e-b93e-773428941893"
         }
       },
       {
         "type": "FILE",
         "name": "pc-detail.js",
         "file": {
-          "fileKey": "4ee28807-c183-4d21-9a83-f93b24a623aa"
+          "fileKey": "625d22fe-8d76-4b50-aca3-95111621c880"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-block-direct-create.js",
+        "file": {
+          "fileKey": "6ae9c831-55e7-4d9e-a555-c7060ac785bb"
         }
       }
     ],
@@ -48,27 +55,35 @@
         "type": "FILE",
         "name": "karte-detail.css",
         "file": {
-          "fileKey": "ec2ea757-07f7-42d0-9cfa-d5247581c0c3"
+          "fileKey": "bcc55634-c88b-4eae-b462-f686c4c37060"
         }
       },
       {
         "type": "FILE",
         "name": "karte-list-modal.css",
         "file": {
-          "fileKey": "b82e59b5-3525-4692-873c-53fae0af1f22"
+          "fileKey": "545a0bce-fa79-499c-acd5-4319fc11f13d"
         }
       },
       {
         "type": "FILE",
         "name": "pc-detail.css",
         "file": {
-          "fileKey": "cf04dca6-0c7c-4121-8451-e738693ace98"
+          "fileKey": "046d78ff-c060-40d7-b186-cbc2b0ebc167"
         }
       }
     ]
   },
   "mobile": {
-    "js": [],
+    "js": [
+      {
+        "type": "FILE",
+        "name": "pc-block-direct-create.js",
+        "file": {
+          "fileKey": "9e263474-4aaf-4cda-82bd-3d6ca9061a1a"
+        }
+      }
+    ],
     "css": []
   }
 }

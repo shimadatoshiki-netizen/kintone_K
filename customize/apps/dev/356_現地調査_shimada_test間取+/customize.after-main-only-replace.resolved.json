@@ -1,0 +1,210 @@
+{
+  "app": 356,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "name": "pc-main.js",
+        "file": {
+          "fileKey": "2b09a705-ae2b-46ab-9dec-d0ced97c5933"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "model.js",
+        "file": {
+          "fileKey": "72380fda-04a2-45c2-bab0-ea13a641fb0e"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "geometry.js",
+        "file": {
+          "fileKey": "e62626df-3af1-49c0-a12d-5796172c32f1"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "area.js",
+        "file": {
+          "fileKey": "217cf4c2-8855-4f23-a8aa-f185abaee266"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "history.js",
+        "file": {
+          "fileKey": "e6619dd8-8913-450d-8931-ceaf2192bbb3"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "definitions.js",
+        "file": {
+          "fileKey": "8eb62259-15cb-4ebc-9007-abe882bcf026"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "registry.js",
+        "file": {
+          "fileKey": "c9374b07-e300-406b-bc3d-d4b1d62a2430"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "viewport.js",
+        "file": {
+          "fileKey": "60ea55fe-2af5-4095-8ada-53935e805170"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pointer.js",
+        "file": {
+          "fileKey": "d1d21170-baa4-4de4-a3b3-0d3230eb19f7"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "select-tool.js",
+        "file": {
+          "fileKey": "369f704a-2c9a-4edc-88b4-bd395d9e6889"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "wall-tool.js",
+        "file": {
+          "fileKey": "b014afeb-1a93-4ca7-a409-b35756b2334a"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "path-tool.js",
+        "file": {
+          "fileKey": "357a31f6-7b11-42e0-9550-27b0c8649f86"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "mark-tool.js",
+        "file": {
+          "fileKey": "29115130-cca2-4040-bc5f-f0cf6f7770f7"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "initials.js",
+        "file": {
+          "fileKey": "d6f8c256-b195-49d8-9570-f444887e5967"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "text-tool.js",
+        "file": {
+          "fileKey": "a035519b-c761-4388-a75e-30cf9dc80e56"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pen-tool.js",
+        "file": {
+          "fileKey": "0a70f6c6-ebf0-470a-896f-7f21b284c0d6"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "tatami-tool.js",
+        "file": {
+          "fileKey": "a7c3c212-89e7-4639-a101-e7f955c78925"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pan-tool.js",
+        "file": {
+          "fileKey": "1d7c19b6-da38-46ae-8204-d0c8e561018a"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "serializer.js",
+        "file": {
+          "fileKey": "a3ee8cdd-a095-4ef2-bd0e-325ab0fcc882"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kintone-storage.js",
+        "file": {
+          "fileKey": "d0f6f71a-4770-42ab-9359-e52ca520b2a1"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "png.js",
+        "file": {
+          "fileKey": "8ed16f7c-946f-404e-86d8-300807a5560e"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "toolbar.js",
+        "file": {
+          "fileKey": "7fc5f08d-8ba7-4378-bb58-4265dc7357bf"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "property-panel.js",
+        "file": {
+          "fileKey": "f011bd02-6b6b-445f-b9bf-6df1160a2404"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "modal.js",
+        "file": {
+          "fileKey": "a7fe6812-506d-4355-86d2-89114d0ecea2"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "editor.js",
+        "file": {
+          "fileKey": "58a9d887-1216-485b-9929-91e0e907429f"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "preview.js",
+        "file": {
+          "fileKey": "24c9c0f7-81d7-4253-a1d2-268ceb001ecc"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "name": "pc-main.css",
+        "file": {
+          "fileKey": "cf66dda7-3261-49b4-b45a-fdf7921df18d"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "floorplan.css",
+        "file": {
+          "fileKey": "f1afdb0e-936a-4aea-88b2-089ee0fcb0c2"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}
