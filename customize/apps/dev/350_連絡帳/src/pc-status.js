@@ -265,16 +265,16 @@
     }
   }
 
-  function getDestination(previousStatus, currentStatus) {
+  function getDestination(previousStatus, currentStatus, record) {
     var fromNewOrOpen =
       previousStatus === '' ||
       previousStatus === STATUS_UNPROCESSED ||
       previousStatus === STATUS_PROCESSING;
 
-    if (currentStatus === STATUS_SURVEY && fromNewOrOpen) {
+    if (currentStatus === STATUS_SURVEY && fromNewOrOpen && !getValue(record, '現地調査レコード番号')) {
       return { type: 'survey', appId: SURVEY_APP_ID, name: '現地調査アプリ' };
     }
-    if (currentStatus === STATUS_ESTIMATE && fromNewOrOpen) {
+    if (currentStatus === STATUS_ESTIMATE && fromNewOrOpen && !getValue(record, '見積レコード番号')) {
       return { type: 'estimate', appId: ESTIMATE_APP_ID, name: '見積りアプリ' };
     }
     return null;
@@ -325,6 +325,9 @@
     if (customerId) {
       data[CUSTOMER_ID_FIELD] = { value: customerId };
     }
+    if (record && record.$id && record.$id.value) {
+      data['連絡帳レコード番号'] = { value: record.$id.value };
+    }
     Object.keys(SURVEY_REQUIRED_DEFAULTS).forEach(function (code) {
       data[code] = { value: SURVEY_REQUIRED_DEFAULTS[code] };
     });
@@ -347,10 +350,13 @@
     if (customerId) {
       data[CUSTOMER_ID_FIELD] = { value: customerId };
     }
+    if (record && record.$id && record.$id.value) {
+      data['連絡帳レコード番号'] = { value: record.$id.value };
+    }
     return data;
   }
 
-  function registerToApp(record, destinationType) {
+  function registerToApp(record, destinationType, contactRecordId) {
     var appId;
     var registrationData;
     if (destinationType === 'survey') {
@@ -361,6 +367,9 @@
       registrationData = createEstimateRegistrationData(record);
     } else {
       throw new Error('登録先が不正です。');
+    }
+    if (contactRecordId) {
+      registrationData['連絡帳レコード番号'] = { value: String(contactRecordId) };
     }
 
     return kintone.api(kintone.api.url('/k/v1/record', true), 'POST', {
@@ -532,7 +541,8 @@
     syncReportPhoneStatus(event.record);
     pendingDestination = getDestination(
       originalPhoneStatus,
-      getValue(event.record, PHONE_STATUS_FIELD)
+      getValue(event.record, PHONE_STATUS_FIELD),
+      event.record
     );
     if (pendingDestination && !hasAnyContact(getTransferContactData(event.record))) {
       pendingDestination = null;
@@ -575,12 +585,22 @@
 
     var popup = openBlankTab();
     return work.then(function (savedRecord) {
-      return registerToApp(savedRecord || event.record, destination.type);
+      return registerToApp(savedRecord || event.record, destination.type, recordId);
     }).then(function (response) {
+      var link = {};
+      link[destination.type === 'survey' ? '現地調査レコード番号' : '見積レコード番号'] = { value: response.id };
       var url =
         location.origin + '/k/' + destination.appId + '/show#record=' + response.id;
-      navigatePopup(popup, url);
-      return event;
+      return kintone.api(kintone.api.url('/k/v1/record', true), 'PUT', {
+        app: kintone.app.getId(),
+        id: Number(recordId),
+        record: link
+      }).catch(function (error) {
+        console.error('[350 status] レコード番号の書き戻しに失敗', error);
+      }).then(function () {
+        navigatePopup(popup, url);
+        return event;
+      });
     }).catch(function (error) {
       closePopup(popup);
       console.error('[350 status] 保存後の自動処理エラー', error);

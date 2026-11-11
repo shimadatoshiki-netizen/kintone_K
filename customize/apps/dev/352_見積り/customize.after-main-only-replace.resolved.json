@@ -1,0 +1,75 @@
+{
+  "app": 352,
+  "scope": "ALL",
+  "desktop": {
+    "js": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260826054332A853E356A7434CDD983E11CC47618BF3263",
+          "name": "pc-detail.js",
+          "contentType": "application/octet-stream",
+          "size": "22797"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202608260543333C9E85F4CE62485C8EB2E31355D49F5B017",
+          "name": "pc-list.js",
+          "contentType": "application/octet-stream",
+          "size": "24105"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260826054333396D41B476C74488BC71FA7B6066FD7F184",
+          "name": "pc-main.js",
+          "contentType": "application/octet-stream",
+          "size": "193149"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "20260826054333042AA3A98F434D7E87DBB55E8F5760D6057",
+          "name": "pc-print.js",
+          "contentType": "application/octet-stream",
+          "size": "20582"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-survey-link.js",
+        "file": {
+          "fileKey": "342d2730-1398-4e48-bfae-cbe820b34c34"
+        }
+      }
+    ],
+    "css": [
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202608260543334AE7DD2A04504F28B6821EC09E5FC5E2063",
+          "name": "pc-detail.css",
+          "contentType": "application/octet-stream",
+          "size": "47118"
+        }
+      },
+      {
+        "type": "FILE",
+        "file": {
+          "fileKey": "202608260543331CB7FDECF11540579502E9396699D8DE276",
+          "name": "pc-print.css",
+          "contentType": "application/octet-stream",
+          "size": "55964"
+        }
+      }
+    ]
+  },
+  "mobile": {
+    "js": [],
+    "css": []
+  }
+}

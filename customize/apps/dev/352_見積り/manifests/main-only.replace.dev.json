@@ -1,0 +1,9 @@
+{
+  "appId": 352,
+  "appName": "見積り",
+  "appDir": "352_見積り",
+  "env": "dev",
+  "target": "main-only-replace",
+  "removeDesktopJsByName": ["pc-survey-link.js"],
+  "addDesktopJsFromSrc": ["src/pc-survey-link.js"]
+}

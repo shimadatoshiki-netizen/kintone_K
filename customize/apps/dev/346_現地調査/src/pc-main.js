@@ -47,6 +47,12 @@
     }
   ];
 
+  var createDefaultBody = '';
+  var phraseDraft = {};
+  var shownRecordKey = null;
+  var settingRecord = false;
+  var saveSnapshot = null;
+
   // 床下状況写真の締め文。2件目が帳票の予備行（行29以降）に置いてあった文例。
   var PHOTO_BUILTIN = [
     {
@@ -145,16 +151,163 @@
     });
   }
 
+  function drafted(code) {
+    if (Object.prototype.hasOwnProperty.call(phraseDraft, code)) return phraseDraft[code];
+    var current = val(code);
+    return current == null ? '' : current;
+  }
+
   function setField(code, value, source) {
+    if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) {
+      phraseDraft[code] = value || '';
+      if (source) source.value = value || '';
+      paintPhrase(code);
+      return;
+    }
     var app = kintone.app.record.get();
     if (!app || !app.record[code]) return;
     if (typeof value === 'string' || value == null) paintMirrors(code, value || '', source || null);
-    if (app.record[code].value === value) return;
-    app.record[code].value = value;
-    kintone.app.record.set(app);
-    if (code === '調査日') paintDates();
-    if (code === '会社名') paintCompany();
-    setTimeout(moveFloorPlan, 50);
+    if (app.record[code].value !== value) {
+      app.record[code].value = value;
+      settingRecord = true;
+      try {
+        kintone.app.record.set(app);
+      } catch (err) {
+        console.error(err);
+      }
+      setTimeout(function () { settingRecord = false; }, 500);
+      if (code === '調査日') paintDates();
+      if (code === '会社名') paintCompany();
+      setTimeout(moveFloorPlan, 50);
+    }
+    if (source && (typeof value === 'string' || value == null)) source.value = value || '';
+  }
+
+  function paintPhrase(code) {
+    if (!Object.prototype.hasOwnProperty.call(phraseDraft, code)) return;
+    writeTextarea(code, phraseDraft[code]);
+  }
+
+  function writeTextarea(code, text) {
+    var root = document.getElementById('survey-root');
+    if (!root) return;
+    var proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+    root.querySelectorAll('textarea[data-field="' + code + '"]').forEach(function (el) {
+      if (proto && proto.set) proto.set.call(el, text);
+      else el.value = text;
+      el.defaultValue = text;
+    });
+  }
+
+  function writeNativeText(code, text) {
+    var wrap = null;
+    try { wrap = kintone.app.record.getFieldElement(code); } catch (err) { return; }
+    if (!wrap) return;
+    var native = wrap.querySelector('textarea');
+    if (!native) return;
+    var proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
+    if (proto && proto.set) proto.set.call(native, text);
+    else native.value = text;
+  }
+
+  function rememberBody(code, text) {
+    phraseDraft[code] = text;
+    writeTextarea(code, text);
+    writeNativeText(code, text);
+    var ticks = 0;
+    var timer = setInterval(function () {
+      if (phraseDraft[code] !== text) {
+        clearInterval(timer);
+        return;
+      }
+      writeTextarea(code, text);
+      if (++ticks >= 20) clearInterval(timer);
+    }, 100);
+  }
+
+  function textareaAfter(ui) {
+    var el = ui.nextElementSibling;
+    while (el) {
+      if (el.tagName === 'TEXTAREA') return el;
+      el = el.nextElementSibling;
+    }
+    return ui.parentElement ? ui.parentElement.querySelector('textarea[data-field]') : null;
+  }
+
+  function phraseBodyFromUi(ui) {
+    var select = ui.querySelector('select');
+    if (!select) return null;
+    var opt = select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
+    if (!opt) return null;
+    var title = String(opt.text || opt.textContent || '').trim();
+    if (!title || title === 'テンプレートを選択') return null;
+    var encoded = opt.getAttribute('data-body');
+    if (encoded) {
+      try { return decodeURIComponent(encoded); } catch (err) {}
+    }
+    var area = textareaAfter(ui);
+    var fieldCode = area ? area.getAttribute('data-field') : '';
+    var lists = fieldCode === PHOTO_BODY_FIELD ? [PHOTO_BUILTIN, BUILTIN] : [BUILTIN, PHOTO_BUILTIN];
+    var i;
+    var j;
+    for (i = 0; i < lists.length; i++) {
+      for (j = 0; j < lists[i].length; j++) {
+        if (lists[i][j].title === title) return lists[i][j].body;
+      }
+    }
+    if (select._phrases) {
+      var raw = opt.getAttribute('data-i');
+      if (raw == null || raw === '') raw = opt.value;
+      var idx = Number(raw);
+      if (raw !== '' && select._phrases[idx]) return select._phrases[idx].body || '';
+    }
+    return null;
+  }
+
+  function applyPhraseUi(ui, mode) {
+    var body = phraseBodyFromUi(ui);
+    if (body == null) return;
+    var area = textareaAfter(ui);
+    if (!area) return;
+    var code = area.getAttribute('data-field');
+    if (!code) return;
+    var next = body;
+    if (mode === 'append') {
+      var cur = String(area.value || '').replace(/\s+$/, '');
+      next = cur ? cur + '\n\n' + body : body;
+    }
+    rememberBody(code, next);
+  }
+
+  function phraseUiFrom(target) {
+    if (!target || !target.closest) return null;
+    var ui = target.closest('.survey-phrase-ui');
+    if (!ui || !ui.closest('#survey-root')) return null;
+    return ui;
+  }
+
+  if (!window.__surveyPhraseApply) {
+    window.__surveyPhraseApply = true;
+    function eventNode(e) {
+      var node = e.target;
+      if (node && node.nodeType !== 1) node = node.parentElement;
+      return node;
+    }
+    document.addEventListener('change', function (e) {
+      var node = eventNode(e);
+      var ui = phraseUiFrom(node);
+      if (!ui || !node || node.tagName !== 'SELECT') return;
+      applyPhraseUi(ui, 'replace');
+    }, true);
+    document.addEventListener('click', function (e) {
+      var node = eventNode(e);
+      var btn = node && node.closest ? node.closest('.survey-phrase-insert, .survey-phrase-append') : null;
+      if (!btn) return;
+      var ui = phraseUiFrom(btn);
+      if (!ui) return;
+      e.preventDefault();
+      applyPhraseUi(ui, btn.classList.contains('survey-phrase-append') ? 'append' : 'replace');
+    }, true);
   }
 
   function radioHtml(name, options, current) {
@@ -181,19 +334,23 @@
       '</select>';
   }
 
-  function phraseBarHtml(className, phrases, titlePlaceholder) {
+  function phraseBarHtml(className, phrases, titlePlaceholder, currentBody) {
+    var selectedIndex = -1;
+    phrases.forEach(function (p, i) {
+      if (selectedIndex < 0 && currentBody && p.body === currentBody) selectedIndex = i;
+    });
     return (
       '<div class="survey-phrase-ui survey-no-print">' +
         '<select class="' + className + '">' +
-          '<option value="">文例を選択</option>' +
+          '<option value="">テンプレートを選択</option>' +
           phrases.map(function (p, i) {
-            return '<option value="' + i + '">' + esc(p.title) + '</option>';
+            return '<option value="' + i + '" data-i="' + i + '" data-body="' + encodeURIComponent(p.body || '') + '"' + (i === selectedIndex ? ' selected' : '') + '>' + esc(p.title) + '</option>';
           }).join('') +
         '</select>' +
         '<button type="button" class="survey-phrase-insert">反映</button>' +
         '<button type="button" class="survey-phrase-append">追記</button>' +
         '<input type="text" class="survey-phrase-title" placeholder="' + esc(titlePlaceholder) + '">' +
-        '<button type="button" class="survey-phrase-save">文例登録</button>' +
+        '<button type="button" class="survey-phrase-save">テンプレート登録</button>' +
       '</div>'
     );
   }
@@ -204,7 +361,8 @@
     var animalOpts = ['犬', '猫', '鳥', '魚'];
     var typeOpts = ['持家', '貸家', '店舗', '公共建物', '神社仏閣', 'その他'];
     var structOpts = ['木造', '鉄筋', '軽量鉄骨', 'その他'];
-    var phraseBar = editable ? phraseBarHtml('survey-phrase-select', phrases, '文例タイトル') : '';
+    var situationBody = drafted(BODY_FIELD) || createDefaultBody || '';
+    var phraseBar = editable ? phraseBarHtml('survey-phrase-select', phrases, 'テンプレートタイトル', situationBody) : '';
 
     return (
       '<div class="survey-paper-wrap' + (editable ? '' : ' readonly') + '">' +
@@ -243,7 +401,7 @@
             '<div class="survey-paper-box survey-paper-situation">' +
               '<h3>状況（被害程度）</h3>' +
               phraseBar +
-              '<textarea data-field="状況_被害程度">' + esc(val('状況_被害程度')) + '</textarea>' +
+              '<textarea data-field="状況_被害程度">' + esc(situationBody) + '</textarea>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -300,7 +458,7 @@
   }
 
   function photoSheetHtml(editable, phrases) {
-    var phraseBar = editable ? phraseBarHtml('photo-phrase-select', phrases, '文例タイトル') : '';
+    var phraseBar = editable ? phraseBarHtml('photo-phrase-select', phrases, 'テンプレートタイトル', drafted(PHOTO_BODY_FIELD)) : '';
     return (
       '<div class="survey-a4 photo-sheet">' +
         '<div class="photo-title">床下状況写真</div>' +
@@ -325,7 +483,7 @@
         '</datalist>' +
         '<div class="photo-foot">' +
           phraseBar +
-          '<textarea class="photo-comment" data-field="' + PHOTO_BODY_FIELD + '">' + esc(val(PHOTO_BODY_FIELD)) + '</textarea>' +
+          '<textarea class="photo-comment" data-field="' + PHOTO_BODY_FIELD + '">' + esc(drafted(PHOTO_BODY_FIELD)) + '</textarea>' +
           '<div class="photo-company js-company">' + esc(val('会社名') || COMPANY_DEFAULT) + '</div>' +
         '</div>' +
       '</div>'
@@ -396,11 +554,32 @@
   function bindFields(scope) {
     if (!scope) return;
     scope.querySelectorAll('[data-field]').forEach(function (el) {
-      var handler = function () {
+      var save = function () {
         setField(el.getAttribute('data-field'), el.value, el);
       };
-      el.addEventListener('change', handler);
-      el.addEventListener('blur', handler);
+      el.addEventListener('input', function () {
+        var code = el.getAttribute('data-field');
+        if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) {
+          phraseDraft[code] = el.value;
+          writeNativeText(code, el.value);
+        }
+      });
+      if ((el.getAttribute('data-field') === BODY_FIELD || el.getAttribute('data-field') === PHOTO_BODY_FIELD) &&
+          !Object.prototype.hasOwnProperty.call(phraseDraft, el.getAttribute('data-field'))) {
+        phraseDraft[el.getAttribute('data-field')] = el.value;
+      }
+      el.addEventListener('change', function () {
+        var code = el.getAttribute('data-field');
+        if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) return;
+        save();
+      });
+      el.addEventListener('blur', function (e) {
+        var code = el.getAttribute('data-field');
+        if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) return;
+        var next = e.relatedTarget;
+        if (next && next.closest && next.closest('.survey-phrase-ui')) return;
+        save();
+      });
     });
   }
 
@@ -410,26 +589,7 @@
     var bodyEl = scope.querySelector('[data-field="' + bodyCode + '"]');
     if (!select || !bodyEl) return;
 
-    function applyBody(mode) {
-      if (select.value === '') return;
-      var i = Number(select.value);
-      if (!phrases[i]) return;
-      var next = phrases[i].body;
-      if (mode === 'append') {
-        var cur = (bodyEl.value || '').replace(/\s+$/, '');
-        next = cur ? cur + '\n\n' + phrases[i].body : phrases[i].body;
-      }
-      bodyEl.value = next;
-      setField(bodyCode, next, bodyEl);
-    }
-
-    var insertBtn = scope.querySelector('.survey-phrase-insert');
-    var appendBtn = scope.querySelector('.survey-phrase-append');
-    if (insertBtn) insertBtn.onclick = function () { applyBody('replace'); };
-    if (appendBtn) appendBtn.onclick = function () { applyBody('append'); };
-    if (scope.querySelector('.photo-phrase-select')) {
-      select.addEventListener('change', function () { applyBody('replace'); });
-    }
+    select._phrases = phrases;
 
     var saveBtn = scope.querySelector('.survey-phrase-save');
     if (!saveBtn) return;
@@ -449,9 +609,9 @@
         app: kintone.app.getId(),
         record: record
       }).then(function () {
-        alert('文例を登録しました。再読み込み後に選択できます。');
+        alert('テンプレートを登録しました。再読み込み後に選択できます。');
       }).catch(function (err) {
-        alert('文例の登録に失敗しました。');
+        alert('テンプレートの登録に失敗しました。');
         console.error(err);
       });
     };
@@ -725,11 +885,29 @@
     });
   }
 
+  function hideFieldRow(code) {
+    var el = null;
+    try { el = kintone.app.record.getFieldElement(code); } catch (e) { return; }
+    if (!el) return;
+    var control = el.closest('.control-gaia') || el;
+    if (control.querySelector('#user-js-report_paper, #survey-root')) return;
+    control.style.setProperty('position', 'absolute', 'important');
+    control.style.setProperty('left', '-10000px', 'important');
+    control.style.setProperty('width', '1px', 'important');
+    control.style.setProperty('height', '1px', 'important');
+    control.style.setProperty('overflow', 'hidden', 'important');
+  }
+
   function hideNative() {
     HIDE_CODES.forEach(function (code) {
+      if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) return;
       try { kintone.app.record.setFieldShown(code, false); } catch (e) {}
     });
     try { kintone.app.record.setFieldShown(floorFieldCode(), true); } catch (e) {}
+    [BODY_FIELD, PHOTO_BODY_FIELD].forEach(function (code) {
+      try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
+      hideFieldRow(code);
+    });
   }
 
   function moveFloorPlan() {
@@ -768,7 +946,7 @@
       var situation = [];
       var photo = [];
       (res.records || []).forEach(function (r) {
-        var title = (r[TITLE_FIELD] && r[TITLE_FIELD].value) || ('文例 #' + r.$id.value);
+        var title = (r[TITLE_FIELD] && r[TITLE_FIELD].value) || ('テンプレート #' + r.$id.value);
         var situationBody = (r[BODY_FIELD] && r[BODY_FIELD].value) || '';
         var photoBody = (r[PHOTO_BODY_FIELD] && r[PHOTO_BODY_FIELD].value) || '';
         if (title.indexOf(PHOTO_TITLE_PREFIX) === 0) {
@@ -822,6 +1000,13 @@
     }
   }
 
+  function scrollRecordToTop() {
+    window.scrollTo(0, 0);
+    [document.scrollingElement, document.documentElement, document.body, document.querySelector('.container-gaia'), document.getElementById('record-gaia')].forEach(function (el) {
+      if (el) el.scrollTop = 0;
+    });
+  }
+
   function render(editable) {
     currentEditable = editable;
     hideNative();
@@ -838,6 +1023,14 @@
       paintBuilder();
       setTimeout(moveFloorPlan, 50);
       setTimeout(moveFloorPlan, 400);
+      setTimeout(hideNative, 0);
+      setTimeout(hideNative, 300);
+      if (editable) {
+        scrollRecordToTop();
+        [0, 100, 450].forEach(function (ms) {
+          setTimeout(scrollRecordToTop, ms);
+        });
+      }
     });
   }
 
@@ -945,8 +1138,122 @@
     return event;
   });
 
-  kintone.events.on(['app.record.create.show', 'app.record.edit.show'], function (event) {
+  function recordKey(event) {
+    if (event.recordId) return String(event.recordId);
+    if (event.record && event.record.$id && event.record.$id.value) return String(event.record.$id.value);
+    return 'new';
+  }
+
+  function showEditor(event, isCreate) {
+    if (settingRecord) {
+      if (event.record[BODY_FIELD] && Object.prototype.hasOwnProperty.call(phraseDraft, BODY_FIELD)) {
+        event.record[BODY_FIELD].value = phraseDraft[BODY_FIELD];
+      }
+      if (event.record[PHOTO_BODY_FIELD] && Object.prototype.hasOwnProperty.call(phraseDraft, PHOTO_BODY_FIELD)) {
+        event.record[PHOTO_BODY_FIELD].value = phraseDraft[PHOTO_BODY_FIELD];
+      }
+      if (document.getElementById('survey-root')) {
+        paintPhrase(BODY_FIELD);
+        paintPhrase(PHOTO_BODY_FIELD);
+        return event;
+      }
+    }
+    var key = recordKey(event);
+    if (!settingRecord && key !== shownRecordKey) {
+      phraseDraft = {};
+      shownRecordKey = key;
+    } else if (settingRecord) {
+      shownRecordKey = key;
+    }
+    createDefaultBody = '';
+    if (isCreate && event.record[BODY_FIELD] && !String(event.record[BODY_FIELD].value || '').trim()) {
+      event.record[BODY_FIELD].value = BUILTIN[0].body;
+      createDefaultBody = BUILTIN[0].body;
+      phraseDraft[BODY_FIELD] = BUILTIN[0].body;
+    }
+    scrollRecordToTop();
     render(true);
+    return event;
+  }
+
+  kintone.events.on('app.record.create.show', function (event) {
+    return showEditor(event, true);
+  });
+
+  kintone.events.on('app.record.edit.show', function (event) {
+    return showEditor(event, false);
+  });
+
+  function textForSubmit(code) {
+    if (saveSnapshot && Object.prototype.hasOwnProperty.call(saveSnapshot, code)) return saveSnapshot[code];
+    if (Object.prototype.hasOwnProperty.call(phraseDraft, code)) return phraseDraft[code];
+    var root = document.getElementById('survey-root');
+    var el = root && root.querySelector('textarea[data-field="' + code + '"]');
+    return el ? el.value : null;
+  }
+
+  function capturePaperText() {
+    var root = document.getElementById('survey-root');
+    if (!root) return;
+    var snap = {};
+    [BODY_FIELD, PHOTO_BODY_FIELD].forEach(function (code) {
+      var el = root.querySelector('textarea[data-field="' + code + '"]');
+      var live = el ? el.value : null;
+      var text = null;
+      if (Object.prototype.hasOwnProperty.call(phraseDraft, code)) {
+        text = phraseDraft[code];
+        if (live != null && live !== text) {
+          var stored = '';
+          try {
+            var app = kintone.app.record.get();
+            stored = app && app.record[code] ? (app.record[code].value || '') : '';
+          } catch (err) {}
+          if (live !== stored) text = live;
+        }
+      } else if (live != null) {
+        text = live;
+      }
+      if (text == null) return;
+      snap[code] = text;
+      phraseDraft[code] = text;
+      writeNativeText(code, text);
+    });
+    saveSnapshot = snap;
+  }
+
+  function onSaveGesture(e) {
+    var node = e.target;
+    if (node && node.nodeType !== 1) node = node.parentElement;
+    if (!node || !node.closest || !node.closest('.gaia-ui-actionmenu-save')) return;
+    capturePaperText();
+  }
+
+  if (!window.__surveySaveCapture) {
+    window.__surveySaveCapture = true;
+    document.addEventListener('pointerdown', onSaveGesture, true);
+    document.addEventListener('mousedown', onSaveGesture, true);
+  }
+
+  kintone.events.on(['app.record.create.submit', 'app.record.edit.submit'], function (event) {
+    [BODY_FIELD, PHOTO_BODY_FIELD, STAFF_FIELD].forEach(function (code) {
+      if (!event.record[code]) return;
+      var text = null;
+      if (code === STAFF_FIELD) {
+        var root = document.getElementById('survey-root');
+        var el = root && root.querySelector('textarea[data-field="' + code + '"]');
+        if (el) text = el.value;
+      } else {
+        text = textForSubmit(code);
+      }
+      if (text == null) return;
+      if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) {
+        try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
+      }
+      event.record[code].value = text;
+      writeNativeText(code, text);
+      if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) hideFieldRow(code);
+    });
+    saveSnapshot = null;
     return event;
   });
 

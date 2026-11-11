@@ -18,6 +18,7 @@
     "deploy:347:dev": "node scripts/deploy-customize.mjs --env=dev --app=347 --targets=main-only",
     "deploy:351:dev": "node scripts/deploy-customize.mjs --env=dev --app=351 --targets=detail-only",
     "deploy:350:dev": "node scripts/deploy-customize.mjs --env=dev --app=350 --targets=detail-only",
+    "deploy:352:dev": "node scripts/deploy-customize.mjs --env=dev --app=352 --targets=main-only",
     "deploy:355:dev": "node scripts/deploy-customize.mjs --env=dev --app=355 --targets=detail-only",
     "deploy:356:dev": "node scripts/deploy-customize.mjs --env=dev --app=356 --targets=main-only",
     "deploy:all:dev": "npm run deploy:289:dev && npm run deploy:290:dev && npm run deploy:294:dev && npm run deploy:295:dev && npm run deploy:296:dev && npm run deploy:300:dev && npm run deploy:307:dev",

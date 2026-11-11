@@ -7,11 +7,26 @@
         "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "45ce7a79-f803-4c1c-a8be-177c555be990"
+          "fileKey": "62c84796-1837-4f8b-ac9b-c58878c7fad4"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-filter.js",
+        "file": {
+          "fileKey": "1594ba4f-1d52-45fa-96cc-b7171d2a434c"
         }
       }
     ],
-    "css": []
+    "css": [
+      {
+        "type": "FILE",
+        "name": "pc-main.css",
+        "file": {
+          "fileKey": "b782d703-6867-49c3-8106-528c4f7ec811"
+        }
+      }
+    ]
   },
   "mobile": {
     "js": [],
