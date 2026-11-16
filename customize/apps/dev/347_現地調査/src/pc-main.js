@@ -290,13 +290,21 @@
     return ui.parentElement ? ui.parentElement.querySelector('textarea[data-field]') : null;
   }
 
-  function phraseBodyFromUi(ui) {
+  function phraseSelect(ui) {
+    if (!ui) return null;
     var select = ui.querySelector('select');
+    if (select) return select;
+    var mid = ui.closest ? ui.closest('.survey-paper-mid') : null;
+    return mid ? mid.querySelector('select.survey-phrase-select') : null;
+  }
+
+  function phraseBodyFromUi(ui) {
+    var select = phraseSelect(ui);
     if (!select) return null;
     var opt = select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
     if (!opt) return null;
     var title = String(opt.text || opt.textContent || '').trim();
-    if (!title || title === 'テンプレートを選択') return null;
+    if (!title || title === 'テンプレートを選択' || select.value === '__register') return null;
     var encoded = opt.getAttribute('data-body');
     if (encoded) {
       try { return decodeURIComponent(encoded); } catch (err) {}
@@ -338,7 +346,7 @@
       clearPhrasePreview(ui);
       return;
     }
-    var select = ui.querySelector('select');
+    var select = phraseSelect(ui);
     var opt = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex] : null;
     var title = opt ? String(opt.text || opt.textContent || '').trim() : '';
     if (title === 'テンプレートを選択') title = '';
@@ -363,11 +371,21 @@
     if (!box.mid.classList.contains('has-phrase-preview')) {
       var selected = phraseBodyFromUi(ui);
       box.body.value = selected != null ? selected : (fallbackBody || '');
-      var select = ui.querySelector('select');
+      var select = phraseSelect(ui);
       var opt = select && select.selectedIndex > 0 ? select.options[select.selectedIndex] : null;
       if (box.title && opt && !box.title.value) box.title.value = String(opt.text || opt.textContent || '').trim();
       box.mid.setAttribute('data-phrase-id', opt && opt.getAttribute('data-id') ? opt.getAttribute('data-id') : '');
     }
+    box.mid.classList.add('has-phrase-preview');
+    if (box.title) box.title.focus();
+  }
+
+  function openNewPhrase(ui, fallbackBody) {
+    var box = phrasePreview(ui);
+    if (!box || !box.body) return;
+    box.body.value = fallbackBody || '';
+    if (box.title) box.title.value = '';
+    box.mid.removeAttribute('data-phrase-id');
     box.mid.classList.add('has-phrase-preview');
     if (box.title) box.title.focus();
   }
@@ -382,12 +400,12 @@
     var code = area.getAttribute('data-field');
     if (!code) return;
     var next = body;
-    if (mode === 'append') {
+    if (mode === 'append' || mode === 'append-keep') {
       var cur = String(area.value || '').replace(/\s+$/, '');
       next = cur ? cur + '\n\n' + body : body;
     }
     rememberBody(code, next);
-    if (mode !== 'keep') clearPhrasePreview(ui);
+    if (mode !== 'keep' && mode !== 'append-keep') clearPhrasePreview(ui);
   }
 
   function phraseUiFrom(target) {
@@ -464,6 +482,7 @@
           phrases.map(function (p, i) {
             return '<option value="' + i + '" data-i="' + i + '"' + (p.id ? ' data-id="' + esc(p.id) + '"' : '') + ' data-body="' + encodeURIComponent(p.body || '') + '"' + (i === selectedIndex ? ' selected' : '') + '>' + esc(p.title) + '</option>';
           }).join('') +
+          (className === 'survey-phrase-select' ? '<option value="__register" class="survey-phrase-register-option">+ テンプレート登録</option>' : '') +
         '</select>' +
         '<button type="button" class="survey-phrase-insert">反映</button>' +
         '<button type="button" class="survey-phrase-append">追記</button>' +
@@ -484,7 +503,7 @@
 
     return (
       '<div class="survey-paper-wrap' + (editable ? '' : ' readonly') + '">' +
-        '<div class="survey-paper-title">床下調査報告書</div>' +
+        '<div class="survey-paper-title">現地調査報告書</div>' +
         '<div class="survey-paper-date">' +
           '調査日　<input type="date" data-field="調査日" class="paper-date-picker survey-no-print" value="' + esc(d) + '">' +
           '<span class="js-date-jp"></span>' +
@@ -528,13 +547,13 @@
               '</span></div>' +
             '</div>' +
             '<div class="survey-paper-box survey-paper-situation">' +
-              '<h3>状況（被害程度）</h3>' +
+              '<h3>状況（被害程度）' + (editable ? '<button type="button" class="survey-phrase-toggle survey-no-print" aria-expanded="false">テンプレート</button>' : '') + '</h3>' +
               phraseBar +
               '<textarea data-field="状況_被害程度">' + esc(situationBody) + '</textarea>' +
             '</div>' +
           '</div>' +
           (editable
-            ? '<aside class="survey-phrase-preview survey-no-print"><div class="survey-phrase-preview-title">反映する文章</div><textarea class="survey-phrase-preview-body"></textarea><input type="text" class="survey-phrase-title" placeholder="テンプレートタイトル"><div class="survey-phrase-preview-actions"><button type="button" class="survey-phrase-preview-apply">保存</button><button type="button" class="survey-phrase-preview-register">登録</button><button type="button" class="survey-phrase-preview-delete">削除</button></div></aside>'
+            ? '<aside class="survey-phrase-preview survey-no-print"><div class="survey-phrase-preview-title">反映する文章</div><textarea class="survey-phrase-preview-body"></textarea><input type="text" class="survey-phrase-title" placeholder="テンプレートタイトル"><div class="survey-phrase-preview-actions"><button type="button" class="survey-phrase-preview-apply">反映</button><button type="button" class="survey-phrase-preview-append">追記</button><button type="button" class="survey-phrase-preview-register">登録</button><button type="button" class="survey-phrase-preview-delete">削除</button></div></aside>'
             : '') +
         '</div>' +
         '<div class="survey-paper-row survey-no-print">' +
@@ -597,7 +616,7 @@
     var phraseBar = editable ? phraseBarHtml('photo-phrase-select', phrases, 'テンプレートタイトル', drafted(PHOTO_BODY_FIELD)) : '';
     return (
       '<div class="survey-a4 photo-sheet">' +
-        '<div class="photo-title">床下状況写真</div>' +
+        '<div class="photo-title">現地状況写真</div>' +
         '<table class="photo-meta">' +
           '<tr><th>点検日時</th><td class="photo-date">' +
             '<input type="date" data-field="調査日" class="photo-date-picker survey-no-print" value="' + esc(val('調査日')) + '">' +
@@ -677,16 +696,15 @@
   }
 
   function linkHtml() {
-    return recordLink(CONTACT_APP_ID, val(CONTACT_RECORD_FIELD), '連絡帳') +
-      recordLink(ESTIMATE_APP_ID, val(ESTIMATE_RECORD_FIELD), '見積');
+    return recordLink(ESTIMATE_APP_ID, val(ESTIMATE_RECORD_FIELD), '見積');
   }
 
   function shellHtml(editable, pack) {
     return (
       '<div id="survey-root" class="survey-root' + (editable ? '' : ' readonly') + '">' +
         '<div class="survey-sheet-nav survey-no-print">' +
-          '<button type="button" data-sheet="survey" class="is-active">床下調査報告書</button>' +
-          '<button type="button" data-sheet="photo">床下状況写真</button>' +
+          '<button type="button" data-sheet="survey" class="is-active">現地調査報告書</button>' +
+          '<button type="button" data-sheet="photo">現地状況写真</button>' +
           '<button type="button" data-sheet="work">施工報告書</button>' +
           (editable ? '' : '<button type="button" class="survey-print">A4で印刷</button>') +
           (editable ? '' : linkHtml() + '<button type="button" id="js-create-floor-from-past" class="survey-record-link">過去データから間取図を作成</button>') +
@@ -739,15 +757,36 @@
     select._phrases = phrases;
     if (bodyCode === BODY_FIELD) {
       var phraseUi = select.closest('.survey-phrase-ui');
+      var preview = phraseUi && phraseUi.closest('.survey-paper-mid');
+      var previewBox = preview && preview.querySelector('.survey-phrase-preview');
+      if (previewBox) previewBox.insertBefore(select, previewBox.firstChild);
+      var toggle = preview && preview.querySelector('.survey-phrase-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var open = !preview.classList.contains('is-phrase-open');
+          preview.classList.toggle('is-phrase-open', open);
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggle.textContent = open ? '閉じる' : 'テンプレート';
+        });
+      }
       select.addEventListener('change', function () {
+        if (select.value === '__register') {
+          openNewPhrase(phraseUi, bodyEl.value);
+          return;
+        }
         paintPhrasePreview(phraseUi);
       });
-      var preview = phraseUi && phraseUi.closest('.survey-paper-mid');
       var applyBtn = preview && preview.querySelector('.survey-phrase-preview-apply');
+      var appendBtn = preview && preview.querySelector('.survey-phrase-preview-append');
       var registerBtn = preview && preview.querySelector('.survey-phrase-preview-register');
       if (applyBtn) {
         applyBtn.addEventListener('click', function () {
           applyPhraseUi(phraseUi, 'keep');
+        });
+      }
+      if (appendBtn) {
+        appendBtn.addEventListener('click', function () {
+          applyPhraseUi(phraseUi, 'append-keep');
         });
       }
       if (registerBtn) {
@@ -795,7 +834,7 @@
       app: kintone.app.getId(),
       ids: [Number(id)]
     }).then(function () {
-      var select = ui.querySelector('select');
+      var select = phraseSelect(ui);
       var opt = select && select.querySelector('option[data-id="' + id + '"]');
       if (opt) opt.remove();
       if (select) select.value = '';
@@ -1767,6 +1806,31 @@
     paper.classList.add('is-page-fill');
   }
 
+  function fitSituationForPrint(paper) {
+    if (!paper) return;
+    paper.querySelectorAll('.survey-paper-situation textarea').forEach(function (el) {
+      el.style.overflow = 'hidden';
+      el.style.resize = 'none';
+      var size = 13;
+      var guard = 0;
+      el.style.fontSize = size + 'px';
+      while (el.scrollHeight > el.clientHeight + 1 && size > 7 && guard < 24) {
+        size = Math.round((size - 0.5) * 10) / 10;
+        el.style.fontSize = size + 'px';
+        guard += 1;
+      }
+    });
+  }
+
+  function clearSituationPrintFit(paper) {
+    if (!paper) return;
+    paper.querySelectorAll('.survey-paper-situation textarea').forEach(function (el) {
+      el.style.overflow = '';
+      el.style.resize = '';
+      el.style.fontSize = '';
+    });
+  }
+
   function mountPrint() {
     if (printState) return;
     var sheet = document.querySelector('#survey-root .survey-sheet.is-active');
@@ -1784,6 +1848,8 @@
       paper.style.width = '100%';
       paper.style.maxWidth = 'none';
     }
+    fitSituationForPrint(paper);
+    setTimeout(function () { fitSituationForPrint(paper); }, 0);
     printState = { mount: mount, paper: paper, parent: sheet };
   }
 
@@ -1797,6 +1863,7 @@
     state.paper.style.maxWidth = '';
     state.paper.style.height = '';
     state.paper.classList.remove('is-page-fill');
+    clearSituationPrintFit(state.paper);
     state.parent.appendChild(state.paper);
     state.mount.remove();
     printState = null;

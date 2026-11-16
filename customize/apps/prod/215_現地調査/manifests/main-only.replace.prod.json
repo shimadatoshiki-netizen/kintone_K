@@ -4,6 +4,8 @@
   "appDir": "215_現地調査",
   "env": "prod",
   "target": "main-only-replace",
-  "removeDesktopJsByName": ["pc-main.js"],
-  "addDesktopJsFromSrc": ["src/pc-main.js"]
+  "removeDesktopJsByName": ["pc-main.js", "pc-list-filter.js"],
+  "removeDesktopCssByName": ["pc-main.css"],
+  "addDesktopJsFromSrc": ["src/pc-main.js", "src/pc-list-filter.js"],
+  "addDesktopCssFromSrc": ["src/pc-main.css"]
 }

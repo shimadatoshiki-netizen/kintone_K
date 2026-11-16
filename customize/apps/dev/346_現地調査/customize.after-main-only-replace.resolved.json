@@ -7,7 +7,14 @@
         "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "ca13cb18-bbf6-40a5-80a7-384a43595bc6"
+          "fileKey": "28f4e1d9-dccc-4f48-ae6a-ed3e1fe12110"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-list-filter.js",
+        "file": {
+          "fileKey": "1eadcf3e-5577-4a39-a79d-532b3e4d6d40"
         }
       }
     ],
@@ -16,7 +23,7 @@
         "type": "FILE",
         "name": "pc-main.css",
         "file": {
-          "fileKey": "f8777346-8a01-4841-abdf-3683f4bca101"
+          "fileKey": "be9e02a1-0354-4fd1-95bc-4e339bfee395"
         }
       }
     ]

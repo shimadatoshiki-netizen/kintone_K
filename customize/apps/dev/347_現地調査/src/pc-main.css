@@ -202,8 +202,26 @@
   width: 3.2em;
   flex-shrink: 0;
 }
-.survey-paper-mid.has-phrase-preview {
-  grid-template-columns: 1.15fr 0.9fr minmax(180px, 0.75fr);
+.survey-paper-situation h3 {
+  position: relative;
+}
+.survey-phrase-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #2471a3;
+  background: #fff;
+  color: #2471a3;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.survey-paper-mid.is-phrase-open {
+  grid-template-columns: 1.15fr 0.9fr minmax(200px, 0.82fr);
 }
 .survey-phrase-preview {
   display: none;
@@ -215,8 +233,23 @@
   min-height: 0;
   box-sizing: border-box;
 }
-.survey-paper-mid.has-phrase-preview .survey-phrase-preview {
+.survey-paper-mid.is-phrase-open .survey-phrase-preview {
   display: flex;
+}
+.survey-phrase-preview .survey-phrase-select {
+  width: 100%;
+  height: 28px;
+  box-sizing: border-box;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 13px;
+}
+.survey-phrase-select option.survey-phrase-register-option {
+  color: #2471a3;
+  font-weight: 700;
+}
+.survey-phrase-select:has(option.survey-phrase-register-option:checked) {
+  color: #2471a3;
+  font-weight: 700;
 }
 .survey-phrase-preview-title {
   font-family: "Yu Gothic", Meiryo, sans-serif;
@@ -278,6 +311,9 @@
   font-size: 13px;
   line-height: 1.55;
   background: transparent;
+}
+.survey-paper-situation > .survey-phrase-ui {
+  display: none;
 }
 
 .survey-phrase-ui {
@@ -425,6 +461,39 @@
 .survey-paper-wrap:not(.readonly) label.opt.is-on {
   font-weight: 700;
   box-shadow: inset 0 -2px 0 #3498db;
+}
+.survey-paper-wrap.readonly .survey-paper-choices label.opt,
+.survey-print-mount .survey-paper-choices label.opt,
+.survey-printing .survey-paper-choices label.opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.survey-paper-wrap.readonly .survey-paper-choices label.opt input,
+.survey-print-mount .survey-paper-choices label.opt input,
+.survey-printing .survey-paper-choices label.opt input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.survey-paper-wrap.readonly .survey-paper-choices label.opt:has(input:checked),
+.survey-print-mount .survey-paper-choices label.opt:has(input:checked),
+.survey-printing .survey-paper-choices label.opt:has(input:checked) {
+  border: 1.5px solid #111;
+  border-radius: 999px;
+  box-sizing: border-box;
+  min-width: 1.7em;
+  min-height: 1.7em;
+  padding: 1px 0.35em;
+  font-weight: 400;
+  box-shadow: none;
 }
 
 .survey-sheet-nav {
@@ -989,6 +1058,19 @@
 .survey-print-mount #paper-floorplan .control-gaia {
   display: none !important;
 }
+.survey-print-mount .survey-paper-situation,
+.survey-printing .survey-paper-situation {
+  min-height: 0;
+  overflow: hidden;
+}
+.survey-print-mount .survey-paper-situation textarea,
+.survey-printing .survey-paper-situation textarea {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden !important;
+  resize: none !important;
+}
 
 @page {
   size: A4 portrait;
@@ -1007,6 +1089,43 @@
   .photo-add,
   .insert-chip {
     display: none !important;
+  }
+  .survey-paper-situation {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .survey-paper-situation textarea {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden !important;
+    resize: none !important;
+  }
+  .survey-paper-choices label.opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .survey-paper-choices label.opt input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+  }
+  .survey-paper-choices label.opt:has(input:checked) {
+    border: 1.5px solid #111 !important;
+    border-radius: 999px !important;
+    box-sizing: border-box;
+    min-width: 1.7em;
+    min-height: 1.7em;
+    padding: 1px 0.35em;
+    font-weight: 400;
+    box-shadow: none !important;
   }
   body.survey-printing > *:not(.survey-print-mount) {
     display: none !important;
