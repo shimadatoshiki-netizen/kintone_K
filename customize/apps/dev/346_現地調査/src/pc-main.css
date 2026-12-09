@@ -566,11 +566,14 @@
 .survey-paper-choices label.opt.is-required-missing {
   color: #c0392b;
 }
-.survey-sheet-nav .survey-print {
-  margin-left: auto;
+.survey-sheet-nav .survey-print,
+.survey-sheet-nav .survey-print-all {
   background: #2c3e50;
   color: #fff;
   border-color: #2c3e50;
+}
+.survey-sheet-nav .survey-print {
+  margin-left: auto;
 }
 
 .survey-sheet {
@@ -777,7 +780,8 @@
   gap: 4px;
 }
 .photo-clear,
-.photo-replace {
+.photo-replace,
+.photo-remove {
   height: 24px;
   padding: 0 8px;
   border: 1px solid #ccc;
@@ -786,9 +790,30 @@
   font-size: 12px;
   cursor: pointer;
 }
+.photo-remove {
+  border-color: #c0392b;
+  color: #c0392b;
+}
 .photo-slot .photo-replace,
 #paper-floor-replace {
   display: none;
+}
+#paper-floor-replace {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 7;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #2471a3;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #2471a3;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 .photo-slot.has-image .photo-replace {
   display: inline-block;
@@ -977,9 +1002,76 @@
   position: absolute;
   z-index: 4;
   touch-action: none;
+  pointer-events: none;
+}
+#paper-floorplan.is-marking .floor-mark-layer {
+  pointer-events: auto;
 }
 .survey-paper-wrap.readonly .floor-mark-layer {
   pointer-events: none;
+}
+.floor-mark-pencil {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 7;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #2471a3;
+  border-radius: 6px;
+  background: #fff;
+  color: #2471a3;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+#paper-floorplan.has-image .floor-mark-pencil {
+  display: inline-flex;
+}
+.floor-mark-pencil.is-on {
+  background: #2471a3;
+  color: #fff;
+}
+body.floor-mark-popup-open {
+  overflow: hidden;
+}
+.floor-mark-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  background: rgba(20, 24, 28, 0.55);
+  box-sizing: border-box;
+}
+.survey-paper-floor-hold {
+  min-height: 320px;
+  border-right: 1px solid #111;
+}
+#paper-floorplan.is-floor-popup {
+  width: min(1100px, 100%);
+  height: min(86vh, 820px);
+  min-height: 280px;
+  background: #fff;
+  border: 1px solid #111;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+@media (max-width: 700px) {
+  .floor-mark-popup {
+    padding: 8px;
+  }
+  #paper-floorplan.is-floor-popup {
+    width: 100%;
+    height: 100%;
+  }
+}
+#paper-floorplan.is-annotated .floor-mark-layer {
+  display: none !important;
 }
 .floor-mark-svg {
   width: 100%;
@@ -999,21 +1091,86 @@
   gap: 8px;
   pointer-events: none;
 }
-#paper-floorplan.has-image .floor-mark-tools {
+#paper-floorplan.has-image.is-marking .floor-mark-tools {
   display: flex;
+  right: 52px;
 }
-.floor-mark-hint {
-  padding: 2px 6px;
-  background: rgba(255, 255, 255, 0.9);
+.floor-mark-help {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #2471a3;
+  border-radius: 50%;
+  background: #fff;
   color: #2471a3;
   font-family: "Yu Gothic", Meiryo, sans-serif;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  cursor: pointer;
+  pointer-events: auto;
+  flex: 0 0 28px;
+}
+.floor-mark-help.is-on {
+  background: #2471a3;
+  color: #fff;
+}
+.floor-mark-help-panel {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  z-index: 8;
+  width: 250px;
+  max-width: calc(100% - 8px);
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #2471a3;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: left;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+.floor-mark-help-panel p {
+  margin: 0;
+}
+.floor-mark-help-panel p + p {
+  margin-top: 6px;
 }
 .floor-mark-actions {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
   gap: 6px;
   pointer-events: auto;
+}
+.floor-mark-actions > * {
+  flex-shrink: 0;
+}
+.floor-mark-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #2471a3;
+  background: #fff;
+  color: #2471a3;
+  font-family: "Yu Gothic", Meiryo, sans-serif;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.floor-mark-size select {
+  height: 22px;
+  border: 1px solid #c5d4e0;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 12px;
 }
 .floor-mark-actions button {
   height: 28px;
@@ -1023,6 +1180,20 @@
   color: #2471a3;
   font-size: 12px;
   cursor: pointer;
+}
+.floor-mark-actions button.floor-mark-shape {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: 0 0 28px;
+  background-color: #fff;
+  background-image: repeating-linear-gradient(-45deg, transparent, transparent 2px, #2471a3 2px, #2471a3 3.5px);
+}
+.floor-mark-actions button.floor-mark-shape.is-on {
+  background-color: #2471a3;
+  background-image: repeating-linear-gradient(-45deg, transparent, transparent 2px, #fff 2px, #fff 3.5px);
+  color: #fff;
 }
 .floor-mark-range.is-on {
   background: #2471a3;
@@ -1141,6 +1312,9 @@
 }
 
 @media print {
+  .floor-mark-popup {
+    display: none !important;
+  }
   .survey-paper-mid {
     grid-template-columns: 1.45fr 1fr !important;
   }
@@ -1227,6 +1401,24 @@
     transform: none !important;
     zoom: 1 !important;
   }
+  body.survey-printing > .survey-print-mount.is-batch .survey-print-page:first-child {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow: hidden !important;
+  }
+  .survey-print-mount.is-batch .survey-print-page:first-child > .survey-paper-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+    zoom: 1 !important;
+  }
+  .survey-print-mount.is-batch .survey-print-page + .survey-print-page {
+    break-before: page;
+    page-break-before: always;
+  }
   html,
   body.survey-printing {
     margin: 0 !important;
@@ -1238,6 +1430,71 @@
     height: 100vh !important;
     overflow: hidden !important;
   }
+  @supports (-webkit-touch-callout: none) {
+    html:has(body.survey-printing > .survey-print-mount.is-single .survey-paper-wrap),
+    body.survey-printing:has(.survey-print-mount.is-single .survey-paper-wrap) {
+      width: 210mm !important;
+      height: 296mm !important;
+      max-height: 296mm !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+    }
+    body.survey-printing > .survey-print-mount.is-single:has(.survey-paper-wrap),
+    body.survey-printing > .survey-print-mount.is-batch .survey-print-page:first-child {
+      width: 210mm !important;
+      height: 296mm !important;
+      max-height: 296mm !important;
+      overflow: hidden !important;
+    }
+    .survey-print-mount.is-single .survey-paper-wrap,
+    .survey-print-mount.is-batch .survey-print-page:first-child > .survey-paper-wrap {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 210mm !important;
+      height: 296mm !important;
+      max-height: 296mm !important;
+      overflow: hidden !important;
+      break-inside: avoid !important;
+      page-break-inside: avoid !important;
+    }
+    .survey-print-mount.is-single .survey-paper-wrap .survey-paper-mid,
+    .survey-print-mount.is-batch .survey-print-page:first-child > .survey-paper-wrap .survey-paper-mid {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+    }
+  }
+}
+
+iframe.html2canvas-container {
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  background: #fff !important;
+}
+
+body.survey-pdf-capture .survey-print-mount {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 794px !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: #fff !important;
+  z-index: 2147483646 !important;
+}
+body.survey-pdf-capture .survey-no-print,
+body.survey-pdf-capture .survey-phrase-ui,
+body.survey-pdf-capture .insert-chip,
+body.survey-pdf-capture .photo-empty,
+body.survey-pdf-capture .photo-add,
+body.survey-pdf-capture .photo-clear,
+body.survey-pdf-capture .photo-replace {
+  display: none !important;
 }
 
 .js-survey-filter-inline {

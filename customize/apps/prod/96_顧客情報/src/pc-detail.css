@@ -1,16 +1,16 @@
-/* 点検・アフター情報: 見出し固定 + データ行はスクロール */
-.js-aftercare-ref-scroll {
+/* 履歴関連レコード: 見出し固定。指定件数を超えた行はこの枠の中だけスクロールする */
+.js-history-ref-scroll {
   overflow-x: auto;
-  overflow-y: auto;
   max-width: 100%;
+  overscroll-behavior: contain;
 }
 
-.js-aftercare-ref-scroll table {
+.js-history-ref-scroll table {
   margin: 0;
 }
 
-.js-aftercare-ref-scroll thead th,
-.js-aftercare-ref-scroll thead td {
+.js-history-ref-scroll thead th,
+.js-history-ref-scroll thead td {
   position: sticky;
   top: 0;
   z-index: 2;

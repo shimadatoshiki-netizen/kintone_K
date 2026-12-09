@@ -5,16 +5,51 @@
     "js": [
       {
         "type": "FILE",
+        "name": "fontkit.umd.min.js",
+        "file": {
+          "fileKey": "63f674ae-0901-4a67-b2d4-3c18dc24df1c"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pdf-lib.min.js",
+        "file": {
+          "fileKey": "2b77670b-5ee5-4829-b128-1be8b2086e5b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "survey-ios-font.js",
+        "file": {
+          "fileKey": "1ee66797-ba49-4ac5-8249-fcad74bc39cf"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "survey-ios-pdf.js",
+        "file": {
+          "fileKey": "8154d92c-93ae-4b81-8838-1b51f590c57d"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "html2canvas.min.js",
+        "file": {
+          "fileKey": "213693e9-424b-4e8a-9299-c136cb2e63c4"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "3278df15-4179-4270-b706-c75e34721599"
+          "fileKey": "7c612c4e-9853-4d0e-bda9-d113660f014e"
         }
       },
       {
         "type": "FILE",
         "name": "pc-list-filter.js",
         "file": {
-          "fileKey": "30dc133c-69bf-425f-92df-cb2163f82cd0"
+          "fileKey": "2eea5df1-a3ff-43f2-8937-17dcc33d3777"
         }
       }
     ],
@@ -23,7 +58,7 @@
         "type": "FILE",
         "name": "pc-main.css",
         "file": {
-          "fileKey": "b235964f-62f8-4240-bcf8-b39588bbf2ec"
+          "fileKey": "f322fc9f-9fb4-45b9-84f2-a76b47653c4c"
         }
       }
     ]

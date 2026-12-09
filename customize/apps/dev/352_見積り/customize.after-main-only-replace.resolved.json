@@ -41,9 +41,51 @@
       },
       {
         "type": "FILE",
+        "name": "pdf-lib.min.js",
+        "file": {
+          "fileKey": "b5e058df-035b-464e-aea1-e20e34a03bc0"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "html2canvas.min.js",
+        "file": {
+          "fileKey": "1d3c5f6b-a583-49e6-b02e-42929c1720c8"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-ios-print.js",
+        "file": {
+          "fileKey": "6e2d7055-d4ae-4ab4-ac33-acfdbd92abc4"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "pc-survey-link.js",
         "file": {
-          "fileKey": "342d2730-1398-4e48-bfae-cbe820b34c34"
+          "fileKey": "83021c50-1af3-48dd-bc1e-09c9fbb0de6b"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-estimate-name.js",
+        "file": {
+          "fileKey": "37a27838-b090-4327-8433-d127c1f06455"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-tax-live.js",
+        "file": {
+          "fileKey": "c48f496b-038e-41a2-a6e3-0ff13b3c6448"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-cost-expand-mode.js",
+        "file": {
+          "fileKey": "0c90848a-a2b3-4df0-8e4b-6ea1291f9620"
         }
       }
     ],

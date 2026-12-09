@@ -645,3 +645,217 @@ document.querySelectorAll('table').forEach((table) => {
     return event;
   });
 })();
+
+(function () {
+  'use strict';
+
+  var busy = false;
+
+  function isIpad() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  }
+
+  function pdfName() {
+    var name = '御見積書';
+    try {
+      var app = kintone.app.record.get();
+      var value = app && app.record && app.record['見積り名'] && app.record['見積り名'].value;
+      if (value) name = String(value).trim();
+    } catch (e) { /* 印刷画面で get できない場合は固定名 */ }
+    name = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/g, '').trim() || '御見積書';
+    return /\.pdf$/i.test(name) ? name : name + '.pdf';
+  }
+
+  function jpegBytes(canvas) {
+    var url = canvas.toDataURL('image/jpeg', 0.85);
+    var comma = url.indexOf(',');
+    var binary = atob(comma >= 0 ? url.slice(comma + 1) : '');
+    var bytes = new Uint8Array(binary.length);
+    var i;
+    for (i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function sliceToA4(canvas) {
+    var pageH = Math.round(canvas.width * 297 / 210);
+    if (!pageH) return [canvas];
+    if (Math.abs(canvas.height - pageH) <= 4) return [canvas];
+    if (canvas.height < pageH) {
+      var fitted = document.createElement('canvas');
+      fitted.width = canvas.width;
+      fitted.height = pageH;
+      var fitCtx = fitted.getContext('2d');
+      fitCtx.fillStyle = '#ffffff';
+      fitCtx.fillRect(0, 0, fitted.width, fitted.height);
+      fitCtx.drawImage(canvas, 0, 0);
+      return [fitted];
+    }
+    var pages = [];
+    var y = 0;
+    while (y < canvas.height) {
+      var h = Math.min(pageH, canvas.height - y);
+      var piece = document.createElement('canvas');
+      piece.width = canvas.width;
+      piece.height = pageH;
+      var ctx = piece.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, piece.width, piece.height);
+      ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      pages.push(piece);
+      y += pageH;
+    }
+    return pages;
+  }
+
+  function pdfFromJpegs(pages) {
+    var enc = new TextEncoder();
+    var pageW = 595.28;
+    var pageH = 841.89;
+    var next = 3;
+    var kids = [];
+    var records = [];
+    function add(id, chunks) {
+      records.push({ id: id, chunks: chunks });
+    }
+    pages.forEach(function (page, i) {
+      var pageId = next++;
+      var contentId = next++;
+      var imageId = next++;
+      kids.push(pageId + ' 0 R');
+      var content = 'q ' + pageW.toFixed(2) + ' 0 0 ' + pageH.toFixed(2) + ' 0 0 cm /Im' + i + ' Do Q\n';
+      add(contentId, [enc.encode(content)]);
+      add(imageId, [
+        enc.encode('<</Type /XObject /Subtype /Image /Width ' + page.w + ' /Height ' + page.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + page.bytes.length + '>>\nstream\n'),
+        page.bytes,
+        enc.encode('\nendstream\n')
+      ]);
+      add(pageId, [enc.encode('<</Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Contents ' + contentId + ' 0 R /Resources <</XObject <</Im' + i + ' ' + imageId + ' 0 R>>>>>>\n')]);
+    });
+    add(1, [enc.encode('<</Type /Catalog /Pages 2 0 R>>\n')]);
+    add(2, [enc.encode('<</Type /Pages /Count ' + pages.length + ' /Kids [' + kids.join(' ') + ']>>\n')]);
+    records.sort(function (a, b) { return a.id - b.id; });
+    var blobs = [enc.encode('%PDF-1.3\n%\xFF\xFF\xFF\xFF\n')];
+    var cursor = blobs[0].length;
+    var xrefPos = [];
+    records.forEach(function (item) {
+      xrefPos[item.id] = cursor;
+      var head = enc.encode(item.id + ' 0 obj\n');
+      var tail = enc.encode('endobj\n');
+      blobs.push(head);
+      cursor += head.length;
+      item.chunks.forEach(function (chunk) {
+        blobs.push(chunk);
+        cursor += chunk.length;
+      });
+      blobs.push(tail);
+      cursor += tail.length;
+    });
+    var xrefAt = cursor;
+    var xref = 'xref\n0 ' + (records.length + 1) + '\n0000000000 65535 f \n';
+    var id;
+    for (id = 1; id <= records.length; id += 1) {
+      xref += ('0000000000' + String(xrefPos[id])).slice(-10) + ' 00000 n \n';
+    }
+    xref += 'trailer\n<</Size ' + (records.length + 1) + ' /Root 1 0 R>>\nstartxref\n' + xrefAt + '\n%%EOF';
+    blobs.push(enc.encode(xref));
+    var total = 0;
+    blobs.forEach(function (chunk) { total += chunk.length; });
+    var out = new Uint8Array(total);
+    var pos = 0;
+    blobs.forEach(function (chunk) {
+      out.set(chunk, pos);
+      pos += chunk.length;
+    });
+    return new Blob([out], { type: 'application/pdf' });
+  }
+
+  function fillCloneFields(root) {
+    if (!root || !root.querySelectorAll) return;
+    var doc = root.ownerDocument || document;
+    root.querySelectorAll('textarea, input, select').forEach(function (el) {
+      var type = (el.type || '').toLowerCase();
+      if (type === 'radio' || type === 'checkbox' || type === 'file' || type === 'hidden') return;
+      var text = '';
+      if (el.tagName === 'SELECT') {
+        var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+        text = opt ? (opt.textContent || '') : '';
+      } else {
+        text = el.value || el.getAttribute('value') || '';
+      }
+      var span = doc.createElement(el.tagName === 'TEXTAREA' ? 'div' : 'span');
+      span.textContent = text;
+      span.setAttribute('style', 'white-space:pre-wrap;color:#111;font:inherit;');
+      if (el.parentNode) el.parentNode.replaceChild(span, el);
+    });
+    root.querySelectorAll('.k205-seal-toggle-btn, button').forEach(function (el) {
+      el.style.display = 'none';
+    });
+  }
+
+  function openPdf(blob, filename) {
+    var file = new File([blob], filename, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: filename }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        window.open(URL.createObjectURL(blob), '_blank');
+      });
+    }
+    window.open(URL.createObjectURL(blob), '_blank');
+    return Promise.resolve();
+  }
+
+  function makePdf() {
+    if (busy) return;
+    var node = document.getElementById('record-gaia');
+    if (!node) {
+      alert('見積書が見つかりません。');
+      return;
+    }
+    if (typeof html2canvas !== 'function') {
+      alert('PDFの作成に失敗しました。もう一度お試しください。');
+      return;
+    }
+    busy = true;
+    html2canvas(node, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      windowWidth: Math.max(node.scrollWidth || 0, window.innerWidth || 0),
+      windowHeight: Math.max(node.scrollHeight || 0, window.innerHeight || 0),
+      onclone: function (doc) {
+        fillCloneFields(doc.getElementById('record-gaia') || doc.body);
+      }
+    }).then(function (canvas) {
+      var pages = sliceToA4(canvas).map(function (page) {
+        return { bytes: jpegBytes(page), w: page.width, h: page.height };
+      });
+      return openPdf(pdfFromJpegs(pages), pdfName());
+    }).catch(function (err) {
+      console.error(err);
+      alert('PDFの作成に失敗しました。もう一度お試しください。');
+    }).then(function () {
+      busy = false;
+    });
+  }
+
+  kintone.events.on('app.record.print.show', function (event) {
+    if (!isIpad() || window.__k141IosPdfBound) return event;
+    window.__k141IosPdfBound = true;
+    document.addEventListener('click', function (clickEvent) {
+      var node = clickEvent.target;
+      if (!node || !node.closest) return;
+      var hit = node.closest('button, a, input, [role="button"]');
+      if (!hit) return;
+      var text = (hit.textContent || hit.value || '').replace(/\s+/g, '');
+      if (text.indexOf('印刷する') === -1) return;
+      clickEvent.preventDefault();
+      clickEvent.stopPropagation();
+      clickEvent.stopImmediatePropagation();
+      makePdf();
+    }, true);
+    return event;
+  });
+})();

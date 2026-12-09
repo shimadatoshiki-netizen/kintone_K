@@ -9,7 +9,8 @@
       "kintone 見積提示_印刷時文字列以降非表示_2.js",
       "kintone 見積提示_押印切替ボタン.js",
       "kintone 見積提示_印鑑位置_R.js",
-      "pc-print.js"
+      "pc-print.js",
+      "html2canvas.min.js"
     ],
     "removeDesktopCssByName": [
       "kintone見積提示アプリ_ユーザー画像消し.css",
@@ -19,6 +20,7 @@
       "pc-print.css"
     ],
     "addDesktopJsFromSrc": [
+      "../../../vendor/html2canvas.min.js",
       "src/pc-print.js"
     ],
     "addDesktopCssFromSrc": [

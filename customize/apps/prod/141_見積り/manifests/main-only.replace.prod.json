@@ -20,11 +20,23 @@
     "kintone 見積提示_工事管理からアクション転記BtoBBtoC.js",
     "kintone 見積提示_テーブル内_値引き値F_R2.js",
     "kintone 見積提示_ユーザードロップダウン自動入力_R.js",
-    "pc-main.js"
+    "pc-main.js",
+    "pc-estimate-name.js",
+    "pc-tax-live.js",
+    "pc-cost-expand-mode.js",
+    "html2canvas.min.js",
+    "pdf-lib.min.js",
+    "pc-ios-print.js"
   ],
   "removeDesktopCssByName": [],
   "addDesktopJsFromSrc": [
-    "src/pc-main.js"
+    "src/pc-main.js",
+    "../../../vendor/pdf-lib.min.js",
+    "../../../vendor/html2canvas.min.js",
+    "src/pc-ios-print.js",
+    "src/pc-estimate-name.js",
+    "src/pc-tax-live.js",
+    "src/pc-cost-expand-mode.js"
   ],
   "addDesktopCssFromSrc": []
 }

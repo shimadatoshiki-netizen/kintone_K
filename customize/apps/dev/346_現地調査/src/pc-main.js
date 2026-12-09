@@ -92,10 +92,13 @@
   var blobCache = {};
   var floorDraft = { plain: null, marked: null };
   var floorMarks = [];
+  var floorMarkMeta = { v: 1, sourceKey: '', annotatedKey: '', size: 1 };
   var selectedMarkIds = [];
   var floorMarkDraft = null;
   var floorMarkDrag = null;
   var floorMarkRange = false;
+  var floorMarkShape = false;
+  var floorMarkEditing = false;
   var floorMarkHistory = [];
   var floorMarkBefore = null;
   var screenRecord = null;
@@ -150,10 +153,13 @@
     return Number(m[1]) + '年' + Number(m[2]) + '月' + Number(m[3]) + '日';
   }
 
-  function floorFieldCode() {
-    var r = rec();
-    if (r['写真']) return '写真';
-    if (r['間取り図']) return '間取り図';
+  function floorFieldCode(record) {
+    var r = record;
+    if (!r) {
+      try { r = rec(); } catch (e) { r = null; }
+    }
+    if (r && r['写真']) return '写真';
+    if (r && r['間取り図']) return '間取り図';
     return '写真';
   }
 
@@ -525,14 +531,12 @@
             '<img id="paper-floor-img" class="js-floor-img paper-floor-fill" alt="間取図">' +
             '<div class="floor-mark-layer" hidden><svg class="floor-mark-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></div>' +
             (editable
-              ? '<div class="floor-mark-tools survey-no-print"><span class="floor-mark-hint">タップで番号、ドラッグで矢印</span><span class="floor-mark-actions"><button type="button" class="floor-mark-range">範囲選択</button><button type="button" class="floor-mark-undo" disabled>戻る</button><button type="button" class="floor-mark-delete" hidden>削除</button></span></div>'
+              ? '<button type="button" class="floor-mark-pencil survey-no-print" aria-label="記号を編集" aria-pressed="false" title="矢印と番号を編集"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"></path></svg></button>' +
+                '<button type="button" id="paper-floor-replace" class="survey-no-print" title="間取図を差し替え">差し替え</button>' +
+                '<div class="floor-mark-tools survey-no-print"><button type="button" class="floor-mark-help" aria-label="操作説明" aria-expanded="false" title="操作説明">?</button><div class="floor-mark-help-panel" hidden><p>タップで番号、ドラッグで矢印を追加します。</p><p>斜線のボタンを押してドラッグすると、被害箇所の四角形を追加します。選んだあと、上の丸で回転、角で大きさを変えられます。</p><p>大きさは番号と矢印のサイズです。範囲選択はドラッグで複数選べます。戻るで取り消し、削除で消せます。</p></div><span class="floor-mark-actions"><button type="button" class="floor-mark-shape" aria-label="斜線の四角形" aria-pressed="false" title="斜線の四角形を追加"></button><label class="floor-mark-size">大きさ<select class="floor-mark-size-select"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><button type="button" class="floor-mark-range">範囲選択</button><button type="button" class="floor-mark-undo" disabled>戻る</button><button type="button" class="floor-mark-delete" hidden>削除</button></span></div>'
               : '') +
             (editable
-              ? '<label class="floor-marked-hit survey-no-print"><input type="file" accept="image/*" data-floor-role="marked"></label>' +
-                '<div class="floor-side-actions survey-no-print">' +
-                  '<label class="floor-file-btn" id="paper-floor-plain"><span class="floor-plain-label">元図を登録</span><input type="file" accept="image/*" data-floor-role="plain"></label>' +
-                  '<label class="floor-file-btn" id="paper-floor-replace">差し替え<input type="file" accept="image/*" data-floor-role="marked"></label>' +
-                '</div>'
+              ? '<label class="floor-marked-hit survey-no-print"><input type="file" accept="image/*" data-floor-role="plain"></label>'
               : '') +
           '</div>' +
           '<div class="survey-paper-right">' +
@@ -696,7 +700,7 @@
           '<button type="button" data-sheet="survey" class="is-active">現地調査報告書</button>' +
           '<button type="button" data-sheet="photo">現地状況写真</button>' +
           '<button type="button" data-sheet="work">施工報告書</button>' +
-          (editable ? '' : '<button type="button" class="survey-print">A4で印刷</button>') +
+          (editable ? '' : '<button type="button" class="survey-print">A4で印刷</button><button type="button" class="survey-print-all">一括印刷</button>') +
         '</div>' +
         '<div class="survey-sheet is-active" data-sheet="survey">' + paperHtml(editable, pack.situation) + '</div>' +
         '<div class="survey-sheet" data-sheet="photo">' + photoSheetHtml(editable, pack.photo) + '</div>' +
@@ -1147,6 +1151,7 @@
             '</div>' +
             (editable
               ? '<div class="photo-actions survey-no-print">' +
+                  (i >= 4 ? '<button type="button" class="photo-remove" data-remove="' + i + '">枠を削除</button>' : '') +
                   '<button type="button" class="photo-replace" data-replace="' + i + '">差し替え</button>' +
                   '<button type="button" class="photo-clear" data-clear="' + i + '">クリア</button>' +
                 '</div>' +
@@ -1215,6 +1220,26 @@
         paintPhotoSlot(index);
       });
     });
+
+    host.querySelectorAll('[data-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        removePhotoSlot(Number(btn.getAttribute('data-remove')));
+      });
+    });
+  }
+
+  function removePhotoSlot(index) {
+    if (!(index >= 4)) return;
+    var slots = ensurePhotoSlots();
+    if (index >= slots.length) return;
+    var slot = slots[index] || emptyPhotoSlot();
+    var filled = !!(slot.fileKey || slot.url || String(slot.caption || '').trim());
+    if (filled && !window.confirm('この写真枠を削除しますか？')) return;
+    slots.splice(index, 1);
+    minSlots = Math.max(4, slots.length);
+    renderPhotoGrid(true);
   }
 
   function applyPhotoSlots(record, includeFiles) {
@@ -1238,7 +1263,7 @@
     });
     if (pending) return '写真のアップロードが終わってから保存してください。';
     var existing = Array.isArray(table.value) ? table.value : [];
-    table.value = photoRowsForSave(existing, 'blank');
+    table.value = photoRowsForSave(existing, 'keep');
     try { kintone.app.record.setFieldShown(PHOTO_TABLE, true); } catch (e) {}
     return '';
   }
@@ -1259,7 +1284,8 @@
       var kept = slots[i] || emptyPhotoSlot();
       var previous = existing && existing[i];
       var note = previous && previous.value && previous.value['写真コメント'] ? previous.value['写真コメント'].value : '';
-      var files = forApi && kept.fileKey ? [{ fileKey: kept.fileKey }] : [];
+      var storedFiles = previous && previous.value && previous.value['写真_行'] && Array.isArray(previous.value['写真_行'].value) ? previous.value['写真_行'].value : [];
+      var files = forApi && kept.fileKey ? [{ fileKey: kept.fileKey }] : (mode === 'keep' ? storedFiles : []);
       var row = {
         value: {
           箇所名: forApi ? { value: kept.caption || '' } : { type: 'SINGLE_LINE_TEXT', value: kept.caption || '' },
@@ -1277,8 +1303,15 @@
     var existing = event.record[PHOTO_TABLE] && Array.isArray(event.record[PHOTO_TABLE].value) ? event.record[PHOTO_TABLE].value : [];
     var jobs = [];
     (photoSlots || []).forEach(function (slot, index) {
-      if (!slot || !slot.fileKey || rowFileKey(existing[index]) !== slot.fileKey) return;
-      var prev = existing[index].value['写真_行'].value[0] || {};
+      if (!slot || !slot.fileKey) return;
+      var stored = rowFileKey(existing[index]) === slot.fileKey ? existing[index] : null;
+      if (!stored) {
+        existing.forEach(function (row) {
+          if (!stored && rowFileKey(row) === slot.fileKey) stored = row;
+        });
+      }
+      if (!stored) return;
+      var prev = stored.value['写真_行'].value[0] || {};
       var name = prev.name || ('photo-' + (index + 1) + '.png');
       var type = prev.contentType || 'image/png';
       jobs.push(downloadFile(slot.fileKey).then(function (blob) {
@@ -1339,6 +1372,21 @@
     var roleKey = role === 'plain' ? 'plain' : 'marked';
     var code = floorRoleCode(role);
     floorDraft[roleKey] = { fileKey: '', url: preview, file: file, code: code };
+    if (roleKey === 'plain') {
+      var keepPopup = !!floorPopupHome;
+      floorDraft.marked = null;
+      floorMarks = [];
+      selectedMarkIds = [];
+      floorMarkHistory = [];
+      floorMarkDraft = null;
+      floorMarkRange = false;
+      floorMarkShape = false;
+      if (!keepPopup) {
+        floorMarkEditing = false;
+        closeFloorPopup();
+      }
+      floorMarkMeta = { v: 1, sourceKey: '', annotatedKey: '', size: 1 };
+    }
     paintFloorPreview(currentFloorPreview());
     uploadFile(file).then(function (fileKey) {
       blobCache[fileKey] = preview;
@@ -1356,7 +1404,7 @@
     document.addEventListener('change', function (e) {
       var input = e.target;
       if (!input || !input.getAttribute || !input.getAttribute('data-floor-role')) return;
-      if (!input.closest || !input.closest('#survey-root')) return;
+      if (!input.closest || (!input.closest('#survey-root') && !input.closest('#paper-floorplan'))) return;
       var file = input.files && input.files[0];
       var role = input.getAttribute('data-floor-role');
       input.value = '';
@@ -1404,10 +1452,39 @@
     return fallback;
   }
 
+  function legacyFloorMarks() {
+    return !floorMarkMeta || floorMarkMeta.v < 2;
+  }
+
+  function sourceFloor() {
+    if (!legacyFloorMarks() && floorDraft.plain && (floorDraft.plain.url || floorDraft.plain.fileKey)) return floorDraft.plain;
+    if (legacyFloorMarks() && floorDraft.marked && (floorDraft.marked.url || floorDraft.marked.fileKey)) return floorDraft.marked;
+    if (floorDraft.plain && (floorDraft.plain.url || floorDraft.plain.fileKey)) return floorDraft.plain;
+    if (floorDraft.marked && (floorDraft.marked.url || floorDraft.marked.fileKey)) return floorDraft.marked;
+    return null;
+  }
+
+  function annotatedFloor() {
+    var marked = floorDraft.marked;
+    if (legacyFloorMarks() || !marked || !marked.fileKey) return null;
+    if (floorMarkMeta.annotatedKey && marked.fileKey !== floorMarkMeta.annotatedKey) return null;
+    return marked;
+  }
+
+  function floorViewDraft() {
+    if (!currentEditable && annotatedFloor()) return annotatedFloor();
+    return sourceFloor();
+  }
+
+  function showingAnnotatedFloor() {
+    return !!printFloorSwap || (!currentEditable && !!annotatedFloor());
+  }
+
   function currentFloorPreview() {
-    if (floorDraft.marked && floorDraft.marked.url) return floorDraft.marked.url;
-    if (floorDraft.plain && floorDraft.plain.url) return floorDraft.plain.url;
-    return '';
+    var draft = floorViewDraft();
+    if (!draft) return '';
+    if (draft.fileKey && blobCache[draft.fileKey]) draft.url = blobCache[draft.fileKey];
+    return draft.url || '';
   }
 
   function plainFloorReady() {
@@ -1429,12 +1506,14 @@
     var box = document.getElementById('paper-floorplan');
     if (box) {
       box.classList.toggle('has-image', !!url);
+      box.classList.toggle('is-annotated', showingAnnotatedFloor());
       box.style.backgroundImage = url ? 'url("' + String(url).replace(/"/g, '') + '")' : '';
       box.style.backgroundRepeat = 'no-repeat';
       box.style.backgroundPosition = 'center';
       box.style.backgroundSize = 'contain';
     }
     if (img) {
+      img.alt = showingAnnotatedFloor() ? '追記済み間取図' : '間取図';
       if (!url) {
         img.removeAttribute('src');
         img.style.setProperty('display', 'none', 'important');
@@ -1457,9 +1536,17 @@
 
   function readFloorMarks(record) {
     var raw = record && record[MARK_FIELD] && record[MARK_FIELD].value;
+    floorMarkMeta = { v: 1, sourceKey: '', annotatedKey: '', size: 1 };
     if (!raw) return [];
     var data;
     try { data = JSON.parse(raw); } catch (e) { return []; }
+    floorMarkMeta = {
+      v: Number(data && data.v) || 1,
+      sourceKey: data && data.sourceKey ? String(data.sourceKey) : '',
+      annotatedKey: data && data.annotatedKey ? String(data.annotatedKey) : '',
+      size: clampMarkSize(data && data.size)
+    };
+    if (floorMarkMeta.v < 2) floorMarkMeta.annotatedKey = '';
     var list = data && Array.isArray(data.marks) ? data.marks : [];
     return list.map(function (mark) {
       if (!mark || !mark.id) return null;
@@ -1468,6 +1555,21 @@
       }
       if (mark.kind === 'arrow' && isFinite(mark.x1) && isFinite(mark.y1) && isFinite(mark.x2) && isFinite(mark.y2)) {
         return { id: String(mark.id), kind: 'arrow', x1: clamp01(mark.x1), y1: clamp01(mark.y1), x2: clamp01(mark.x2), y2: clamp01(mark.y2) };
+      }
+      if (mark.kind === 'area' && isFinite(mark.cx) && isFinite(mark.cy) && isFinite(mark.hw) && isFinite(mark.hh)) {
+        var hw = Math.abs(Number(mark.hw));
+        var hh = Math.abs(Number(mark.hh));
+        if (hw > 1) hw = 1;
+        if (hh > 1) hh = 1;
+        return {
+          id: String(mark.id),
+          kind: 'area',
+          cx: clamp01(mark.cx),
+          cy: clamp01(mark.cy),
+          hw: hw,
+          hh: hh,
+          rot: Number(mark.rot) || 0
+        };
       }
       return null;
     }).filter(Boolean);
@@ -1494,6 +1596,12 @@
     var img = document.getElementById('paper-floor-img');
     var layer = box && box.querySelector('.floor-mark-layer');
     if (!box || !img || !layer) return;
+    if (showingAnnotatedFloor()) {
+      box.classList.add('is-annotated');
+      layer.hidden = true;
+      return;
+    }
+    box.classList.remove('is-annotated');
     if (!box.classList.contains('has-image') || !img.naturalWidth || !img.naturalHeight) {
       layer.hidden = true;
       return;
@@ -1524,19 +1632,46 @@
     return node;
   }
 
-  function arrowGeometry(x1, y1, x2, y2) {
+  function clampMarkSize(value) {
+    var n = Math.round(Number(value));
+    if (!(n >= 1 && n <= 5)) return 1;
+    return n;
+  }
+
+  function markSizeLevel() {
+    return clampMarkSize(floorMarkMeta && floorMarkMeta.size);
+  }
+
+  function markMetrics(layerWidth) {
+    var radius = [0, 12, 16, 22, 28, 36][markSizeLevel()];
+    var scale = 1;
+    if (floorPopupBasis > 2 && layerWidth > 2) scale = layerWidth / floorPopupBasis;
+    radius *= scale;
+    return {
+      radius: radius,
+      font: Math.round(radius * 1.05),
+      ring: Math.max(1.5 * scale, radius * 0.16),
+      stroke: Math.max(2 * scale, radius * 0.42),
+      head: radius * 2.1,
+      wing: radius * 0.95,
+      scale: scale
+    };
+  }
+
+  function arrowGeometry(x1, y1, x2, y2, headLen, wing) {
     var dx = x2 - x1;
     var dy = y2 - y1;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len;
     var uy = dy / len;
-    var head = Math.min(46, Math.max(24, len * 0.28));
-    var wing = head * 0.48;
+    var head = Math.min(headLen || 28, len * 0.72);
+    var spread = (wing || head * 0.46) * (head / (headLen || head));
     var bx = x2 - ux * head;
     var by = y2 - uy * head;
     return {
       x1: x1, y1: y1, x2: bx, y2: by,
-      head: x2 + ',' + y2 + ' ' + (bx - uy * wing) + ',' + (by + ux * wing) + ' ' + (bx + uy * wing) + ',' + (by - ux * wing)
+      tipX: x2, tipY: y2,
+      head: x2 + ',' + y2 + ' ' + (bx - uy * spread) + ',' + (by + ux * spread) + ' ' + (bx + uy * spread) + ',' + (by - ux * spread)
     };
   }
 
@@ -1584,6 +1719,11 @@
       mark.y = clamp01(origin.y + dy);
       return;
     }
+    if (mark.kind === 'area') {
+      mark.cx = clamp01(origin.cx + dx);
+      mark.cy = clamp01(origin.cy + dy);
+      return;
+    }
     mark.x1 = clamp01(origin.x1 + dx);
     mark.y1 = clamp01(origin.y1 + dy);
     mark.x2 = clamp01(origin.x2 + dx);
@@ -1612,6 +1752,16 @@
     var bottom = Math.max(y1, y2);
     return floorMarks.filter(function (mark) {
       if (mark.kind === 'number') return pointInRect(mark.x, mark.y, left, top, right, bottom);
+      if (mark.kind === 'area') {
+        if (pointInRect(mark.cx, mark.cy, left, top, right, bottom)) return true;
+        var layer = floorMarkBox() && floorMarkBox().querySelector('.floor-mark-layer');
+        var width = layer ? layer.clientWidth : 1;
+        var height = layer ? layer.clientHeight : 1;
+        return [[-1, -1], [1, -1], [1, 1], [-1, 1]].some(function (sign) {
+          var corner = areaLocalToWorld(mark, sign[0] * mark.hw * width, sign[1] * mark.hh * height, width, height);
+          return pointInRect(corner.x / width, corner.y / height, left, top, right, bottom);
+        });
+      }
       if (pointInRect(mark.x1, mark.y1, left, top, right, bottom) || pointInRect(mark.x2, mark.y2, left, top, right, bottom)) return true;
       return segmentsCross(mark.x1, mark.y1, mark.x2, mark.y2, left, top, right, top) ||
         segmentsCross(mark.x1, mark.y1, mark.x2, mark.y2, right, top, right, bottom) ||
@@ -1620,60 +1770,230 @@
     });
   }
 
+  function areaFromDrag(x1, y1, x2, y2) {
+    return {
+      kind: 'area',
+      cx: (x1 + x2) / 2,
+      cy: (y1 + y2) / 2,
+      hw: Math.abs(x2 - x1) / 2,
+      hh: Math.abs(y2 - y1) / 2,
+      rot: 0
+    };
+  }
+
+  function areaLocalToWorld(mark, lx, ly, width, height) {
+    var rot = mark.rot || 0;
+    var cos = Math.cos(rot);
+    var sin = Math.sin(rot);
+    return {
+      x: mark.cx * width + lx * cos - ly * sin,
+      y: mark.cy * height + lx * sin + ly * cos
+    };
+  }
+
+  function areaWorldToLocal(mark, wx, wy, width, height) {
+    var rot = mark.rot || 0;
+    var cos = Math.cos(rot);
+    var sin = Math.sin(rot);
+    var dx = wx - mark.cx * width;
+    var dy = wy - mark.cy * height;
+    return { x: dx * cos + dy * sin, y: -dx * sin + dy * cos };
+  }
+
+  function areaRoundPx(hw, hh, scale) {
+    var px = 8 * (scale > 0 ? scale : 1);
+    return Math.min(px, hw * 0.22, hh * 0.22);
+  }
+
+  function clipSegment(x1, y1, x2, y2, left, top, right, bottom) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var t0 = 0;
+    var t1 = 1;
+    function clip(p, q) {
+      if (Math.abs(p) < 1e-8) return q >= 0;
+      var r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+      return true;
+    }
+    if (!clip(-dx, x1 - left) || !clip(dx, right - x1) || !clip(-dy, y1 - top) || !clip(dy, bottom - y1)) return null;
+    if (t1 - t0 < 0.02) return null;
+    return [x1 + dx * t0, y1 + dy * t0, x1 + dx * t1, y1 + dy * t1];
+  }
+
+  function appendAreaMark(svg, mark, width, height, color, metrics, handles) {
+    var hw = Math.abs(mark.hw) * width;
+    var hh = Math.abs(mark.hh) * height;
+    if (hw < 1 || hh < 1) return;
+    var cx = mark.cx * width;
+    var cy = mark.cy * height;
+    var deg = ((mark.rot || 0) * 180) / Math.PI;
+    var round = areaRoundPx(hw, hh, metrics.scale);
+    var transform = 'translate(' + cx + ' ' + cy + ') rotate(' + deg + ')';
+    var group = svgNode('g', { transform: transform });
+    var gap = Math.max(8 * (metrics.scale || 1), metrics.radius * 0.5);
+    var thin = Math.max(1.25, metrics.stroke * 0.35);
+    var inset = Math.min(round * 0.45, hw * 0.12, hh * 0.12);
+    var left = -hw + inset;
+    var right = hw - inset;
+    var top = -hh + inset;
+    var bottom = hh - inset;
+    var span = (hw + hh) * 2;
+    var offset;
+    for (offset = -span; offset <= span; offset += gap) {
+      var seg = clipSegment(-hw, -hh + offset, hw, -hh + offset + hw * 2, left, top, right, bottom);
+      if (!seg) continue;
+      group.appendChild(svgNode('line', {
+        x1: seg[0], y1: seg[1], x2: seg[2], y2: seg[3],
+        stroke: color, 'stroke-width': String(thin), 'stroke-linecap': 'butt'
+      }));
+    }
+    group.appendChild(svgNode('rect', {
+      x: -hw, y: -hh, width: hw * 2, height: hh * 2, rx: round, ry: round,
+      fill: 'none', stroke: color, 'stroke-width': String(Math.max(1.6, metrics.stroke * 0.55))
+    }));
+    if (handles) {
+      var knob = Math.max(6 * (metrics.scale || 1), metrics.radius * 0.45);
+      var stem = 18 * (metrics.scale || 1);
+      group.appendChild(svgNode('line', {
+        x1: 0, y1: -hh, x2: 0, y2: -(hh + stem - 2 * (metrics.scale || 1)),
+        stroke: color, 'stroke-width': String(1.5 * (metrics.scale || 1))
+      }));
+      group.appendChild(svgNode('circle', {
+        cx: 0, cy: -(hh + stem), r: knob,
+        fill: '#fff', stroke: color, 'stroke-width': '2'
+      }));
+      [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].forEach(function (corner) {
+        group.appendChild(svgNode('rect', {
+          x: corner[0] - knob * 0.7, y: corner[1] - knob * 0.7,
+          width: knob * 1.4, height: knob * 1.4,
+          fill: '#fff', stroke: color, 'stroke-width': '2'
+        }));
+      });
+    }
+    svg.appendChild(group);
+  }
+
+  function pointInArea(point, mark, layer) {
+    var rect = layer.getBoundingClientRect();
+    var local = areaWorldToLocal(mark, point.x * rect.width, point.y * rect.height, rect.width, rect.height);
+    return Math.abs(local.x) <= Math.abs(mark.hw) * rect.width + 3 && Math.abs(local.y) <= Math.abs(mark.hh) * rect.height + 3;
+  }
+
+  function resizeArea(mark, drag, point, layer) {
+    var origin = drag.origin;
+    var rect = layer.getBoundingClientRect();
+    var width = rect.width;
+    var height = rect.height;
+    var rot = origin.rot || 0;
+    var cos = Math.cos(rot);
+    var sin = Math.sin(rot);
+    var hw = Math.abs(origin.hw) * width;
+    var hh = Math.abs(origin.hh) * height;
+    var oppLx = -drag.signX * hw;
+    var oppLy = -drag.signY * hh;
+    var oppWx = origin.cx * width + oppLx * cos - oppLy * sin;
+    var oppWy = origin.cy * height + oppLx * sin + oppLy * cos;
+    var dx = point.x * width - oppWx;
+    var dy = point.y * height - oppWy;
+    var lx = dx * cos + dy * sin;
+    var ly = -dx * sin + dy * cos;
+    var newHw = Math.max(14, Math.abs(lx)) / 2;
+    var newHh = Math.max(14, Math.abs(ly)) / 2;
+    var midLx = (lx < 0 ? -1 : 1) * newHw;
+    var midLy = (ly < 0 ? -1 : 1) * newHh;
+    mark.cx = (oppWx + midLx * cos - midLy * sin) / width;
+    mark.cy = (oppWy + midLx * sin + midLy * cos) / height;
+    mark.hw = newHw / width;
+    mark.hh = newHh / height;
+    mark.rot = rot;
+  }
+
   function paintFloorMarks() {
     var box = floorMarkBox();
     var svg = box && box.querySelector('.floor-mark-svg');
     var del = box && box.querySelector('.floor-mark-delete');
     var undo = box && box.querySelector('.floor-mark-undo');
     var range = box && box.querySelector('.floor-mark-range');
-    var hint = box && box.querySelector('.floor-mark-hint');
+    var shapeBtn = box && box.querySelector('.floor-mark-shape');
     if (!svg) return;
+    var sizeSel = box.querySelector('.floor-mark-size-select');
+    if (sizeSel && String(sizeSel.value) !== String(markSizeLevel())) sizeSel.value = String(markSizeLevel());
+    if (del) del.hidden = !selectedMarkIds.length;
+    if (undo) undo.disabled = !floorMarkHistory.length;
+    if (range) range.classList.toggle('is-on', floorMarkRange);
+    if (shapeBtn) {
+      shapeBtn.classList.toggle('is-on', floorMarkShape);
+      shapeBtn.setAttribute('aria-pressed', floorMarkShape ? 'true' : 'false');
+    }
+    var layer = box.querySelector('.floor-mark-layer');
+    var lw = layer ? layer.clientWidth : 0;
+    var lh = layer ? layer.clientHeight : 0;
+    if (lw < 2 || lh < 2) return;
+    svg.setAttribute('viewBox', '0 0 ' + lw + ' ' + lh);
     while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var metrics = markMetrics(lw);
     function drawArrow(x1, y1, x2, y2, color) {
-      var parts = arrowGeometry(x1 * 1000, y1 * 1000, x2 * 1000, y2 * 1000);
+      var parts = arrowGeometry(x1 * lw, y1 * lh, x2 * lw, y2 * lh, metrics.head, metrics.wing);
       svg.appendChild(svgNode('line', {
         x1: parts.x1, y1: parts.y1, x2: parts.x2, y2: parts.y2,
-        stroke: color, 'stroke-width': '16', 'stroke-linecap': 'round'
+        stroke: color, 'stroke-width': String(metrics.stroke), 'stroke-linecap': 'round'
       }));
-      svg.appendChild(svgNode('polygon', { points: parts.head, fill: color, stroke: color, 'stroke-width': '4' }));
+      svg.appendChild(svgNode('polygon', { points: parts.head, fill: color, stroke: color, 'stroke-width': '1' }));
     }
-    var singleId = selectedMarkIds.length === 1 ? selectedMarkIds[0] : '';
+    var root = document.getElementById('survey-root');
+    var marksLive = floorMarkEditing && !!(root && !root.classList.contains('readonly'));
+    if (box) box.classList.toggle('is-marking', floorMarkEditing);
+    var pencil = box && box.querySelector('.floor-mark-pencil');
+    if (pencil) {
+      pencil.classList.toggle('is-on', floorMarkEditing);
+      pencil.setAttribute('aria-pressed', floorMarkEditing ? 'true' : 'false');
+    }
+    var singleId = marksLive && selectedMarkIds.length === 1 ? selectedMarkIds[0] : '';
+    var handle = Math.max(6 * (metrics.scale || 1), metrics.radius * 0.45);
     floorMarks.forEach(function (mark) {
-      var on = markSelected(mark.id);
+      var on = marksLive && markSelected(mark.id);
       var color = on ? '#c0392b' : '#1a1a1a';
       if (mark.kind === 'number') {
         svg.appendChild(svgNode('circle', {
-          cx: mark.x * 1000, cy: mark.y * 1000, r: mark.n >= 10 ? 34 : 28,
-          fill: '#fff', stroke: color, 'stroke-width': on ? '8' : '5'
+          cx: mark.x * lw, cy: mark.y * lh, r: metrics.radius,
+          fill: '#fff', stroke: color, 'stroke-width': String(on ? metrics.ring + 1 : metrics.ring)
         }));
         svg.appendChild(svgNode('text', {
-          x: mark.x * 1000, y: mark.y * 1000, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-          'font-size': mark.n >= 10 ? 28 : 32, 'font-family': 'sans-serif', fill: color, text: String(mark.n)
+          x: mark.x * lw, y: mark.y * lh, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+          'font-size': mark.n >= 10 ? Math.round(metrics.font * 0.82) : metrics.font,
+          'font-family': 'sans-serif', fill: color, text: String(mark.n)
         }));
       } else if (mark.kind === 'arrow') {
         drawArrow(mark.x1, mark.y1, mark.x2, mark.y2, color);
         if (on && mark.id === singleId) {
-          svg.appendChild(svgNode('circle', { cx: mark.x1 * 1000, cy: mark.y1 * 1000, r: 12, fill: '#fff', stroke: color, 'stroke-width': '4' }));
-          svg.appendChild(svgNode('circle', { cx: mark.x2 * 1000, cy: mark.y2 * 1000, r: 12, fill: '#fff', stroke: color, 'stroke-width': '4' }));
+          svg.appendChild(svgNode('circle', { cx: mark.x1 * lw, cy: mark.y1 * lh, r: handle, fill: '#fff', stroke: color, 'stroke-width': '2' }));
+          svg.appendChild(svgNode('circle', { cx: mark.x2 * lw, cy: mark.y2 * lh, r: handle, fill: '#fff', stroke: color, 'stroke-width': '2' }));
         }
+      } else if (mark.kind === 'area') {
+        appendAreaMark(svg, mark, lw, lh, color, metrics, on && mark.id === singleId);
       }
     });
     if (floorMarkDraft && floorMarkDraft.kind === 'range') {
-      var rx = Math.min(floorMarkDraft.x1, floorMarkDraft.x2) * 1000;
-      var ry = Math.min(floorMarkDraft.y1, floorMarkDraft.y2) * 1000;
-      var rw = Math.abs(floorMarkDraft.x2 - floorMarkDraft.x1) * 1000;
-      var rh = Math.abs(floorMarkDraft.y2 - floorMarkDraft.y1) * 1000;
+      var rx = Math.min(floorMarkDraft.x1, floorMarkDraft.x2) * lw;
+      var ry = Math.min(floorMarkDraft.y1, floorMarkDraft.y2) * lh;
+      var rw = Math.abs(floorMarkDraft.x2 - floorMarkDraft.x1) * lw;
+      var rh = Math.abs(floorMarkDraft.y2 - floorMarkDraft.y1) * lh;
       svg.appendChild(svgNode('rect', {
         x: rx, y: ry, width: rw, height: rh,
-        fill: 'rgba(36,113,163,0.16)', stroke: '#2471a3', 'stroke-width': '4'
+        fill: 'rgba(36,113,163,0.16)', stroke: '#2471a3', 'stroke-width': '2'
       }));
+    } else if (floorMarkDraft && floorMarkDraft.kind === 'area') {
+      appendAreaMark(svg, areaFromDrag(floorMarkDraft.x1, floorMarkDraft.y1, floorMarkDraft.x2, floorMarkDraft.y2), lw, lh, '#2471a3', metrics, false);
     } else if (floorMarkDraft) {
       drawArrow(floorMarkDraft.x1, floorMarkDraft.y1, floorMarkDraft.x2, floorMarkDraft.y2, '#2471a3');
     }
-    if (del) del.hidden = !selectedMarkIds.length;
-    if (undo) undo.disabled = !floorMarkHistory.length;
-    if (range) range.classList.toggle('is-on', floorMarkRange);
-    if (hint) hint.textContent = floorMarkRange ? 'ドラッグで囲むと複数選択' : 'タップで番号、ドラッグで矢印';
   }
 
   function markPoint(event, layer) {
@@ -1711,22 +2031,123 @@
   function hitFloorMark(point, layer) {
     var i;
     var mark;
-    for (i = floorMarks.length - 1; i >= 0; i--) {
-      mark = floorMarks[i];
-      if (mark.kind !== 'arrow') continue;
-      if (pointDistance(point.x, point.y, mark.x1, mark.y1, layer) <= 14) return { mark: mark, part: 'start' };
-      if (pointDistance(point.x, point.y, mark.x2, mark.y2, layer) <= 14) return { mark: mark, part: 'end' };
+    var rect = layer.getBoundingClientRect();
+    var metrics = markMetrics(rect.width);
+    var pad = metrics.scale || 1;
+    var endGrab = metrics.radius + 6 * pad;
+    var numberGrab = metrics.radius + 4 * pad;
+    var lineGrab = Math.max(8 * pad, metrics.stroke + 4 * pad);
+    if (selectedMarkIds.length === 1) {
+      for (i = 0; i < floorMarks.length; i++) {
+        mark = floorMarks[i];
+        if (mark.kind !== 'area' || mark.id !== selectedMarkIds[0]) continue;
+        var knob = Math.max(6 * pad, metrics.radius * 0.45) + 6 * pad;
+        var spin = areaLocalToWorld(mark, 0, -(Math.abs(mark.hh) * rect.height + 18 * pad), rect.width, rect.height);
+        if (pointDistance(point.x, point.y, spin.x / rect.width, spin.y / rect.height, layer) <= knob) {
+          return { mark: mark, part: 'rotate' };
+        }
+        var corners = [{ sx: -1, sy: -1 }, { sx: 1, sy: -1 }, { sx: 1, sy: 1 }, { sx: -1, sy: 1 }];
+        var c;
+        for (c = 0; c < corners.length; c++) {
+          var corner = areaLocalToWorld(mark, corners[c].sx * mark.hw * rect.width, corners[c].sy * mark.hh * rect.height, rect.width, rect.height);
+          if (pointDistance(point.x, point.y, corner.x / rect.width, corner.y / rect.height, layer) <= knob) {
+            return { mark: mark, part: 'resize', signX: corners[c].sx, signY: corners[c].sy };
+          }
+        }
+      }
     }
     for (i = floorMarks.length - 1; i >= 0; i--) {
       mark = floorMarks[i];
-      if (mark.kind === 'number' && pointDistance(point.x, point.y, mark.x, mark.y, layer) <= 18) return { mark: mark, part: 'body' };
-      if (mark.kind === 'arrow' && segmentDistance(point.x, point.y, mark.x1, mark.y1, mark.x2, mark.y2, layer) <= 10) return { mark: mark, part: 'body' };
+      if (mark.kind !== 'arrow') continue;
+      if (pointDistance(point.x, point.y, mark.x1, mark.y1, layer) <= endGrab) return { mark: mark, part: 'start' };
+      if (pointDistance(point.x, point.y, mark.x2, mark.y2, layer) <= endGrab) return { mark: mark, part: 'end' };
+    }
+    for (i = floorMarks.length - 1; i >= 0; i--) {
+      mark = floorMarks[i];
+      if (mark.kind === 'area' && pointInArea(point, mark, layer)) return { mark: mark, part: 'body' };
+      if (mark.kind === 'number' && pointDistance(point.x, point.y, mark.x, mark.y, layer) <= numberGrab) return { mark: mark, part: 'body' };
+      if (mark.kind === 'arrow' && segmentDistance(point.x, point.y, mark.x1, mark.y1, mark.x2, mark.y2, layer) <= lineGrab) return { mark: mark, part: 'body' };
     }
     return null;
   }
 
   function copyMark(mark) {
     return JSON.parse(JSON.stringify(mark));
+  }
+
+  function setFloorHelp(open) {
+    var box = floorMarkBox();
+    var help = box && box.querySelector('.floor-mark-help');
+    var panel = box && box.querySelector('.floor-mark-help-panel');
+    if (!help || !panel) return;
+    panel.hidden = !open;
+    help.classList.toggle('is-on', !!open);
+    help.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  var floorPopupHome = null;
+  var floorPopupBasis = 0;
+
+  function openFloorPopup() {
+    var box = floorMarkBox();
+    if (!box || floorPopupHome || !box.parentNode) return;
+    var basisImg = document.getElementById('paper-floor-img');
+    if (basisImg && basisImg.naturalWidth && basisImg.naturalHeight && box.clientWidth > 2 && box.clientHeight > 2) {
+      floorPopupBasis = basisImg.naturalWidth * Math.min(box.clientWidth / basisImg.naturalWidth, box.clientHeight / basisImg.naturalHeight);
+    }
+    var hold = document.createElement('div');
+    hold.className = 'survey-paper-floor-hold';
+    hold.style.minHeight = box.offsetHeight + 'px';
+    var parent = box.parentNode;
+    var next = box.nextSibling;
+    parent.insertBefore(hold, box);
+    var popup = document.createElement('div');
+    popup.className = 'floor-mark-popup';
+    popup.addEventListener('click', function (event) {
+      if (event.target === popup) setMarkEditing(false);
+    });
+    document.body.appendChild(popup);
+    popup.appendChild(box);
+    box.classList.add('is-floor-popup');
+    document.body.classList.add('floor-mark-popup-open');
+    floorPopupHome = { parent: parent, next: next, hold: hold, popup: popup };
+    placeFloorMarks();
+    requestAnimationFrame(placeFloorMarks);
+  }
+
+  function closeFloorPopup() {
+    var home = floorPopupHome;
+    floorPopupBasis = 0;
+    if (!home) return;
+    var box = floorMarkBox();
+    floorPopupHome = null;
+    if (box) {
+      box.classList.remove('is-floor-popup');
+      if (home.next && home.next.parentNode === home.parent) home.parent.insertBefore(box, home.next);
+      else home.parent.appendChild(box);
+    }
+    if (home.hold && home.hold.parentNode) home.hold.parentNode.removeChild(home.hold);
+    if (home.popup && home.popup.parentNode) home.popup.parentNode.removeChild(home.popup);
+    document.body.classList.remove('floor-mark-popup-open');
+    placeFloorMarks();
+    requestAnimationFrame(placeFloorMarks);
+  }
+
+  function setMarkEditing(on) {
+    floorMarkEditing = !!on;
+    if (!floorMarkEditing) {
+      floorMarkRange = false;
+      floorMarkShape = false;
+      selectedMarkIds = [];
+      floorMarkDraft = null;
+      floorMarkDrag = null;
+      setFloorHelp(false);
+      closeFloorPopup();
+    } else {
+      if (floorMarkMeta) floorMarkMeta.size = 1;
+      openFloorPopup();
+    }
+    paintFloorMarks();
   }
 
   function bindFloorMarks(editable) {
@@ -1762,10 +2183,76 @@
             event.preventDefault();
             event.stopPropagation();
             floorMarkRange = !floorMarkRange;
+            if (floorMarkRange) floorMarkShape = false;
             paintFloorMarks();
           });
         }
+        var helpBtn = box.querySelector('.floor-mark-help');
+        if (helpBtn) {
+          helpBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var panel = box.querySelector('.floor-mark-help-panel');
+            setFloorHelp(!(panel && !panel.hidden));
+          });
+        }
+        if (!window.__floorMarkHelp) {
+          window.__floorMarkHelp = true;
+          document.addEventListener('click', function (event) {
+            var help = document.querySelector('#paper-floorplan .floor-mark-help');
+            var panel = document.querySelector('#paper-floorplan .floor-mark-help-panel');
+            if (!help || !panel || panel.hidden) return;
+            if (help.contains(event.target) || panel.contains(event.target)) return;
+            setFloorHelp(false);
+          });
+        }
+        var shapeBtn = box.querySelector('.floor-mark-shape');
+        if (shapeBtn) {
+          shapeBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            floorMarkShape = !floorMarkShape;
+            if (floorMarkShape) floorMarkRange = false;
+            paintFloorMarks();
+          });
+        }
+        var pencilBtn = box.querySelector('.floor-mark-pencil');
+        if (pencilBtn) {
+          pencilBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            setMarkEditing(!floorMarkEditing);
+          });
+        }
+        if (!window.__floorPopupKey) {
+          window.__floorPopupKey = true;
+          document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !floorMarkEditing) return;
+            setMarkEditing(false);
+          });
+        }
+        var replaceBtn = box.querySelector('#paper-floor-replace');
+        if (replaceBtn) {
+          replaceBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var input = box.querySelector('input[data-floor-role="plain"]');
+            if (input) input.click();
+          });
+        }
+        var sizeSel = box.querySelector('.floor-mark-size-select');
+        if (sizeSel) {
+          sizeSel.addEventListener('change', function (event) {
+            event.stopPropagation();
+            floorMarkMeta.size = clampMarkSize(sizeSel.value);
+            paintFloorMarks();
+          });
+          sizeSel.addEventListener('pointerdown', function (event) {
+            event.stopPropagation();
+          });
+        }
         layer.addEventListener('pointerdown', function (event) {
+          if (!floorMarkEditing) return;
           if (event.button != null && event.button !== 0) return;
           var point = markPoint(event, layer);
           var hit = hitFloorMark(point, layer);
@@ -1773,7 +2260,13 @@
           floorMarkDraft = null;
           if (hit && hit.part !== 'body') {
             selectedMarkIds = [hit.mark.id];
-            floorMarkDrag = { part: hit.part, sx: point.x, sy: point.y, origin: copyMark(hit.mark), id: hit.mark.id };
+            var drag = { part: hit.part, sx: point.x, sy: point.y, origin: copyMark(hit.mark), id: hit.mark.id, signX: hit.signX, signY: hit.signY };
+            if (hit.part === 'rotate') {
+              var spinRect = layer.getBoundingClientRect();
+              var ang = Math.atan2(point.y * spinRect.height - hit.mark.cy * spinRect.height, point.x * spinRect.width - hit.mark.cx * spinRect.width);
+              drag.angleOffset = ang - (hit.mark.rot || 0);
+            }
+            floorMarkDrag = drag;
           } else if (hit) {
             if (!markSelected(hit.mark.id)) selectedMarkIds = [hit.mark.id];
             floorMarkDrag = {
@@ -1788,7 +2281,7 @@
           } else {
             selectedMarkIds = [];
             floorMarkDrag = { part: 'create', sx: point.x, sy: point.y };
-            floorMarkDraft = { kind: 'arrow', x1: point.x, y1: point.y, x2: point.x, y2: point.y };
+            floorMarkDraft = { kind: floorMarkShape ? 'area' : 'arrow', x1: point.x, y1: point.y, x2: point.x, y2: point.y };
           }
           try { layer.setPointerCapture(event.pointerId); } catch (e) {}
           paintFloorMarks();
@@ -1799,7 +2292,7 @@
           var point = markPoint(event, layer);
           if (floorMarkDrag.part === 'create' || floorMarkDrag.part === 'range') {
             floorMarkDraft = {
-              kind: floorMarkDrag.part === 'range' ? 'range' : 'arrow',
+              kind: floorMarkDrag.part === 'range' ? 'range' : (floorMarkShape ? 'area' : 'arrow'),
               x1: floorMarkDrag.sx,
               y1: floorMarkDrag.sy,
               x2: point.x,
@@ -1828,6 +2321,12 @@
           } else if (floorMarkDrag.part === 'end') {
             mark.x2 = point.x;
             mark.y2 = point.y;
+          } else if (floorMarkDrag.part === 'rotate') {
+            var spinRect = layer.getBoundingClientRect();
+            var ang = Math.atan2(point.y * spinRect.height - floorMarkDrag.origin.cy * spinRect.height, point.x * spinRect.width - floorMarkDrag.origin.cx * spinRect.width);
+            mark.rot = ang - floorMarkDrag.angleOffset;
+          } else if (floorMarkDrag.part === 'resize') {
+            resizeArea(mark, floorMarkDrag, point, layer);
           }
           paintFloorMarks();
         });
@@ -1836,11 +2335,23 @@
           var point = markPoint(event, layer);
           if (floorMarkDrag.part === 'create') {
             var moved = pointDistance(floorMarkDrag.sx, floorMarkDrag.sy, point.x, point.y, layer);
-            var made = moved < 8
-              ? { id: markId(), kind: 'number', x: floorMarkDrag.sx, y: floorMarkDrag.sy, n: nextMarkNumber() }
-              : { id: markId(), kind: 'arrow', x1: floorMarkDrag.sx, y1: floorMarkDrag.sy, x2: point.x, y2: point.y };
-            floorMarks.push(made);
-            selectedMarkIds = [made.id];
+            var made = null;
+            if (floorMarkShape) {
+              var area = areaFromDrag(floorMarkDrag.sx, floorMarkDrag.sy, point.x, point.y);
+              var areaRect = layer.getBoundingClientRect();
+              if (area.hw * areaRect.width >= 12 || area.hh * areaRect.height >= 12) {
+                area.id = markId();
+                made = area;
+              }
+            } else {
+              made = moved < 8
+                ? { id: markId(), kind: 'number', x: floorMarkDrag.sx, y: floorMarkDrag.sy, n: nextMarkNumber() }
+                : { id: markId(), kind: 'arrow', x1: floorMarkDrag.sx, y1: floorMarkDrag.sy, x2: point.x, y2: point.y };
+            }
+            if (made) {
+              floorMarks.push(made);
+              selectedMarkIds = [made.id];
+            }
           } else if (floorMarkDrag.part === 'range') {
             var span = pointDistance(floorMarkDrag.sx, floorMarkDrag.sy, point.x, point.y, layer);
             selectedMarkIds = span < 6 ? [] : marksInRect(floorMarkDrag.sx, floorMarkDrag.sy, point.x, point.y).map(function (mark) { return mark.id; });
@@ -1869,7 +2380,7 @@
             var tag = event.target && event.target.tagName;
             if (tag === 'INPUT' || tag === 'TEXTAREA' || (event.target && event.target.isContentEditable)) return;
             var root = document.getElementById('survey-root');
-            if (!selectedMarkIds.length || !root || root.classList.contains('readonly')) return;
+            if (!floorMarkEditing || !selectedMarkIds.length || !root || root.classList.contains('readonly')) return;
             deleteSelectedMarks();
             event.preventDefault();
           });
@@ -1917,38 +2428,31 @@
   function showFloorImage(record) {
     rememberSavedFloor(record);
     rememberSavedFloor(screenRecord);
-    var url = currentFloorPreview();
-    if (!url) {
+    var draft = floorViewDraft();
+    if (!draft) {
       try { rememberSavedFloor(rec()); } catch (e) { /* 編集中は get が空でも保存済み下書きを使う */ }
+      draft = floorViewDraft();
     }
-    url = currentFloorPreview();
-    if (url) {
-      paintFloorPreview(url);
-      var filled = document.getElementById('work-floor-empty');
-      if (filled) filled.style.display = 'none';
+    var empty = document.getElementById('work-floor-empty');
+    if (draft && draft.fileKey && blobCache[draft.fileKey]) draft.url = blobCache[draft.fileKey];
+    if (draft && draft.url) {
+      paintFloorPreview(draft.url);
+      if (empty) empty.style.display = 'none';
       return;
     }
-    var draft = floorDraft.marked && floorDraft.marked.fileKey ? floorDraft.marked
-      : (floorDraft.plain && floorDraft.plain.fileKey ? floorDraft.plain : null);
-    var empty = document.getElementById('work-floor-empty');
-    if (!draft) {
+    if (!draft || !draft.fileKey) {
       paintFloorPreview('');
       if (empty) empty.style.display = '';
       return;
     }
     if (empty) empty.style.display = 'none';
-    if (blobCache[draft.fileKey]) {
-      draft.url = blobCache[draft.fileKey];
-      paintFloorPreview(draft.url);
-      return;
-    }
     var box = document.getElementById('paper-floorplan');
     if (box) box.classList.add('has-image');
     document.querySelectorAll('.js-floor-img').forEach(function (img) {
       img.style.setProperty('display', 'block', 'important');
       loadImage(draft.fileKey, img, function (ready) {
-        draft.url = ready;
-        paintFloorPreview(ready);
+        if (ready && ready.indexOf('blob:') === 0) draft.url = ready;
+        paintFloorPreview(blobCache[draft.fileKey] || draft.url || ready);
       });
     });
     refreshFloorChrome();
@@ -2121,7 +2625,13 @@
     var printBtn = root.querySelector('.survey-print');
     if (printBtn) {
       printBtn.addEventListener('click', function () {
-        window.print();
+        runPaperPrint(false);
+      });
+    }
+    var printAllBtn = root.querySelector('.survey-print-all');
+    if (printAllBtn) {
+      printAllBtn.addEventListener('click', function () {
+        runPaperPrint(true);
       });
     }
     bindPaper(root.querySelector('.survey-sheet[data-sheet="survey"]'), pack.situation, editable);
@@ -2168,6 +2678,7 @@
   }
 
   function render(editable) {
+    if (floorPopupHome) setMarkEditing(false);
     currentEditable = editable;
     hideNative();
     var space = kintone.app.record.getSpaceElement(PAPER_SPACE);
@@ -2214,6 +2725,8 @@
   }
 
   var printState = null;
+  var printBatch = false;
+  var printFloorSwap = null;
 
   function fitPrintPaper(paper) {
     paper.style.zoom = '';
@@ -2249,44 +2762,1026 @@
     });
   }
 
-  function mountPrint() {
-    if (printState) return;
-    var sheet = document.querySelector('#survey-root .survey-sheet.is-active');
+  function sheetPaper(name) {
+    var sheet = document.querySelector('#survey-root .survey-sheet[data-sheet="' + name + '"]');
     var paper = sheet && sheet.firstElementChild;
-    if (!paper) return;
-    var single = !paper.classList.contains('photo-sheet');
-    var mount = document.createElement('div');
-    mount.className = 'survey-print-mount' + (single ? ' is-single' : '');
-    document.body.appendChild(mount);
-    mount.appendChild(paper);
-    document.body.classList.add('survey-printing');
-    if (single) {
-      fitPrintPaper(paper);
-    } else {
+    if (!sheet || !paper) return null;
+    return { paper: paper, parent: sheet };
+  }
+
+  function preparePaperForPrint(paper) {
+    if (paper.classList.contains('photo-sheet')) {
       paper.style.width = '100%';
       paper.style.maxWidth = 'none';
+    } else {
+      fitPrintPaper(paper);
     }
-    placeFloorMarks();
     fitSituationForPrint(paper);
+  }
+
+  function clearPaperPrintStyle(paper) {
+    paper.style.zoom = '';
+    paper.style.transform = '';
+    paper.style.width = '';
+    paper.style.maxWidth = '';
+    paper.style.height = '';
+    paper.classList.remove('is-page-fill');
+    clearSituationPrintFit(paper);
+  }
+
+  function ensureFloorUrl(draft) {
+    if (!draft) return Promise.resolve('');
+    if (draft.fileKey && blobCache[draft.fileKey]) {
+      draft.url = blobCache[draft.fileKey];
+      return Promise.resolve(draft.url);
+    }
+    if (draft.url && draft.url.indexOf('blob:') === 0) return Promise.resolve(draft.url);
+    if (!draft.fileKey) return Promise.resolve(draft.url || '');
+    return downloadFile(draft.fileKey).then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      blobCache[draft.fileKey] = url;
+      draft.url = url;
+      return url;
+    });
+  }
+
+  function markImageScale(naturalW, naturalH) {
+    var img = document.getElementById('paper-floor-img');
+    var rect = img && img.getBoundingClientRect();
+    if (!rect || rect.width < 2 || rect.height < 2 || !naturalW || !naturalH) return naturalW ? naturalW / 480 : 1;
+    var shown = naturalW * Math.min(rect.width / naturalW, rect.height / naturalH);
+    if (shown < 2) return naturalW / 480;
+    return naturalW / shown;
+  }
+
+  function traceRoundRect(ctx, x, y, width, height, radius) {
+    var rr = Math.max(0, Math.min(radius, width / 2, height / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + width, y, x + width, y + height, rr);
+    ctx.arcTo(x + width, y + height, x, y + height, rr);
+    ctx.arcTo(x, y + height, x, y, rr);
+    ctx.arcTo(x, y, x + width, y, rr);
+    ctx.closePath();
+  }
+
+  function drawAreaOnCanvas(ctx, mark, w, h, unit, metrics) {
+    var hw = Math.abs(mark.hw) * w;
+    var hh = Math.abs(mark.hh) * h;
+    if (hw < 1 || hh < 1) return;
+    ctx.save();
+    ctx.translate(mark.cx * w, mark.cy * h);
+    ctx.rotate(mark.rot || 0);
+    var round = Math.min(8 * unit, hw * 0.22, hh * 0.22);
+    ctx.save();
+    traceRoundRect(ctx, -hw, -hh, hw * 2, hh * 2, round);
+    ctx.clip();
+    ctx.beginPath();
+    var gap = Math.max(8 * unit, metrics.radius * 0.5 * unit);
+    var span = (hw + hh) * 2;
+    var offset;
+    for (offset = -span; offset <= span; offset += gap) {
+      ctx.moveTo(-hw, -hh + offset);
+      ctx.lineTo(hw, -hh + offset + hw * 2);
+    }
+    ctx.lineWidth = Math.max(1, metrics.stroke * 0.35 * unit);
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.stroke();
+    ctx.restore();
+    traceRoundRect(ctx, -hw, -hh, hw * 2, hh * 2, round);
+    ctx.lineWidth = Math.max(1.5, metrics.stroke * 0.55 * unit);
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMarksOnCanvas(ctx, w, h) {
+    var unit = markImageScale(w, h);
+    var metrics = markMetrics();
+    var radius = metrics.radius * unit;
+    var ring = metrics.ring * unit;
+    var stroke = metrics.stroke * unit;
+    var font = metrics.font * unit;
+    var head = metrics.head * unit;
+    var wing = metrics.wing * unit;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    floorMarks.forEach(function (mark) {
+      if (mark.kind === 'number') {
+        var cx = mark.x * w;
+        var cy = mark.y * h;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = ring;
+        ctx.strokeStyle = '#1a1a1a';
+        ctx.stroke();
+        ctx.fillStyle = '#1a1a1a';
+        ctx.font = (mark.n >= 10 ? font * 0.82 : font) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(mark.n), cx, cy);
+        return;
+      }
+      if (mark.kind === 'area') {
+        drawAreaOnCanvas(ctx, mark, w, h, unit, metrics);
+        return;
+      }
+      if (mark.kind !== 'arrow') return;
+      var parts = arrowGeometry(mark.x1 * w, mark.y1 * h, mark.x2 * w, mark.y2 * h, head, wing);
+      ctx.beginPath();
+      ctx.moveTo(parts.x1, parts.y1);
+      ctx.lineTo(parts.x2, parts.y2);
+      ctx.lineWidth = stroke;
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.stroke();
+      var pts = String(parts.head).split(' ');
+      ctx.beginPath();
+      pts.forEach(function (pair, index) {
+        var xy = pair.split(',');
+        var x = Number(xy[0]);
+        var y = Number(xy[1]);
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function renderAnnotatedBlob(source) {
+    return ensureFloorUrl(source).then(function (url) {
+      if (!url) return null;
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var width = img.naturalWidth || img.width;
+          var height = img.naturalHeight || img.height;
+          if (!width || !height) {
+            reject(new Error('元図のサイズを取得できませんでした。'));
+            return;
+          }
+          try {
+            var canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            if (floorMarks.length) drawMarksOnCanvas(ctx, width, height);
+            canvas.toBlob(function (blob) {
+              if (!blob) {
+                reject(new Error('追記済み間取図を作れませんでした。'));
+                return;
+              }
+              resolve(blob);
+            }, 'image/png');
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = function () {
+          reject(new Error('元図の読み込みに失敗しました。'));
+        };
+        img.src = url;
+      });
+    });
+  }
+
+  function adoptLegacySource() {
+    var source = sourceFloor();
+    if (!source || !source.fileKey) return;
+    if (floorDraft.plain && floorDraft.plain.fileKey === source.fileKey) return;
+    floorDraft.plain = {
+      fileKey: source.fileKey,
+      url: source.url || blobCache[source.fileKey] || '',
+      file: null,
+      code: PLAIN_FLOOR_FIELD
+    };
+  }
+
+  function bakeAnnotatedFloor(record) {
+    adoptLegacySource();
+    if (!floorMarks.length) {
+      floorDraft.marked = null;
+      floorDraft.clearMarked = !!(floorMarkMeta && floorMarkMeta.annotatedKey);
+      floorMarkMeta = { v: 1, sourceKey: (floorDraft.plain && floorDraft.plain.fileKey) || '', annotatedKey: '', size: markSizeLevel() };
+      return Promise.resolve();
+    }
+    var source = sourceFloor();
+    if (!source || (!source.fileKey && !source.url)) return Promise.resolve();
+    return renderAnnotatedBlob(source).then(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], '追記済み間取図.png', { type: 'image/png' });
+      return uploadFile(file).then(function (fileKey) {
+        var objectUrl = URL.createObjectURL(blob);
+        blobCache[fileKey] = objectUrl;
+        floorDraft.clearMarked = false;
+        floorDraft.marked = {
+          fileKey: fileKey,
+          url: objectUrl,
+          file: null,
+          code: floorFieldCode(record)
+        };
+        floorMarkMeta = {
+          v: 2,
+          sourceKey: (floorDraft.plain && floorDraft.plain.fileKey) || '',
+          annotatedKey: fileKey,
+          size: markSizeLevel()
+        };
+      });
+    }).catch(function (err) {
+      err.floorAnnotated = true;
+      throw err;
+    });
+  }
+
+  function floorUploadPending() {
+    var source = sourceFloor();
+    return !!(source && source.url && !source.fileKey);
+  }
+
+  function writeFloorFiles(event) {
+    [PLAIN_FLOOR_FIELD, floorFieldCode(event.record)].forEach(function (code) {
+      if (!event.record[code]) return;
+      try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
+    });
+    if (event.record[MARK_FIELD]) {
+      try { kintone.app.record.setFieldShown(MARK_FIELD, true); } catch (e) {}
+      event.record[MARK_FIELD].value = floorMarks.length ? JSON.stringify({
+        v: 2,
+        sourceKey: (floorDraft.plain && floorDraft.plain.fileKey) || '',
+        annotatedKey: (floorDraft.marked && floorDraft.marked.fileKey) || '',
+        size: markSizeLevel(),
+        marks: floorMarks
+      }) : '';
+    }
+  }
+
+  function preparePrintFloor() {
+    if (!floorMarks.length || (!currentEditable && annotatedFloor())) return Promise.resolve();
+    var source = sourceFloor();
+    if (!source) return Promise.resolve();
+    return renderAnnotatedBlob(source).then(function (blob) {
+      var img = document.getElementById('paper-floor-img');
+      if (!img || !blob) return;
+      printFloorSwap = { src: img.getAttribute('src') || '' };
+      var box = document.getElementById('paper-floorplan');
+      if (box) box.classList.add('is-annotated');
+      var layer = box && box.querySelector('.floor-mark-layer');
+      if (layer) layer.hidden = true;
+      img.alt = '追記済み間取図';
+      var url = URL.createObjectURL(blob);
+      return new Promise(function (resolve) {
+        img.addEventListener('load', function () { resolve(); }, { once: true });
+        img.addEventListener('error', function () { resolve(); }, { once: true });
+        img.src = url;
+      });
+    });
+  }
+
+  function isAppleTouch() {
+    return navigator.maxTouchPoints > 1 && /iPhone|iPad|Macintosh/.test(navigator.userAgent || '');
+  }
+
+  var iosViewportSaved = null;
+  function setIosPrintViewport(on) {
+    var meta = document.querySelector('meta[name="viewport"]');
+    if (!meta) return;
+    if (on) {
+      if (iosViewportSaved == null) iosViewportSaved = meta.getAttribute('content') || '';
+      meta.setAttribute('content', 'width=794, initial-scale=1, maximum-scale=1');
+      return;
+    }
+    if (iosViewportSaved == null) return;
+    meta.setAttribute('content', iosViewportSaved);
+    iosViewportSaved = null;
+  }
+
+  function jpegBytesNow(canvas) {
+    var held = canvas.parentNode;
+    if (!held) {
+      canvas.setAttribute('style', 'position:fixed;left:0;top:0;opacity:1;z-index:2147483647;pointer-events:none;');
+      document.body.appendChild(canvas);
+    }
+    var url;
+    try {
+      url = canvas.toDataURL('image/jpeg', 0.92);
+    } finally {
+      if (!held) canvas.remove();
+    }
+    var comma = url.indexOf(',');
+    var b64 = comma >= 0 ? url.slice(comma + 1) : '';
+    if (!b64) throw new Error('jpeg');
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    var i;
+    for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) & 255;
+    return bytes;
+  }
+
+  function pdfFromJpegs(pages) {
+    var enc = new TextEncoder();
+    var pageW = 595.28;
+    var pageH = 841.89;
+    var next = 3;
+    var kids = [];
+    var records = [];
+    function add(id, chunks) {
+      records.push({ id: id, chunks: chunks });
+    }
+    pages.forEach(function (page, i) {
+      var pageId = next++;
+      var contentId = next++;
+      var imageId = next++;
+      kids.push(pageId + ' 0 R');
+      var content = 'q ' + pageW.toFixed(2) + ' 0 0 ' + pageH.toFixed(2) + ' 0 0 cm /Im' + i + ' Do Q\n';
+      add(contentId, [enc.encode(content)]);
+      add(imageId, [
+        enc.encode('<</Type /XObject /Subtype /Image /Width ' + page.w + ' /Height ' + page.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + page.bytes.length + '>>\nstream\n'),
+        page.bytes,
+        enc.encode('\nendstream\n')
+      ]);
+      add(pageId, [enc.encode('<</Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) + '] /Contents ' + contentId + ' 0 R /Resources <</XObject <</Im' + i + ' ' + imageId + ' 0 R>>>>>>\n')]);
+    });
+    add(1, [enc.encode('<</Type /Catalog /Pages 2 0 R>>\n')]);
+    add(2, [enc.encode('<</Type /Pages /Count ' + pages.length + ' /Kids [' + kids.join(' ') + ']>>\n')]);
+    records.sort(function (a, b) { return a.id - b.id; });
+    var blobs = [enc.encode('%PDF-1.3\n%\xFF\xFF\xFF\xFF\n')];
+    var cursor = blobs[0].length;
+    var xrefPos = [];
+    records.forEach(function (item) {
+      xrefPos[item.id] = cursor;
+      var head = enc.encode(item.id + ' 0 obj\n');
+      var tail = enc.encode('endobj\n');
+      blobs.push(head);
+      cursor += head.length;
+      item.chunks.forEach(function (chunk) {
+        blobs.push(chunk);
+        cursor += chunk.length;
+      });
+      blobs.push(tail);
+      cursor += tail.length;
+    });
+    var xrefAt = cursor;
+    var xref = 'xref\n0 ' + (records.length + 1) + '\n0000000000 65535 f \n';
+    var id;
+    for (id = 1; id <= records.length; id++) {
+      var off = String(xrefPos[id]);
+      xref += ('0000000000' + off).slice(-10) + ' 00000 n \n';
+    }
+    xref += 'trailer\n<</Size ' + (records.length + 1) + ' /Root 1 0 R>>\nstartxref\n' + xrefAt + '\n%%EOF';
+    blobs.push(enc.encode(xref));
+    var total = 0;
+    blobs.forEach(function (chunk) { total += chunk.length; });
+    var out = new Uint8Array(total);
+    var pos = 0;
+    blobs.forEach(function (chunk) {
+      out.set(chunk, pos);
+      pos += chunk.length;
+    });
+    return new Blob([out], { type: 'application/pdf' });
+  }
+
+  function waitFrames(count) {
+    return new Promise(function (resolve) {
+      function step(left) {
+        if (left <= 0) {
+          setTimeout(resolve, 60);
+          return;
+        }
+        requestAnimationFrame(function () { step(left - 1); });
+      }
+      step(count);
+    });
+  }
+
+  function fillCloneFields(root) {
+    if (!root || !root.querySelectorAll) return;
+    var doc = root.ownerDocument || document;
+    root.querySelectorAll('textarea, input, select').forEach(function (el) {
+      var type = (el.type || '').toLowerCase();
+      if (type === 'radio' || type === 'checkbox' || type === 'file' || type === 'date' || type === 'hidden') return;
+      var text = '';
+      if (el.tagName === 'SELECT') {
+        var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+        text = opt ? (opt.textContent || '') : '';
+      } else {
+        text = el.value || el.getAttribute('value') || el.textContent || '';
+      }
+      var span = doc.createElement(el.tagName === 'TEXTAREA' ? 'div' : 'span');
+      span.textContent = text;
+      span.setAttribute('style', (el.tagName === 'TEXTAREA'
+        ? 'display:block;width:100%;min-height:1.2em;'
+        : 'display:inline;') + 'white-space:pre-wrap;color:#111;font:inherit;');
+      if (el.parentNode) el.parentNode.replaceChild(span, el);
+    });
+  }
+
+  function canvasLooksBlank(canvas) {
+    try {
+      var ctx = canvas.getContext('2d');
+      var w = Math.min(canvas.width, 480);
+      var h = Math.min(canvas.height, 120);
+      if (!w || !h) return true;
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var i;
+      for (i = 0; i < data.length; i += 16) {
+        if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) return false;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function ensureCaptureFrameStyle() {
+    if (document.getElementById('survey-h2c-frame')) return;
+    var style = document.createElement('style');
+    style.id = 'survey-h2c-frame';
+    style.textContent = 'iframe.html2canvas-container{visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important;pointer-events:none!important;background:#fff!important;}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function revealCaptureFrame(doc) {
+    var frame = doc.defaultView && doc.defaultView.frameElement;
+    if (!frame) return null;
+    frame.style.setProperty('visibility', 'visible', 'important');
+    frame.style.setProperty('opacity', '1', 'important');
+    frame.style.setProperty('position', 'fixed', 'important');
+    frame.style.setProperty('left', '0px', 'important');
+    frame.style.setProperty('top', '0px', 'important');
+    frame.style.setProperty('z-index', '2147483647', 'important');
+    frame.style.setProperty('pointer-events', 'none', 'important');
+    frame.style.setProperty('background', '#fff', 'important');
+    if (doc.body) void doc.body.offsetHeight;
+    return doc.defaultView;
+  }
+
+  function captureNode(node) {
+    if (typeof html2canvas !== 'function') return Promise.reject(new Error('html2canvas'));
+    ensureCaptureFrameStyle();
+    var width = Math.round(node.offsetWidth || node.scrollWidth || 794);
+    var height = Math.round(node.offsetHeight || node.scrollHeight || 1123);
+    return html2canvas(node, {
+      scale: 1,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      windowWidth: Math.max(width, window.innerWidth || width),
+      windowHeight: Math.max(height, window.innerHeight || height),
+      onclone: function (doc, cloned) {
+        fillCloneFields(cloned || doc.body);
+        var frameWindow = revealCaptureFrame(doc);
+        return waitFrames(2).then(function () {
+          if (frameWindow) return new Promise(function (resolve) {
+            frameWindow.requestAnimationFrame(function () { frameWindow.requestAnimationFrame(resolve); });
+          });
+        });
+      }
+    });
+  }
+
+  function paintColor(color) {
+    if (!color || color === 'transparent' || color === 'rgba(0, 0, 0, 0)') return '';
+    return color;
+  }
+
+  function skipPaint(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return true;
+    if (el.hasAttribute('hidden')) return true;
+    if (el.classList && (el.classList.contains('survey-no-print') || el.classList.contains('survey-phrase-ui') || el.classList.contains('insert-chip'))) return true;
+    var style = window.getComputedStyle(el);
+    return style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0;
+  }
+
+  function contentBox(el, style) {
+    var rect = el.getBoundingClientRect();
+    var left = rect.left + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0);
+    var top = rect.top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
+    var right = rect.right - (parseFloat(style.borderRightWidth) || 0) - (parseFloat(style.paddingRight) || 0);
+    var bottom = rect.bottom - (parseFloat(style.borderBottomWidth) || 0) - (parseFloat(style.paddingBottom) || 0);
+    return { left: left, top: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+  }
+
+  function canvasFont(style, scale) {
+    var size = (parseFloat(style.fontSize) || 13) * scale;
+    return [style.fontStyle || 'normal', style.fontWeight || '400', size + 'px', style.fontFamily || 'serif'].join(' ');
+  }
+
+  function textWidthOf(ctx, text, letter) {
+    if (!letter) return ctx.measureText(text).width;
+    var width = 0;
+    var i;
+    for (i = 0; i < text.length; i++) width += ctx.measureText(text.charAt(i)).width + letter;
+    return width - letter;
+  }
+
+  function fillSpaced(ctx, text, x, y, letter) {
+    if (!letter) {
+      ctx.fillText(text, x, y);
+      return;
+    }
+    var cursor = x;
+    var i;
+    for (i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      ctx.fillText(ch, cursor, y);
+      cursor += ctx.measureText(ch).width + letter;
+    }
+  }
+
+  function drawBorders(ctx, rect, style, origin, scale) {
+    var sides = [
+      { w: parseFloat(style.borderTopWidth) || 0, c: style.borderTopColor, s: style.borderTopStyle, edge: 'top' },
+      { w: parseFloat(style.borderRightWidth) || 0, c: style.borderRightColor, s: style.borderRightStyle, edge: 'right' },
+      { w: parseFloat(style.borderBottomWidth) || 0, c: style.borderBottomColor, s: style.borderBottomStyle, edge: 'bottom' },
+      { w: parseFloat(style.borderLeftWidth) || 0, c: style.borderLeftColor, s: style.borderLeftStyle, edge: 'left' }
+    ];
+    sides.forEach(function (side) {
+      if (!(side.w > 0) || side.s === 'none' || side.s === 'hidden' || !paintColor(side.c)) return;
+      ctx.save();
+      ctx.strokeStyle = side.c;
+      ctx.lineWidth = Math.max(1, side.w * scale);
+      ctx.setLineDash(side.s === 'dotted' ? [scale, scale * 2] : side.s === 'dashed' ? [scale * 4, scale * 3] : []);
+      ctx.beginPath();
+      var x = (rect.left - origin.x) * scale;
+      var y = (rect.top - origin.y) * scale;
+      var rw = rect.width * scale;
+      var rh = rect.height * scale;
+      if (side.edge === 'top') {
+        ctx.moveTo(x, y + ctx.lineWidth / 2);
+        ctx.lineTo(x + rw, y + ctx.lineWidth / 2);
+      } else if (side.edge === 'bottom') {
+        ctx.moveTo(x, y + rh - ctx.lineWidth / 2);
+        ctx.lineTo(x + rw, y + rh - ctx.lineWidth / 2);
+      } else if (side.edge === 'left') {
+        ctx.moveTo(x + ctx.lineWidth / 2, y);
+        ctx.lineTo(x + ctx.lineWidth / 2, y + rh);
+      } else {
+        ctx.moveTo(x + rw - ctx.lineWidth / 2, y);
+        ctx.lineTo(x + rw - ctx.lineWidth / 2, y + rh);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  function drawFittedImage(ctx, img, rect, origin, scale) {
+    var nw = img.naturalWidth;
+    var nh = img.naturalHeight;
+    if (!nw || !nh) return;
+    var fit = Math.min(rect.width / nw, rect.height / nh);
+    var w = nw * fit;
+    var h = nh * fit;
+    var x = rect.left + (rect.width - w) / 2;
+    var y = rect.top + (rect.height - h) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect((rect.left - origin.x) * scale, (rect.top - origin.y) * scale, rect.width * scale, rect.height * scale);
+    ctx.clip();
+    ctx.drawImage(img, (x - origin.x) * scale, (y - origin.y) * scale, w * scale, h * scale);
+    ctx.restore();
+  }
+
+  function imageIsSafe(img) {
+    if (!img || img.tagName !== 'IMG' || !img.complete || !img.naturalWidth) return false;
+    try {
+      var probe = document.createElement('canvas');
+      probe.width = 1;
+      probe.height = 1;
+      var pctx = probe.getContext('2d');
+      pctx.drawImage(img, 0, 0, 1, 1);
+      pctx.getImageData(0, 0, 1, 1);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function drawTextNode(ctx, node, origin, scale) {
+    var raw = node.nodeValue || '';
+    if (!raw.replace(/\s/g, '')) return;
+    var parent = node.parentElement;
+    if (!parent || skipPaint(parent)) return;
+    var style = window.getComputedStyle(parent);
+    ctx.save();
+    ctx.font = canvasFont(style, scale);
+    ctx.fillStyle = paintColor(style.color) || '#111111';
+    ctx.textBaseline = 'top';
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var rects = range.getClientRects();
+    if (rects.length > 1) {
+      var i;
+      for (i = 0; i < raw.length; i++) {
+        var ch = raw.charAt(i);
+        if (!ch.replace(/\s/g, '')) continue;
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        var glyph = range.getBoundingClientRect();
+        if (!glyph.width && !glyph.height) continue;
+        ctx.fillText(ch, (glyph.left - origin.x) * scale, (glyph.top - origin.y) * scale);
+      }
+    } else if (rects.length === 1) {
+      var letter = style.letterSpacing === 'normal' ? 0 : (parseFloat(style.letterSpacing) || 0) * scale;
+      fillSpaced(ctx, raw.replace(/\s+/g, ' ').trim(), (rects[0].left - origin.x) * scale, (rects[0].top - origin.y) * scale, letter);
+    }
+    ctx.restore();
+  }
+
+  function drawControlText(ctx, el, origin, scale) {
+    var type = (el.type || '').toLowerCase();
+    if (type === 'radio' || type === 'checkbox' || type === 'file' || type === 'date' || type === 'hidden') return;
+    var text = '';
+    if (el.tagName === 'SELECT') {
+      var opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+      text = opt ? (opt.textContent || '') : '';
+    } else {
+      text = el.value || '';
+    }
+    if (!text) return;
+    var style = window.getComputedStyle(el);
+    var box = contentBox(el, style);
+    if (box.width < 1 || box.height < 1) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect((box.left - origin.x) * scale, (box.top - origin.y) * scale, box.width * scale, box.height * scale);
+    ctx.clip();
+    ctx.font = canvasFont(style, scale);
+    ctx.fillStyle = paintColor(style.color) || '#111111';
+    ctx.textBaseline = 'top';
+    var letter = style.letterSpacing === 'normal' ? 0 : (parseFloat(style.letterSpacing) || 0) * scale;
+    var fontSize = parseFloat(style.fontSize) || 16;
+    var lineHeight = parseFloat(style.lineHeight);
+    if (!lineHeight) lineHeight = fontSize * 1.4;
+    lineHeight *= scale;
+    var y = (box.top - origin.y) * scale;
+    if (el.tagName === 'INPUT') y += Math.max(0, (box.height * scale - fontSize * scale) / 2);
+    var maxW = box.width * scale;
+    var x = (box.left - origin.x) * scale;
+    String(text).split('\n').forEach(function (line) {
+      var chunk = '';
+      var i;
+      for (i = 0; i < line.length; i++) {
+        var next = chunk + line.charAt(i);
+        if (chunk && textWidthOf(ctx, next, letter) > maxW) {
+          fillSpaced(ctx, chunk, x, y, letter);
+          y += lineHeight;
+          chunk = line.charAt(i);
+        } else {
+          chunk = next;
+        }
+      }
+      fillSpaced(ctx, chunk, x, y, letter);
+      y += lineHeight;
+    });
+    ctx.restore();
+  }
+
+  function drawPainted(ctx, el, origin, scale, svgMap) {
+    if (skipPaint(el)) return;
+    var style = window.getComputedStyle(el);
+    var rect = el.getBoundingClientRect();
+    if (rect.width < 0.5 && rect.height < 0.5) return;
+    var bg = paintColor(style.backgroundColor);
+    if (bg) {
+      ctx.fillStyle = bg;
+      ctx.fillRect((rect.left - origin.x) * scale, (rect.top - origin.y) * scale, rect.width * scale, rect.height * scale);
+    }
+    if (el.tagName === 'IMG' && imageIsSafe(el)) drawFittedImage(ctx, el, rect, origin, scale);
+    if (el.tagName === 'svg' && svgMap[el.__paintId]) {
+      try {
+        ctx.drawImage(svgMap[el.__paintId], (rect.left - origin.x) * scale, (rect.top - origin.y) * scale, rect.width * scale, rect.height * scale);
+      } catch (e) { /* 記号が描けない場合も本文は残す */ }
+      drawBorders(ctx, rect, style, origin, scale);
+      return;
+    }
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+      drawControlText(ctx, el, origin, scale);
+      drawBorders(ctx, rect, style, origin, scale);
+      return;
+    }
+    var kids = el.childNodes;
+    var i;
+    for (i = 0; i < kids.length; i++) {
+      if (kids[i].nodeType === 3) drawTextNode(ctx, kids[i], origin, scale);
+      else if (kids[i].nodeType === 1) drawPainted(ctx, kids[i], origin, scale, svgMap);
+    }
+    drawBorders(ctx, rect, style, origin, scale);
+  }
+
+  function svgToImage(svg) {
+    var rect = svg.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    if (w < 2 || h < 2) return Promise.resolve(null);
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { resolve(null); };
+      img.src = url;
+    });
+  }
+
+  function paintLive(root) {
+    var rect = root.getBoundingClientRect();
+    var width = Math.max(1, Math.round(rect.width || root.offsetWidth || 794));
+    var height = Math.max(1, Math.round(rect.height || root.offsetHeight || 1123));
+    var scale = width * height * 4 > 8000000 ? 1 : 2;
+    var canvas = document.createElement('canvas');
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var origin = { x: rect.left, y: rect.top };
+    var svgs = root.querySelectorAll('svg');
+    var svgMap = {};
+    var jobs = [];
+    var n;
+    for (n = 0; n < svgs.length; n++) {
+      (function (svg, id) {
+        svg.__paintId = id;
+        jobs.push(svgToImage(svg).then(function (img) {
+          if (img) svgMap[id] = img;
+        }));
+      })(svgs[n], 's' + n);
+    }
+    return Promise.all(jobs).then(function () {
+      canvas.setAttribute('style', 'position:fixed;left:0;top:0;opacity:1;z-index:2147483647;pointer-events:none;');
+      document.body.appendChild(canvas);
+      try {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, canvas.width, canvas.height);
+        ctx.clip();
+        drawPainted(ctx, root, origin, scale, svgMap);
+        ctx.restore();
+        return sliceToA4(canvas).map(function (page) {
+          return { bytes: jpegBytesNow(page), w: page.width, h: page.height };
+        });
+      } finally {
+        canvas.remove();
+      }
+    });
+  }
+
+  function capturePaper(paper) {
+    return paintLive(paper);
+  }
+
+  function sliceToA4(canvas) {
+    var pageH = Math.round(canvas.width * 297 / 210);
+    if (Math.abs(canvas.height - pageH) <= 4) return [canvas];
+    if (canvas.height < pageH) {
+      var fitted = document.createElement('canvas');
+      fitted.width = canvas.width;
+      fitted.height = pageH;
+      var ctx = fitted.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, fitted.width, fitted.height);
+      ctx.drawImage(canvas, 0, 0);
+      return [fitted];
+    }
+    var pages = [];
+    var y = 0;
+    while (y < canvas.height) {
+      var h = Math.min(pageH, canvas.height - y);
+      var piece = document.createElement('canvas');
+      piece.width = canvas.width;
+      piece.height = pageH;
+      var pctx = piece.getContext('2d');
+      pctx.fillStyle = '#ffffff';
+      pctx.fillRect(0, 0, piece.width, piece.height);
+      pctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+      pages.push(piece);
+      y += pageH;
+    }
+    return pages;
+  }
+
+  function openMadePdf(blob, filename) {
+    var file = new File([blob], filename, { type: 'application/pdf' });
+    function share() {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], title: filename });
+      }
+      window.open(URL.createObjectURL(blob), '_blank');
+      return Promise.resolve();
+    }
+    return share().catch(function (err) {
+      if (err && err.name === 'AbortError') return;
+      return new Promise(function (resolve) {
+        var bar = document.createElement('div');
+        bar.setAttribute('style', 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#2c3e50;color:#fff;padding:16px;display:flex;gap:12px;justify-content:center;align-items:center;font-size:16px;');
+        var open = document.createElement('button');
+        open.type = 'button';
+        open.textContent = 'PDFを開く';
+        open.style.cssText = 'height:44px;padding:0 16px;border:0;background:#fff;color:#2c3e50;font-size:16px;';
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = '閉じる';
+        close.style.cssText = open.style.cssText;
+        open.addEventListener('click', function () {
+          share().finally(function () {
+            bar.remove();
+            resolve();
+          });
+        });
+        close.addEventListener('click', function () {
+          bar.remove();
+          resolve();
+        });
+        bar.appendChild(open);
+        bar.appendChild(close);
+        document.body.appendChild(bar);
+      });
+    });
+  }
+
+  function exportIosPdf() {
+    mountPrint();
+    if (!printState) return Promise.resolve();
+    var scrollX = window.pageXOffset || 0;
+    var scrollY = window.pageYOffset || 0;
+    window.scrollTo(0, 0);
+    document.body.classList.add('survey-pdf-capture');
+    var mount = printState.mount;
+    mount.style.position = 'absolute';
+    mount.style.left = '0';
+    mount.style.top = '0';
+    mount.style.width = '794px';
+    mount.style.height = 'auto';
+    mount.style.margin = '0';
+    mount.style.overflow = 'visible';
+    mount.style.transform = 'none';
+    mount.style.background = '#fff';
+    mount.style.zIndex = '2147483646';
+    var nodes = [];
+    if (printBatch) {
+      mount.querySelectorAll('.survey-print-page').forEach(function (host) {
+        if (host.firstElementChild) nodes.push(host.firstElementChild);
+      });
+    } else if (printState.items[0]) {
+      nodes.push(printState.items[0].paper);
+    }
+    nodes.forEach(function (paper) {
+      paper.style.position = 'relative';
+      paper.style.left = '0';
+      paper.style.top = '0';
+      paper.style.width = '794px';
+      paper.style.maxWidth = '794px';
+      paper.style.boxSizing = 'border-box';
+      paper.style.background = '#fff';
+      if (paper.classList.contains('photo-sheet')) {
+        paper.style.height = 'auto';
+        paper.style.maxHeight = 'none';
+      } else {
+        paper.style.height = '1123px';
+        paper.style.maxHeight = '1123px';
+        paper.style.overflow = 'hidden';
+        paper.classList.add('is-page-fill');
+      }
+      fitSituationForPrint(paper);
+    });
+    placeFloorMarks();
+    function finishScroll() {
+      window.scrollTo(scrollX, scrollY);
+    }
+    return waitFrames(2).then(function () {
+      placeFloorMarks();
+      var chain = Promise.resolve([]);
+      nodes.forEach(function (paper) {
+        chain = chain.then(function (list) {
+          return capturePaper(paper).then(function (shots) {
+            shots.forEach(function (shot) { list.push(shot); });
+            return list;
+          });
+        });
+      });
+      return chain;
+    }).then(function (pages) {
+      if (!pages.length) throw new Error('empty');
+      var blob = pdfFromJpegs(pages);
+      document.body.classList.remove('survey-pdf-capture');
+      finishScroll();
+      restorePrint();
+      return openMadePdf(blob, '現地調査報告書.pdf');
+    }).catch(function (err) {
+      console.error(err);
+      document.body.classList.remove('survey-pdf-capture');
+      finishScroll();
+      restorePrint();
+      alert('PDFの作成に失敗しました。もう一度お試しください。');
+    });
+  }
+
+  function runPaperPrint(batch) {
+    if (floorMarkEditing) setMarkEditing(false);
+    printBatch = batch;
+    if (isAppleTouch()) {
+      var active = document.querySelector('#survey-root .survey-sheet.is-active');
+      var sheet = active ? active.getAttribute('data-sheet') : 'survey';
+      var filename = '現地調査報告書.pdf';
+      if (!batch && sheet === 'photo') filename = '現地状況写真.pdf';
+      if (!batch && sheet === 'work') filename = '施工報告書.pdf';
+      if (typeof surveyBuildIosPdf !== 'function') {
+        alert('PDFの作成に失敗しました。もう一度お試しください。');
+        return;
+      }
+      surveyBuildIosPdf({
+        batch: !!batch,
+        sheet: sheet,
+        marks: floorMarks,
+        markSize: markSizeLevel()
+      }).then(function (blob) {
+        return openMadePdf(blob, filename);
+      }).catch(function (err) {
+        console.error(err);
+        alert('PDFの作成に失敗しました。もう一度お試しください。');
+      });
+      return;
+    }
+    preparePrintFloor().then(function () {
+      mountPrint();
+      window.print();
+    }).catch(function (err) {
+      console.error(err);
+      alert('追記済み間取図を作れなかったため、印刷を中止しました。');
+    });
+  }
+
+  function mountPrint() {
+    if (printState) return;
+    var batch = printBatch;
+    var items = [];
+    if (batch) {
+      ['survey', 'photo'].forEach(function (name) {
+        var item = sheetPaper(name);
+        if (item) items.push(item);
+      });
+    } else {
+      var active = document.querySelector('#survey-root .survey-sheet.is-active');
+      var activePaper = active && active.firstElementChild;
+      if (active && activePaper) items.push({ paper: activePaper, parent: active });
+    }
+    if (!items.length) return;
+    var single = !batch && !items[0].paper.classList.contains('photo-sheet');
+    var mount = document.createElement('div');
+    mount.className = 'survey-print-mount' + (single ? ' is-single' : '') + (batch ? ' is-batch' : '');
+    document.body.appendChild(mount);
+    items.forEach(function (item) {
+      var host = mount;
+      if (batch) {
+        host = document.createElement('div');
+        host.className = 'survey-print-page';
+        mount.appendChild(host);
+      }
+      host.appendChild(item.paper);
+      preparePaperForPrint(item.paper);
+    });
+    document.body.classList.add('survey-printing');
+    placeFloorMarks();
+    items.forEach(function (item) { fitSituationForPrint(item.paper); });
     setTimeout(function () {
       placeFloorMarks();
-      fitSituationForPrint(paper);
+      items.forEach(function (item) { fitSituationForPrint(item.paper); });
     }, 0);
-    printState = { mount: mount, paper: paper, parent: sheet };
+    printState = { mount: mount, items: items };
   }
 
   function restorePrint() {
+    setIosPrintViewport(false);
     document.body.classList.remove('survey-printing');
-    if (!printState) return;
+    printBatch = false;
+    var swapped = printFloorSwap;
+    printFloorSwap = null;
+    if (swapped) {
+      var floorImg = document.getElementById('paper-floor-img');
+      if (floorImg && swapped.src) {
+        floorImg.alt = '間取図';
+        floorImg.src = swapped.src;
+      }
+    }
+    if (!printState) {
+      placeFloorMarks();
+      return;
+    }
     var state = printState;
-    state.paper.style.zoom = '';
-    state.paper.style.transform = '';
-    state.paper.style.width = '';
-    state.paper.style.maxWidth = '';
-    state.paper.style.height = '';
-    state.paper.classList.remove('is-page-fill');
-    clearSituationPrintFit(state.paper);
-    state.parent.appendChild(state.paper);
+    state.items.forEach(function (item) {
+      clearPaperPrintStyle(item.paper);
+      item.parent.appendChild(item.paper);
+    });
     state.mount.remove();
     printState = null;
     placeFloorMarks();
@@ -2295,6 +3790,7 @@
   if (!window.__surveyPrintBound) {
     window.__surveyPrintBound = true;
     window.addEventListener('beforeprint', function () {
+      if (floorMarkEditing) setMarkEditing(false);
       mountPrint();
     });
     window.addEventListener('afterprint', function () {
@@ -2369,14 +3865,25 @@
   function attachCreatedImages(recordId) {
     var marked = floorDraft.marked && floorDraft.marked.fileKey ? floorDraft.marked : null;
     var plain = floorDraft.plain && floorDraft.plain.fileKey ? floorDraft.plain : null;
+    var clearMarked = !!floorDraft.clearMarked;
     var wantPhotos = (photoSlots || []).some(function (slot) { return slot && slot.fileKey; });
-    if (!recordId || (!marked && !plain && !wantPhotos)) return Promise.resolve();
+    if (!recordId || (!marked && !plain && !wantPhotos && !clearMarked)) return Promise.resolve();
     return apiRecord('GET', '/k/v1/record', { app: kintone.app.getId(), id: recordId }).then(function (res) {
       var current = (res && res.record) || {};
       var patch = {};
-      var markedCode = (marked && marked.code) || '写真';
-      if (marked && !hasFiles(current[markedCode])) patch[markedCode] = { value: [{ fileKey: marked.fileKey }] };
-      if (plain && !hasFiles(current[PLAIN_FLOOR_FIELD])) patch[PLAIN_FLOOR_FIELD] = { value: [{ fileKey: plain.fileKey }] };
+      function savedKey(field) {
+        var files = field && Array.isArray(field.value) ? field.value : [];
+        return files[0] && files[0].fileKey ? files[0].fileKey : '';
+      }
+      var markedCode = (marked && marked.code) || floorFieldCode(current);
+      if (marked) {
+        if (savedKey(current[markedCode]) !== marked.fileKey) patch[markedCode] = { value: [{ fileKey: marked.fileKey }] };
+      } else if (clearMarked && savedKey(current[markedCode])) {
+        patch[markedCode] = { value: [] };
+      }
+      if (plain && savedKey(current[PLAIN_FLOOR_FIELD]) !== plain.fileKey) {
+        patch[PLAIN_FLOOR_FIELD] = { value: [{ fileKey: plain.fileKey }] };
+      }
       if (wantPhotos) {
         var existing = current[PHOTO_TABLE] && Array.isArray(current[PHOTO_TABLE].value) ? current[PHOTO_TABLE].value : [];
         var rows = photoRowsForSave(existing, 'api');
@@ -2418,6 +3925,9 @@
       selectedMarkIds = [];
       floorMarkHistory = [];
       floorMarkRange = false;
+      floorMarkShape = false;
+      floorMarkEditing = false;
+      closeFloorPopup();
       shownRecordKey = key;
     } else if (settingRecord) {
       shownRecordKey = key;
@@ -2516,26 +4026,12 @@
     });
     saveSnapshot = null;
     var creating = event.type === 'app.record.create.submit';
-    var markedCode = (floorDraft.marked && floorDraft.marked.code) || (event.record['写真'] ? '写真' : '間取り図');
-    var floorPending = false;
-    [
-      { role: 'marked', code: markedCode },
-      { role: 'plain', code: PLAIN_FLOOR_FIELD }
-    ].forEach(function (item) {
-      var draft = floorDraft[item.role];
-      if (draft && draft.url && !draft.fileKey) floorPending = true;
-      if (!draft || !draft.fileKey || creating) return;
-      if (!event.record[item.code]) event.record[item.code] = { type: 'FILE', value: [] };
-      try { kintone.app.record.setFieldShown(item.code, true); } catch (e) {}
-      event.record[item.code].value = [{ fileKey: draft.fileKey }];
-    });
-    if (floorPending) {
+    if (floorUploadPending()) {
       event.error = '間取図のアップロードが終わってから保存してください。';
       return event;
     }
     if (event.record[MARK_FIELD]) {
       try { kintone.app.record.setFieldShown(MARK_FIELD, true); } catch (e) {}
-      event.record[MARK_FIELD].value = floorMarks.length ? JSON.stringify({ v: 1, marks: floorMarks }) : '';
     }
     if (photoSlots) {
       var photoPending = false;
@@ -2644,7 +4140,9 @@
         return event;
       }
     }
-    return refreshStoredPhotoKeys(event).then(function () {
+    return bakeAnnotatedFloor(event.record).then(function () {
+      writeFloorFiles(event, creating);
+    }).then(function () {
       var photoError = applyPhotoSlots(event.record);
       if (photoError) {
         event.error = photoError;
@@ -2653,7 +4151,9 @@
       return event;
     }).catch(function (err) {
       console.error(err);
-      event.error = '写真の保存準備に失敗しました。もう一度保存してください。';
+      event.error = err && err.floorAnnotated
+        ? '追記済み間取図の作成に失敗しました。もう一度保存してください。'
+        : '写真の保存準備に失敗しました。もう一度保存してください。';
       return event;
     });
   });
@@ -2669,15 +4169,18 @@
 
   kintone.events.on(['app.record.detail.show', 'app.record.print.show'], function (event) {
     var key = recordKey(event);
-    if (key !== floorRecordKey) {
-      floorDraft = { plain: null, marked: null };
-      photoSlots = null;
-      floorMarks = readFloorMarks(event.record);
-      selectedMarkIds = [];
-      floorMarkHistory = [];
-      floorMarkRange = false;
-      floorRecordKey = key;
-    }
+    selectedMarkIds = [];
+    floorMarkHistory = [];
+    floorMarkRange = false;
+    floorMarkShape = false;
+    floorMarkEditing = false;
+    closeFloorPopup();
+    floorMarkDraft = null;
+    floorMarkDrag = null;
+    if (key !== floorRecordKey) photoSlots = null;
+    floorDraft = { plain: null, marked: null };
+    floorMarks = readFloorMarks(event.record);
+    floorRecordKey = key;
     screenRecord = event.record;
     rememberSavedFloor(event.record);
     seedPhotoSlots(event.record);

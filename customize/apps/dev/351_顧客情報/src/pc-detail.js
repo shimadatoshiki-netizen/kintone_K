@@ -1,10 +1,29 @@
 (function () {
   'use strict';
 
-  var FIELD_CODE = '点検・アフターフォロー情報_Ref';
-  var FIELD_LABEL = '点検・アフター情報';
-  var DATE_HEADER = '最新点検日';
-  var VISIBLE_ROWS = 1;
+  /**
+   * 顧客情報の履歴関連レコード。
+   * 新しい日付を上にし、指定件数だけ見せて残りは枠内スクロール。
+   * dateHeaders は表示ラベル（見積日（表示用）は「見積日」で前方一致）。
+   */
+  var HISTORY_FIELDS = [
+    { code: '工事情報_Ref', label: '施工履歴', dateHeaders: ['工事開始日'], visibleRows: 3 },
+    { code: '見積もり履歴', label: '見積り履歴', dateHeaders: ['見積日'], visibleRows: 3 },
+    { code: '問合せ内容_Ref', label: '問合せ内容', dateHeaders: ['通話日時'], visibleRows: 3 },
+    {
+      code: '問合せ内容_355_Ref',
+      label: '問合せ内容（サドルテスト）',
+      dateHeaders: ['通話日時'],
+      visibleRows: 3
+    },
+    {
+      code: '点検・アフターフォロー情報_Ref',
+      label: '点検・アフター情報',
+      dateHeaders: ['最新点検日'],
+      visibleRows: 3
+    },
+    { code: 'モニタリング履歴', label: 'モニタリング履歴', dateHeaders: ['点検日'], visibleRows: 10 }
+  ];
 
   var SHOW_EVENTS = [
     'app.record.detail.show',
@@ -12,23 +31,25 @@
     'app.record.create.show'
   ];
 
-  function getFieldElement() {
+  function normalizeText(value) {
+    return String(value || '').replace(/\s+/g, '');
+  }
+
+  function getFieldElement(config) {
     try {
       if (kintone.app.record && typeof kintone.app.record.getFieldElement === 'function') {
-        var apiEl = kintone.app.record.getFieldElement(FIELD_CODE);
+        var apiEl = kintone.app.record.getFieldElement(config.code);
         if (apiEl) {
           return apiEl.closest('.control-gaia') || apiEl;
         }
       }
     } catch (e) {}
 
+    var needle = normalizeText(config.label);
     var controls = document.querySelectorAll('.control-reference_table-field-gaia');
     for (var i = 0; i < controls.length; i++) {
       var label = controls[i].querySelector('.control-label-gaia, .control-label-text-gaia');
-      var text = label ? String(label.textContent || '').replace(/\s+/g, '') : '';
-      if (text.indexOf(FIELD_LABEL.replace(/\s+/g, '')) !== -1) {
-        return controls[i];
-      }
+      if (normalizeText(label && label.textContent) === needle) return controls[i];
     }
     return null;
   }
@@ -43,7 +64,7 @@
 
   function sampleHeaderBackground(table) {
     var sample = document.querySelector(
-      '.control-reference_table-field-gaia:not(.js-aftercare-ref) th.subtable-label-gaia'
+      '.control-reference_table-field-gaia:not(.js-history-ref) th.subtable-label-gaia'
     );
     var sources = [
       sample,
@@ -69,11 +90,16 @@
 
   function ensureScrollWrap(table) {
     var parent = table.parentElement;
-    if (parent && parent.classList.contains('js-aftercare-ref-scroll')) {
+    if (
+      parent &&
+      (parent.classList.contains('js-history-ref-scroll') ||
+        parent.classList.contains('js-aftercare-ref-scroll'))
+    ) {
+      parent.classList.add('js-history-ref-scroll');
       return parent;
     }
     var wrap = document.createElement('div');
-    wrap.className = 'js-aftercare-ref-scroll';
+    wrap.className = 'js-history-ref-scroll';
     parent.insertBefore(wrap, table);
     wrap.appendChild(table);
     return wrap;
@@ -86,27 +112,52 @@
       .replace(/年/g, '-')
       .replace(/月/g, '-')
       .replace(/日/g, '')
-      .replace(/\./g, '-');
+      .replace(/\./g, '-')
+      .replace(/\//g, '-');
     var ms = Date.parse(normalized);
     return isNaN(ms) ? 0 : ms;
   }
 
-  function getDateColumnIndex(table) {
-    var headers = table.querySelectorAll('thead th, thead td');
-    for (var i = 0; i < headers.length; i++) {
-      var text = String(headers[i].textContent || '').replace(/\s+/g, '');
-      if (text.indexOf(DATE_HEADER) !== -1) return i;
+  function findDateColumnIndex(table, dateHeaders) {
+    var row = table.tHead && table.tHead.rows[0];
+    if (!row) return -1;
+    var texts = [];
+    var i;
+    for (i = 0; i < row.cells.length; i++) {
+      texts.push(normalizeText(row.cells[i].textContent));
     }
-    return 1;
+    var needles = (dateHeaders || []).map(normalizeText);
+    var n;
+    for (n = 0; n < needles.length; n++) {
+      for (i = 0; i < texts.length; i++) {
+        if (texts[i] === needles[n]) return i;
+      }
+    }
+    for (n = 0; n < needles.length; n++) {
+      for (i = 0; i < texts.length; i++) {
+        if (needles[n] && texts[i].indexOf(needles[n]) === 0) return i;
+      }
+    }
+    return -1;
   }
 
-  function sortLatestFirst(table) {
+  function dateSignature(rows, col) {
+    return rows
+      .map(function (row) {
+        return row.cells[col] ? normalizeText(row.cells[col].textContent) : '';
+      })
+      .join('|');
+  }
+
+  function sortLatestFirst(table, dateHeaders) {
     var tbody = table.tBodies && table.tBodies[0];
     if (!tbody || tbody.rows.length < 2) return;
-    if (tbody.getAttribute('data-aftercare-sorted') === '1') return;
+    var col = findDateColumnIndex(table, dateHeaders);
+    if (col < 0) return;
 
-    var col = getDateColumnIndex(table);
     var rows = Array.prototype.slice.call(tbody.rows);
+    if (tbody.getAttribute('data-history-sorted') === dateSignature(rows, col)) return;
+
     rows.sort(function (a, b) {
       var aText = a.cells[col] ? a.cells[col].textContent : '';
       var bText = b.cells[col] ? b.cells[col].textContent : '';
@@ -115,43 +166,61 @@
     rows.forEach(function (row) {
       tbody.appendChild(row);
     });
-    tbody.setAttribute('data-aftercare-sorted', '1');
+    tbody.setAttribute(
+      'data-history-sorted',
+      dateSignature(Array.prototype.slice.call(tbody.rows), col)
+    );
   }
 
-  function limitVisibleRows(fieldEl) {
+  function measureVisibleHeight(table, visibleRows) {
+    var headerRow = table.tHead && table.tHead.rows[0];
+    var headerH = headerRow ? headerRow.getBoundingClientRect().height : 0;
+    var tbody = table.tBodies && table.tBodies[0];
+    if (!tbody) return 0;
+    var count = Math.min(visibleRows, tbody.rows.length);
+    var rowsH = 0;
+    for (var i = 0; i < count; i++) {
+      rowsH += tbody.rows[i].getBoundingClientRect().height;
+    }
+    if (!rowsH) return 0;
+    return Math.ceil(headerH + rowsH + 1);
+  }
+
+  function limitVisibleRows(fieldEl, config) {
     var table = findTable(fieldEl);
     if (!table) return false;
 
     var tbody = table.tBodies && table.tBodies[0];
-    var dataRow = tbody && tbody.rows[0];
-    if (!dataRow) return true;
+    if (!tbody || !tbody.rows.length) return true;
 
-    sortLatestFirst(table);
+    sortLatestFirst(table, config.dateHeaders);
     applyHeaderLook(table);
 
     var wrap = ensureScrollWrap(table);
-    var headerRow = table.tHead && table.tHead.rows[0];
-    var headerH = headerRow ? headerRow.getBoundingClientRect().height : 0;
-    var rowH = dataRow.getBoundingClientRect().height;
-    if (!rowH) return false;
+    var visibleH = measureVisibleHeight(table, config.visibleRows);
+    if (!visibleH) return false;
 
-    var visibleH = Math.ceil(headerH + rowH * VISIBLE_ROWS + 2);
-    wrap.style.maxHeight = visibleH + 'px';
-    wrap.style.overflowY = tbody.rows.length > VISIBLE_ROWS ? 'auto' : 'hidden';
+    var overflow = tbody.rows.length > config.visibleRows;
+    wrap.style.overflowY = overflow ? 'auto' : 'hidden';
+    wrap.style.maxHeight = overflow ? visibleH + 'px' : '';
+    if (overflow) {
+      var again = measureVisibleHeight(table, config.visibleRows);
+      if (again) wrap.style.maxHeight = again + 'px';
+    }
     return true;
   }
 
-  function watchRelatedRecords(fieldEl) {
-    if (fieldEl.getAttribute('data-aftercare-watch') === '1') return;
-    fieldEl.setAttribute('data-aftercare-watch', '1');
-    fieldEl.classList.add('js-aftercare-ref');
+  function watchHistory(fieldEl, config) {
+    if (fieldEl.getAttribute('data-history-watch') === '1') return;
+    fieldEl.setAttribute('data-history-watch', '1');
+    fieldEl.classList.add('js-history-ref');
 
     var applying = false;
     function run() {
       if (applying) return;
       applying = true;
       try {
-        limitVisibleRows(fieldEl);
+        limitVisibleRows(fieldEl, config);
       } finally {
         applying = false;
       }
@@ -167,12 +236,27 @@
     observer.observe(fieldEl, { childList: true, subtree: true });
   }
 
+  function bindHistories() {
+    var pending = false;
+    HISTORY_FIELDS.forEach(function (config) {
+      var fieldEl = getFieldElement(config);
+      if (!fieldEl) {
+        pending = true;
+        return;
+      }
+      watchHistory(fieldEl, config);
+    });
+    return pending;
+  }
+
   kintone.events.on(SHOW_EVENTS, function (event) {
-    setTimeout(function () {
-      var fieldEl = getFieldElement();
-      if (!fieldEl) return;
-      watchRelatedRecords(fieldEl);
-    }, 0);
+    var tries = 0;
+    function attempt() {
+      var pending = bindHistories();
+      tries += 1;
+      if (pending && tries < 25) setTimeout(attempt, 200);
+    }
+    setTimeout(attempt, 0);
     return event;
   });
 })();
