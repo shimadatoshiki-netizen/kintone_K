@@ -306,9 +306,21 @@
     return '現地調査アプリへ／見積りアプリへ にするには、氏名・住所・電話番号のいずれかを入力してください。';
   }
 
+  var SURVEY_BTOB_FIELDS = ['工務店名', '工務店担当者', '工務店住所', '工務店電話番号_0', 'FAX'];
+  var SURVEY_BTOC_FIELDS = ['連絡者氏名', '連絡者ふりがな', '連絡者住所', '連絡者電話番号'];
+
+  function copySurveyText(record, data, code) {
+    if (!record || !record[code]) return;
+    data[code] = { value: getValue(record, code) };
+  }
+
   function createSurveyRegistrationData(record) {
+    var type = getValue(record, TYPE_FIELD);
     var contact = getTransferContactData(record);
-    var customerName = contact.name;
+    var customerName = type === 'BtoB'
+      ? getValue(record, '工務店担当者')
+      : (type === 'BtoC' ? getValue(record, '連絡者氏名') : contact.name);
+    if (!normalizeValue(customerName)) customerName = contact.name;
     var customerAddress = contact.address;
     var phoneNumber = contact.phone;
 
@@ -319,8 +331,14 @@
     var data = {
       顧客名: { value: customerName },
       顧客住所: { value: customerAddress },
+      現場住所: { value: customerAddress },
       電話番号: { value: phoneNumber }
     };
+    if (type === 'BtoB' || type === 'BtoC') data[TYPE_FIELD] = { value: type };
+    copySurveyText(record, data, '現場名');
+    (type === 'BtoB' ? SURVEY_BTOB_FIELDS : (type === 'BtoC' ? SURVEY_BTOC_FIELDS : [])).forEach(function (code) {
+      copySurveyText(record, data, code);
+    });
     var customerId = getValue(record, CUSTOMER_ID_FIELD);
     if (customerId) {
       data[CUSTOMER_ID_FIELD] = { value: customerId };

@@ -5,6 +5,7 @@
   var TYPE_FIELD = 'BtoB_BtoC';
   var BUILDER_FIELD = '顧客名_御中';
   var CUSTOMER_FIELD = '顧客名_様';
+  var SITE_FIELD = '現場名';
   var FIXED = '御見積書';
   var BOX_ID = 'estimate-name-box';
   var BUTTON_ID = 'estimate-name-apply';
@@ -28,9 +29,10 @@
   }
 
   function headOf(record) {
+    var customer = isBtoB(record) ? text(record, SITE_FIELD) : text(record, CUSTOMER_FIELD);
     var names = isBtoB(record)
-      ? [withHonorific(text(record, BUILDER_FIELD), '御中'), withHonorific(text(record, CUSTOMER_FIELD), '様')]
-      : [withHonorific(text(record, CUSTOMER_FIELD), '様')];
+      ? [withHonorific(text(record, BUILDER_FIELD), '御中'), withHonorific(customer, '様')]
+      : [withHonorific(customer, '様')];
     return names.filter(function (name) { return name !== ''; }).join('_');
   }
 
@@ -178,7 +180,7 @@
   }
 
   var showEvents = ['app.record.create.show', 'app.record.edit.show'];
-  var sourceFields = [TYPE_FIELD, BUILDER_FIELD, CUSTOMER_FIELD];
+  var sourceFields = [TYPE_FIELD, BUILDER_FIELD, CUSTOMER_FIELD, SITE_FIELD];
   var sourceEvents = [];
   sourceFields.forEach(function (code) {
     sourceEvents.push('app.record.create.change.' + code);

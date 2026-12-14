@@ -4,8 +4,8 @@
   "appDir": "215_現地調査",
   "env": "prod",
   "target": "main-only-replace",
-  "removeDesktopJsByName": ["fontkit.umd.min.js", "pdf-lib.min.js", "survey-ios-font.js", "survey-ios-pdf.js", "html2canvas.min.js", "pc-main.js", "pc-list-filter.js"],
+  "removeDesktopJsByName": ["kuroshiro.min.js", "kuroshiro-analyzer-kuromoji.min.js", "kuromoji-dict-a.js", "kuromoji-dict-b.js", "fontkit.umd.min.js", "pdf-lib.min.js", "survey-ios-font.js", "survey-ios-pdf.js", "html2canvas.min.js", "pc-main.js", "pc-furigana.js", "pc-list-filter.js"],
   "removeDesktopCssByName": ["pc-main.css"],
-  "addDesktopJsFromSrc": ["../../../vendor/fontkit.umd.min.js", "../../../vendor/pdf-lib.min.js", "../../../vendor/survey-ios-font.js", "../../../vendor/survey-ios-pdf.js", "../../../vendor/html2canvas.min.js", "src/pc-main.js", "src/pc-list-filter.js"],
+  "addDesktopJsFromSrc": ["../98_連絡帳/src/vendor/kuroshiro.min.js", "../98_連絡帳/src/vendor/kuroshiro-analyzer-kuromoji.min.js", "../98_連絡帳/src/vendor/kuromoji-dict-a.js", "../98_連絡帳/src/vendor/kuromoji-dict-b.js", "../../../vendor/fontkit.umd.min.js", "../../../vendor/pdf-lib.min.js", "../../../vendor/survey-ios-font.js", "../../../vendor/survey-ios-pdf.js", "../../../vendor/html2canvas.min.js", "src/pc-main.js", "src/pc-furigana.js", "src/pc-list-filter.js"],
   "addDesktopCssFromSrc": ["src/pc-main.css"]
 }

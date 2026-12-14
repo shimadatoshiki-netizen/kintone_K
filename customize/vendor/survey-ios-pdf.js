@@ -17,6 +17,24 @@
     return document.querySelector('#survey-root .survey-sheet[data-sheet="' + name + '"]');
   }
 
+  function halfWidthDigits(value) {
+    return String(value == null ? '' : value).replace(/[０-９．]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+    });
+  }
+
+  function measureText(code, value) {
+    var text = halfWidthDigits(value);
+    if (code === '面積') {
+      text = text.replace(/[^\d.]/g, '');
+      var dot = text.indexOf('.');
+      if (dot >= 0) text = text.slice(0, dot + 1) + text.slice(dot + 1).replace(/\./g, '');
+      return text.replace(/\.$/, '');
+    }
+    if (code === '床高') return text.replace(/[^\d]/g, '');
+    return text;
+  }
+
   function fieldText(root, code) {
     if (!root) return '';
     var el = root.querySelector('[data-field="' + code + '"]');
@@ -31,12 +49,19 @@
     return state.hidden ? '' : state.selected;
   }
 
+  function yesSuffix(root, name, text) {
+    var selected = choiceState(root, name).selected;
+    return selected === '有' && text ? text : '';
+  }
+
   function choiceState(root, name) {
     var options = [];
     var selected = '';
     var hidden = false;
     if (!root) return { options: options, selected: selected, hidden: true };
     root.querySelectorAll('input[data-choice="' + name + '"]').forEach(function (el) {
+      var label = el.closest && el.closest('label');
+      if (label && label.classList.contains('is-pending')) return;
       if (el.value) options.push(el.value);
       if (!el.checked) return;
       selected = el.value || '';
@@ -55,6 +80,8 @@
     var selected = [];
     if (!root) return { options: options, selected: selected };
     root.querySelectorAll('input[data-check="' + name + '"]').forEach(function (el) {
+      var label = el.closest && el.closest('label');
+      if (label && label.classList.contains('is-pending')) return;
       var extra = el.closest && el.closest('.animal-extra');
       if (extra && extra.hasAttribute('hidden')) return;
       if (el.value) options.push(el.value);
@@ -1265,12 +1292,15 @@
       };
     }
     var rows = [
-      row('left', '面積', fieldText(root, '面積'), '㎡'),
-      row('left', '床高', fieldText(root, '床高') || '約　４０', 'cm'),
+      row('left', '面積', measureText('面積', fieldText(root, '面積')), '㎡'),
+      row('left', '床高', (function () {
+        var height = measureText('床高', fieldText(root, '床高'));
+        return height ? '約　' + height : '約　40';
+      })(), 'cm'),
       row('left', '築年', fieldText(root, '築年数'), '年'),
       row('left', '建物種別', fieldText(root, '建物種別')),
       row('left', '建物構造', fieldText(root, '建物構造')),
-      choiceRow('right', '消毒歴', '消毒歴', '　他社（' + fieldText(root, '他社_年前') + '）年前'),
+      choiceRow('right', '消毒歴', '消毒歴', yesSuffix(root, '消毒歴', fieldText(root, '他社_年前') ? '　他社（' + fieldText(root, '他社_年前') + '）年前' : '')),
       choiceRow('right', '井戸', '井戸'),
       (function () {
         var checks = checkState(root, '床下');
@@ -1291,9 +1321,9 @@
       })(),
       choiceRow('right', '池', '池'),
       choiceRow('right', '動物', '動物', fieldText(root, '動物その他') ? '　' + fieldText(root, '動物その他') : '', '動物種類'),
-      choiceRow('right', 'はつり', 'はつり', '　（' + fieldText(root, 'はつり箇所') + '）箇所'),
+      choiceRow('right', 'はつり', 'はつり', yesSuffix(root, 'はつり', fieldText(root, 'はつり箇所') ? '　（' + fieldText(root, 'はつり箇所') + '）箇所' : '')),
       choiceRow('right', 'ねがらみ', 'ねがらみ'),
-      choiceRow('right', '害虫', '害虫', fieldText(root, '害虫内容') ? '　' + fieldText(root, '害虫内容') : ''),
+      choiceRow('right', '害虫', '害虫', yesSuffix(root, '害虫', fieldText(root, '害虫内容') ? '　' + fieldText(root, '害虫内容') : '')),
       choiceRow('right', '換気', '換気'),
       choiceRow('right', 'カビ', 'カビ'),
       choiceRow('right', '土壌の湿気', '土壌の湿気'),

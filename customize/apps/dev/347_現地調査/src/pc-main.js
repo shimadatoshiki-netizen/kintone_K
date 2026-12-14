@@ -240,7 +240,49 @@
     return current == null ? '' : current;
   }
 
+  function halfWidthDigits(value) {
+    return String(value == null ? '' : value).replace(/[０-９．]/g, function (ch) {
+      return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+    });
+  }
+
+  function measureText(code, value, keepTrailingDot) {
+    var text = halfWidthDigits(value);
+    if (code === '面積') {
+      text = text.replace(/[^\d.]/g, '');
+      var dot = text.indexOf('.');
+      if (dot >= 0) text = text.slice(0, dot + 1) + text.slice(dot + 1).replace(/\./g, '');
+      if (!keepTrailingDot) text = text.replace(/\.$/, '');
+      return text;
+    }
+    if (code === '床高') return text.replace(/[^\d]/g, '');
+    return text;
+  }
+
+  function applyMeasureInput(el) {
+    if (!el) return;
+    var code = el.getAttribute('data-field');
+    if (code !== '面積' && code !== '床高') return;
+    var next = measureText(code, el.value, true);
+    if (next === el.value) return;
+    var pos = el.selectionStart;
+    var kept = pos == null ? null : measureText(code, el.value.slice(0, pos), true).length;
+    el.value = next;
+    if (kept != null && el.setSelectionRange) {
+      try { el.setSelectionRange(kept, kept); } catch (err) {}
+    }
+  }
+
   function setField(code, value, source) {
+    var shown = value;
+    if (code === '面積') {
+      value = measureText(code, value, false);
+      shown = value;
+    } else if (code === '床高') {
+      var floorDigits = measureText(code, value, false);
+      value = floorDigits ? '約　' + floorDigits : '';
+      shown = floorDigits;
+    }
     if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) {
       phraseDraft[code] = value || '';
       if (source) source.value = value || '';
@@ -249,21 +291,26 @@
     }
     var app = kintone.app.record.get();
     if (!app || !app.record[code]) return;
-    if (typeof value === 'string' || value == null) paintMirrors(code, value || '', source || null);
-    if (app.record[code].value !== value) {
+    if (typeof shown === 'string' || shown == null) paintMirrors(code, shown || '', source || null);
+    var addressChanged = code === '顧客住所' && app.record['現場住所'] && app.record['現場住所'].value !== (value || '');
+    if (app.record[code].value !== value || addressChanged) {
       app.record[code].value = value;
+      if (code === '顧客住所' && app.record['現場住所']) app.record['現場住所'].value = value || '';
       settingRecord = true;
       try {
         kintone.app.record.set(app);
       } catch (err) {
         console.error(err);
       }
-      setTimeout(function () { settingRecord = false; }, 500);
+      setTimeout(function () {
+        settingRecord = false;
+        bindSiteDetailMirrors();
+      }, 500);
       if (code === '調査日') paintDates();
       if (code === '会社名') paintCompany();
       setTimeout(moveFloorPlan, 50);
     }
-    if (source && (typeof value === 'string' || value == null)) source.value = value || '';
+    if (source && (typeof shown === 'string' || shown == null)) source.value = shown || '';
   }
 
   function paintPhrase(code) {
@@ -468,10 +515,13 @@
   }
 
   function choiceHtml(name, options, current) {
-    return options.map(function (o) {
+    var answered = !!(current && current !== '未');
+    return options.map(function (o, index) {
       var on = current === o;
-      return '<label class="opt' + (on ? ' is-on' : '') + '"><input type="radio" data-choice="' + esc(name) + '" name="choice-' + esc(name) + '" value="' + esc(o) + '"' + (on ? ' checked' : '') + '> ' + esc(o) + '</label>';
-    }).join('<span>・</span>');
+      var pending = o === '未' && answered;
+      var sep = index ? '<span' + (pending ? ' class="is-pending"' : '') + '>・</span>' : '';
+      return sep + '<label class="opt' + (on ? ' is-on' : '') + (pending ? ' is-pending' : '') + '"><input type="radio" data-choice="' + esc(name) + '" name="choice-' + esc(name) + '" value="' + esc(o) + '"' + (on ? ' checked' : '') + '> ' + esc(o) + '</label>';
+    }).join('');
   }
 
   function detailChoiceClass(editable, value) {
@@ -483,10 +533,14 @@
 
   function checkHtml(name, options, current) {
     var arr = Array.isArray(current) ? current : [];
-    return options.map(function (o) {
-      var checked = arr.indexOf(o) >= 0 ? ' checked' : '';
-      return '<label class="opt"><input type="checkbox" data-check="' + name + '" value="' + esc(o) + '"' + checked + '> ' + esc(o) + '</label>';
-    }).join('<span>・</span>');
+    var answered = arr.some(function (v) { return v && v !== '未'; });
+    return options.map(function (o, index) {
+      var on = arr.indexOf(o) >= 0;
+      var pending = o === '未' && answered;
+      var sep = index ? '<span' + (pending ? ' class="is-pending"' : '') + '>・</span>' : '';
+      var cls = (on ? 'opt is-on' : 'opt') + (pending ? ' is-pending' : '');
+      return sep + '<label class="' + cls + '"><input type="checkbox" data-check="' + name + '" value="' + esc(o) + '"' + (on ? ' checked' : '') + '> ' + esc(o) + '</label>';
+    }).join('');
   }
 
   function selectHtml(name, options, current) {
@@ -595,9 +649,9 @@
         '<div class="survey-paper-grid' + ((val('現場詳細記載') || '記載する') === '記載しない' ? ' is-hidden' : '') + '">' +
           '<div class="left-col">' +
             '<div class="survey-paper-item"><span class="k">面積</span>' +
-              '<input type="number" data-field="面積" value="' + esc(val('面積')) + '">　㎡</div>' +
-            '<div class="survey-paper-item"><span class="k">床高</span>' +
-              '<input type="text" data-field="床高" value="' + esc(val('床高') || '約　４０') + '">　cm</div>' +
+              '<input type="text" inputmode="decimal" data-field="面積" value="' + esc(measureText('面積', val('面積'), false)) + '">　㎡</div>' +
+            '<div class="survey-paper-item"><span class="k">床高</span>約　' +
+              '<input type="text" inputmode="numeric" data-field="床高" value="' + esc(measureText('床高', val('床高'), false) || '40') + '">　cm</div>' +
             '<div class="survey-paper-item"><span class="k">築年</span>' +
               '<input type="text" data-field="築年数" value="' + esc(val('築年数')) + '">　年</div>' +
             '<div class="survey-paper-item"><span class="k">建物種別</span>' +
@@ -608,7 +662,7 @@
           '<div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('消毒歴')) + '"><span class="k">消毒歴</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('消毒歴', ['有', '無', '未'], val('消毒歴')) +
-              '</span>　他社（<input type="text" data-field="他社_年前" value="' + esc(val('他社_年前')) + '" style="width:3em">）年前</div>' +
+              '</span>' + choiceNoteOpen(editable, '消毒歴', val('他社_年前')) + '　他社（<input type="text" data-field="他社_年前" value="' + esc(val('他社_年前')) + '" style="width:3em">）年前</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('井戸')) + '"><span class="k">井戸</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('井戸', ['有', '無', '未'], val('井戸')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('床下')) + '"><span class="k">床下</span>' +
@@ -625,12 +679,12 @@
               '></span></span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('はつり')) + '"><span class="k">はつり</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('はつり', ['有', '無', '未'], val('はつり')) +
-              '</span>　（<input type="text" data-field="はつり箇所" value="' + esc(val('はつり箇所')) + '" style="width:3em">）箇所</div>' +
+              '</span>' + choiceNoteOpen(editable, 'はつり', val('はつり箇所')) + '　（<input type="text" data-field="はつり箇所" value="' + esc(val('はつり箇所')) + '" style="width:3em">）箇所</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('ねがらみ')) + '"><span class="k">ねがらみ</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('ねがらみ', ['有', '無', '未'], val('ねがらみ')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('害虫')) + '"><span class="k">害虫</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('害虫', ['有', '無', '未'], val('害虫')) +
-              '</span>　<input type="text" data-field="害虫内容" value="' + esc(val('害虫内容')) + '" placeholder="有のとき入力"></div>' +
+              '</span>' + choiceNoteOpen(editable, '害虫', val('害虫内容')) + '　<input type="text" data-field="害虫内容" value="' + esc(val('害虫内容')) + '" placeholder="有のとき入力"></span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('換気')) + '"><span class="k">換気</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('換気', ['良', '普', '悪', '未'], val('換気')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('カビ')) + '"><span class="k">カビ</span>' +
@@ -759,8 +813,23 @@
       var save = function () {
         setField(el.getAttribute('data-field'), el.value, el);
       };
-      el.addEventListener('input', function () {
+      el.addEventListener('beforeinput', function (e) {
         var code = el.getAttribute('data-field');
+        if (code !== '面積' && code !== '床高') return;
+        if (e.isComposing || e.inputType !== 'insertText' || !e.data || e.data.length !== 1) return;
+        var ch = halfWidthDigits(e.data);
+        if (code === '床高') {
+          if (!/^\d$/.test(ch)) e.preventDefault();
+          return;
+        }
+        if (!/^[\d.]$/.test(ch) || (ch === '.' && String(el.value).indexOf('.') >= 0)) e.preventDefault();
+      });
+      el.addEventListener('input', function (e) {
+        var code = el.getAttribute('data-field');
+        if (code === '面積' || code === '床高') {
+          if (!e.isComposing) applyMeasureInput(el);
+          return;
+        }
         if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) {
           phraseDraft[code] = el.value;
           writeNativeText(code, el.value);
@@ -770,6 +839,10 @@
           !Object.prototype.hasOwnProperty.call(phraseDraft, el.getAttribute('data-field'))) {
         phraseDraft[el.getAttribute('data-field')] = el.value;
       }
+      el.addEventListener('compositionend', function () {
+        var code = el.getAttribute('data-field');
+        if (code === '面積' || code === '床高') applyMeasureInput(el);
+      });
       el.addEventListener('change', function () {
         var code = el.getAttribute('data-field');
         if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) return;
@@ -964,6 +1037,25 @@
     if (!allow && clearStored) rememberChoice('動物種類', []);
   }
 
+  function choiceNoteOpen(editable, name, text) {
+    var show = val(name) === '有' && (editable || text);
+    return '<span class="choice-note" data-note="' + name + '"' + (show ? '' : ' hidden') + '>';
+  }
+
+  function syncChoiceNotes(scope, name) {
+    if (!scope) return;
+    scope.querySelectorAll('.choice-note').forEach(function (note) {
+      var key = note.getAttribute('data-note');
+      if (name && key !== name) return;
+      var chosen = '';
+      scope.querySelectorAll('input[data-choice="' + key + '"]').forEach(function (el) {
+        if (el.checked) chosen = el.value;
+      });
+      if (chosen === '有') note.removeAttribute('hidden');
+      else note.setAttribute('hidden', '');
+    });
+  }
+
   function syncAnimalOther(scope, clearStored) {
     if (!scope) return;
     var box = scope.querySelector('input[data-check="動物種類"][value="その他"]');
@@ -977,6 +1069,31 @@
     if (clearStored) other.value = '';
   }
 
+  function syncPendingChoice(scope, name) {
+    if (!scope || !name) return;
+    var inputs = scope.querySelectorAll('input[data-choice="' + name + '"], input[data-check="' + name + '"]');
+    if (!inputs.length) return;
+    var hasUnset = false;
+    var selected = [];
+    Array.prototype.forEach.call(inputs, function (el) {
+      if (el.value === '未') hasUnset = true;
+      if (el.checked && el.value) selected.push(el.value);
+    });
+    if (!hasUnset) return;
+    var answered = selected.some(function (value) { return value !== '未'; });
+    var box = inputs[0].closest('.survey-paper-choices');
+    if (!box) return;
+    Array.prototype.forEach.call(box.children, function (child) {
+      var input = child.querySelector && child.querySelector('input');
+      if (child.tagName === 'LABEL' && input && input.value === '未') child.classList.toggle('is-pending', answered);
+      if (child.tagName === 'SPAN') {
+        var next = child.nextElementSibling;
+        var nextInput = next && next.querySelector && next.querySelector('input');
+        if (nextInput && nextInput.value === '未') child.classList.toggle('is-pending', answered);
+      }
+    });
+  }
+
   function bindPaper(scope, phrases, editable) {
     if (!editable || !scope) return;
     bindFields(scope);
@@ -987,8 +1104,10 @@
         if (choiceName) {
           rememberChoice(choiceName, el.value);
           markChoiceGroup(scope, choiceName);
+          syncPendingChoice(scope, choiceName);
           var pickedRow = choiceRow(el);
           if (pickedRow) pickedRow.classList.remove('is-required-missing');
+          syncChoiceNotes(scope, choiceName);
           if (choiceName === '動物') {
             syncAnimalTypes(scope, true);
             if (el.value !== '有') {
@@ -1027,6 +1146,12 @@
           selected.push(c.value);
         });
         rememberChoice(name, selected);
+        syncPendingChoice(scope, name);
+        if (name === '床下') {
+          scope.querySelectorAll('input[data-check="床下"]').forEach(function (box) {
+            if (box.parentElement) box.parentElement.classList.toggle('is-on', box.checked);
+          });
+        }
         if (name === '動物種類') syncAnimalOther(scope, true);
         if ((name === '動物種類' || name === '床下') && selected.length) {
           scope.querySelectorAll('input[data-check="' + name + '"]').forEach(function (box) {
@@ -1036,6 +1161,7 @@
       });
     });
     syncAnimalTypes(scope, false);
+    syncChoiceNotes(scope);
 
     bindPhraseUi(scope, phrases, BODY_FIELD, '');
   }
@@ -2894,6 +3020,23 @@
     hideOffscreen(shell);
   }
 
+  function hideNetDirect() {
+    var labels = document.querySelectorAll('#record-gaia .control-label-gaia, #record-gaia .control-label-text-gaia');
+    Array.prototype.forEach.call(labels, function (label) {
+      var text = normalizedLabel(label);
+      if (text !== 'NET/直接' && text !== 'NET_直接') return;
+      var control = label.closest('.control-gaia');
+      if (!control || (control.querySelector && control.querySelector('#survey-root'))) return;
+      var row = control.closest('.row-gaia');
+      if (row && row.querySelector('#survey-root, #user-js-report_paper')) {
+        hideOffscreen(control);
+        return;
+      }
+      hideOffscreen(row || control);
+    });
+    hideFieldRow('NET_直接');
+  }
+
   function parkNativeAttachments() {
     var layout = document.querySelector('#record-gaia .layout-gaia');
     if (!layout) return;
@@ -2946,13 +3089,18 @@
     HIDE_CODES.forEach(function (code) {
       if (code === BODY_FIELD || code === PHOTO_BODY_FIELD) return;
       if (code === PHOTO_TABLE || code === PLAIN_FLOOR_FIELD || code === STATUS_FIELD || code === MARK_FIELD) return;
+      if (code === '電話番号') return;
       try { kintone.app.record.setFieldShown(code, false); } catch (e) {}
     });
+    try { kintone.app.record.setFieldShown('電話番号', true); } catch (e) {}
+    try { kintone.app.record.setFieldShown('現場住所', true); } catch (e) {}
     ['写真', '間取り図', PLAIN_FLOOR_FIELD, PHOTO_TABLE].forEach(function (code) {
       try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
     });
     parkNativeAttachments();
     try { kintone.app.record.setFieldShown(STATUS_FIELD, true); } catch (e) {}
+    try { kintone.app.record.setFieldShown('取引区分', true); } catch (e) {}
+    hideNetDirect();
     [BODY_FIELD, PHOTO_BODY_FIELD, MARK_FIELD].forEach(function (code) {
       try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
       hideFieldRow(code);
@@ -2979,28 +3127,298 @@
     return null;
   }
 
+  function normalizedLabel(el) {
+    return (el && el.textContent ? el.textContent : '').replace(/[\s*＊]/g, '');
+  }
+
+  function ownControl(node) {
+    if (!node) return null;
+    var control = node.classList && node.classList.contains('control-gaia') ? node : (node.closest ? node.closest('.control-gaia') : null);
+    if (!control || control.classList.contains('control-group-gaia')) return null;
+    if (control.querySelector && control.querySelector('#survey-root')) return null;
+    return control;
+  }
+
+  function fieldControl(code) {
+    var el = null;
+    try { el = kintone.app.record.getFieldElement(code); } catch (e) {}
+    var viaApi = ownControl(el);
+    if (viaApi) return viaApi;
+    var labels = document.querySelectorAll('#record-gaia .control-label-gaia');
+    var i, control;
+    for (i = 0; i < labels.length; i++) {
+      if (normalizedLabel(labels[i]) !== code) continue;
+      control = ownControl(labels[i]);
+      if (control) return control;
+    }
+    return null;
+  }
+
+  function groupControl(markers) {
+    var groups = document.querySelectorAll('#record-gaia .control-group-gaia');
+    var i, labels, text;
+    for (i = 0; i < groups.length; i++) {
+      labels = groups[i].querySelectorAll('.control-label-gaia');
+      text = Array.prototype.map.call(labels, normalizedLabel).join('');
+      if (markers.every(function (marker) { return text.indexOf(marker) !== -1; })) return groups[i];
+    }
+    return null;
+  }
+
+  function ensureGroupRow(group) {
+    var parent = group.parentNode;
+    if (parent && parent.classList && parent.classList.contains('survey-trade-row')) return parent;
+    if (parent && parent.classList && parent.classList.contains('row-gaia')) {
+      var controls = parent.querySelectorAll(':scope > .control-gaia, :scope > .control-group-gaia');
+      if (controls.length === 1 && (controls[0] === group || controls[0].contains(group))) {
+        parent.classList.add('survey-trade-row', 'survey-no-print');
+        return parent;
+      }
+    }
+    var row = document.createElement('div');
+    row.className = 'row-gaia clearFix-cybozu survey-trade-row survey-no-print';
+    row.appendChild(group);
+    return row;
+  }
+
+  function syncPaperField(code, value) {
+    document.querySelectorAll('#survey-root [data-field="' + code + '"]').forEach(function (el) {
+      if (el.value !== value) el.value = value;
+    });
+  }
+
+  function bindSiteDetailMirrors() {
+    var address = controlInput('現場住所');
+    if (address && address.getAttribute('data-site-mirror') !== '1') {
+      address.setAttribute('data-site-mirror', '1');
+      address.addEventListener('input', function () {
+        syncPaperField('顧客住所', address.value);
+      });
+    }
+    var phone = controlInput('電話番号');
+    if (phone && phone.getAttribute('data-site-mirror') !== '1') {
+      phone.setAttribute('data-site-mirror', '1');
+      phone.addEventListener('input', function () {
+        syncPaperField('電話番号', phone.value);
+      });
+    }
+  }
+
+  function placeSiteDetailsBelowName() {
+    var site = fieldControl('現場名');
+    if (!site) return;
+    var siteRow = site.closest('.row-gaia');
+    if (!siteRow || !siteRow.parentNode || siteRow.contains(document.getElementById('survey-root'))) return;
+    var anchor = siteRow;
+    ['現場住所', '電話番号'].forEach(function (code) {
+      var control = fieldControl(code);
+      if (!control || siteRow.contains(control)) return;
+      var row = control.closest('.row-gaia');
+      if (!row || row.contains(document.getElementById('survey-root'))) return;
+      var siblings = row.querySelectorAll(':scope > .control-gaia, :scope > .control-group-gaia');
+      if (siblings.length > 1) {
+        var split = document.createElement('div');
+        split.className = 'row-gaia clearFix-cybozu survey-site-row survey-no-print';
+        split.appendChild(control);
+        row = split;
+      }
+      row.classList.add('survey-site-row', 'survey-no-print');
+      anchor.parentNode.insertBefore(row, anchor.nextSibling);
+      anchor = row;
+    });
+    bindSiteDetailMirrors();
+    var paper = '';
+    var sources = [screenRecord];
+    try {
+      var app = kintone.app.record.get();
+      if (app && app.record) sources.push(app.record);
+    } catch (e) {}
+    sources.forEach(function (source) {
+      if (paper) return;
+      var text = source && source['顧客住所'] ? (source['顧客住所'].value || '') : '';
+      if (String(text).trim()) paper = text;
+    });
+    var address = controlInput('現場住所');
+    if (address) {
+      if (!String(address.value || '').trim() && paper) address.value = paper;
+      if (String(address.value || '').trim()) syncPaperField('顧客住所', address.value);
+      return;
+    }
+    var shown = fieldControl('現場住所');
+    var valueEl = shown && shown.querySelector('.control-value-gaia');
+    if (valueEl && !String(valueEl.textContent || '').trim() && paper) valueEl.textContent = paper;
+  }
+
+  function placeTradeGroupsAboveSite() {
+    var site = fieldControl('現場名');
+    if (!site) return;
+    var siteRow = site.closest('.row-gaia');
+    if (!siteRow || !siteRow.parentNode || siteRow.contains(document.getElementById('survey-root'))) return;
+    [
+      ['工務店名', '工務店担当者'],
+      ['連絡者氏名', '連絡者住所']
+    ].forEach(function (markers) {
+      var group = groupControl(markers);
+      if (!group || site.contains(group)) return;
+      group.classList.add('control-group-gaia-expanded');
+      group.classList.remove('control-group-gaia-collapsed');
+      var row = ensureGroupRow(group);
+      if (row === siteRow || row.contains(site)) return;
+      siteRow.parentNode.insertBefore(row, siteRow);
+    });
+  }
+
+  function controlInput(code) {
+    var control = fieldControl(code);
+    if (!control) return null;
+    return control.querySelector('input.input-text-cybozu, textarea, input');
+  }
+
+  function readControlValue(code) {
+    var input = controlInput(code);
+    if (input) return input.value;
+    var current = kintone.app.record.get();
+    return current && current.record ? fieldText(current.record, code) : '';
+  }
+
+  function syncSiteNameToPaper(value) {
+    document.querySelectorAll('#survey-root [data-field="顧客名"]').forEach(function (el) {
+      el.value = value;
+    });
+  }
+
+  function bindSiteNameMirror() {
+    var input = controlInput('現場名');
+    if (!input || input.getAttribute('data-site-mirror') === '1') return;
+    input.setAttribute('data-site-mirror', '1');
+    input.addEventListener('input', function () {
+      syncSiteNameToPaper(input.value);
+    });
+  }
+
+  function copyContactNameToSite() {
+    var current = kintone.app.record.get();
+    if (!current || !current.record) return;
+    if (currentTradeType(current.record) !== 'BtoC') return;
+    var record = current.record;
+    var name = readControlValue('連絡者氏名');
+    var address = readControlValue('連絡者住所');
+    var phone = readControlValue('連絡者電話番号');
+    if (record['現場名']) record['現場名'].value = name;
+    if (record['顧客名']) record['顧客名'].value = name;
+    if (record['現場住所']) record['現場住所'].value = address;
+    if (record['顧客住所']) record['顧客住所'].value = address;
+    if (record['電話番号']) record['電話番号'].value = phone;
+    kintone.app.record.set({ record: record });
+    setTimeout(function () {
+      placeTradeGroupsAboveSite();
+      placeCopyButton();
+      placeSiteDetailsBelowName();
+      bindSiteNameMirror();
+      bindSiteDetailMirrors();
+      var target = controlInput('現場名');
+      if (target) target.value = name;
+      syncSiteNameToPaper(name);
+      var addressInput = controlInput('現場住所');
+      if (addressInput) addressInput.value = address;
+      syncPaperField('顧客住所', address);
+      var phoneInput = controlInput('電話番号');
+      if (phoneInput) phoneInput.value = phone;
+      syncPaperField('電話番号', phone);
+    }, 0);
+  }
+
+  function placeCopyButton() {
+    bindSiteNameMirror();
+    var existing = document.getElementById('copy-btoc-button');
+    var holder = document.querySelector('#record-gaia .survey-copy-row');
+    var tradeType = currentTradeType(screenRecord || ((kintone.app.record.get() || {}).record));
+    if (!currentEditable || tradeType !== 'BtoC') {
+      if (existing) existing.style.display = 'none';
+      if (holder) holder.style.display = 'none';
+      return;
+    }
+    var site = fieldControl('現場名');
+    if (!site) return;
+    var siteRow = site.closest('.row-gaia');
+    if (!siteRow || !siteRow.parentNode) return;
+    if (!holder) {
+      holder = document.createElement('div');
+      holder.className = 'row-gaia clearFix-cybozu survey-copy-row survey-no-print';
+    }
+    holder.style.display = '';
+    var button = existing || document.createElement('button');
+    button.id = 'copy-btoc-button';
+    button.type = 'button';
+    button.className = 'js-auto-copy-btn';
+    button.textContent = '自動反映';
+    button.title = '連絡者の氏名・住所・電話番号を現場へ反映します';
+    button.style.display = '';
+    if (!button.getAttribute('data-bound')) {
+      button.setAttribute('data-bound', '1');
+      button.addEventListener('click', function (event) {
+        event.preventDefault();
+        copyContactNameToSite();
+      });
+    }
+    if (button.parentNode !== holder) holder.appendChild(button);
+    siteRow.parentNode.insertBefore(holder, siteRow);
+  }
+
+  function tradeLayoutRow(markers) {
+    var scopes = [document.querySelector('#record-gaia .layout-gaia'), document.getElementById('user-js-report_paper')];
+    var s, rows, i, labels, text, hit;
+    for (s = 0; s < scopes.length; s++) {
+      if (!scopes[s]) continue;
+      rows = Array.prototype.filter.call(scopes[s].children, function (el) {
+        return el.classList && el.classList.contains('row-gaia');
+      });
+      for (i = 0; i < rows.length; i++) {
+        if (rows[i].querySelector('#survey-root, .survey-status-slot')) continue;
+        labels = rows[i].querySelectorAll('.control-label-gaia, .group-label-gaia');
+        text = Array.prototype.map.call(labels, normalizedLabel).join('');
+        hit = markers.every(function (marker) { return text.indexOf(marker) !== -1; });
+        if (hit) return rows[i];
+      }
+    }
+    return null;
+  }
+
   function placeStatusAboveNav() {
-    if (!currentEditable) return;
     var root = document.getElementById('survey-root');
     if (!root) return;
-    var nav = root.querySelector('.survey-sheet-nav');
-    if (!nav) return;
-    var control = statusControl();
-    if (!control || control.contains(root)) return;
-    var slot = root.querySelector(':scope > .survey-status-slot');
+    var controls = [statusControl(), fieldControl('取引区分')].filter(Boolean);
+    if (!controls.length) return;
+    var slot = document.querySelector('#record-gaia .survey-status-slot');
     if (!slot) {
       slot = document.createElement('div');
       slot.className = 'survey-status-slot survey-no-print';
-      root.insertBefore(slot, nav);
     }
-    if (control.parentNode === slot) return;
-    var row = control.closest('.row-gaia');
-    slot.appendChild(control);
-    if (row && !row.contains(root) && !row.querySelector('.control-gaia')) hideOffscreen(row);
+    controls.forEach(function (control) {
+      if (!control || control === slot || (control.contains && control.contains(slot))) return;
+      if (control.querySelector && control.querySelector('#survey-root')) return;
+      var row = control.closest('.row-gaia');
+      slot.appendChild(control);
+      if (row && row !== slot && !row.contains(root) && !row.querySelector('.control-gaia, .control-group-gaia, #survey-root')) {
+        hideOffscreen(row);
+      }
+    });
+    var groupRow = tradeLayoutRow(['工務店名', '工務店担当者']);
+    if (groupRow && groupRow.parentNode && !slot.contains(groupRow) && !groupRow.contains(slot)) {
+      groupRow.parentNode.insertBefore(slot, groupRow);
+      return;
+    }
+    var nav = root.querySelector('.survey-sheet-nav');
+    if (nav) root.insertBefore(slot, nav);
   }
 
   function placeFieldsBelowPaper() {
     placeStatusAboveNav();
+    placeTradeGroupsAboveSite();
+    placeCopyButton();
+    placeSiteDetailsBelowName();
+    hideNetDirect();
+    if (screenRecord) updateTradeGroups(screenRecord);
     var layout = document.querySelector('#record-gaia .layout-gaia');
     var root = document.getElementById('survey-root');
     if (!layout || !root || !root.parentNode) return;
@@ -3010,17 +3428,43 @@
     });
     if (rows.length < 3) return;
     var statusRow = fieldShell(STATUS_FIELD);
+    var keepRows = ['取引区分', 'BtoB', 'BtoC', '工務店名', '連絡者氏名', '現場名', '現場住所', '電話番号'].map(fieldShell);
+    var tradeRows = [
+      tradeLayoutRow(['工務店名', '工務店担当者']),
+      tradeLayoutRow(['連絡者氏名', '連絡者住所']),
+      tradeLayoutRow(['現場名'])
+    ];
     var chunk = rows.slice(2, 18);
     var anchor = root;
     chunk.forEach(function (row) {
       if (!row || row.contains(root)) return;
       if (statusRow && (row === statusRow || statusRow.contains(row) || row.contains(statusRow))) return;
+      if (keepRows.some(function (shell) {
+        return shell && (row === shell || shell.contains(row) || row.contains(shell));
+      })) return;
+      if (tradeRows.some(function (tradeRow) {
+        return tradeRow && (row === tradeRow || tradeRow.contains(row) || row.contains(tradeRow));
+      })) return;
+      if (row.classList.contains('survey-copy-row') || row.classList.contains('survey-trade-row') || row.classList.contains('survey-status-slot') || row.classList.contains('survey-site-row')) return;
+      var rowLabels = row.querySelectorAll('.control-label-gaia, .control-label-text-gaia');
+      if (Array.prototype.some.call(rowLabels, function (label) {
+        var text = normalizedLabel(label);
+        return text === 'NET/直接' || text === 'NET_直接';
+      })) {
+        hideOffscreen(row);
+        return;
+      }
       anchor.parentNode.insertBefore(row, anchor.nextSibling);
       anchor = row;
     });
     root.setAttribute('data-rows-placed', '1');
     parkNativeAttachments();
     placeStatusAboveNav();
+    placeTradeGroupsAboveSite();
+    placeCopyButton();
+    placeSiteDetailsBelowName();
+    hideNetDirect();
+    if (screenRecord) updateTradeGroups(screenRecord);
     hideLabeledChrome();
   }
 
@@ -3165,10 +3609,58 @@
     });
   }
 
+  var TRADE_BTOB_FIELDS = ['BtoB', '工務店名', '工務店担当者', '工務店住所', '工務店電話番号_0', 'FAX'];
+  var TRADE_BTOC_FIELDS = ['BtoC', '連絡者氏名', '連絡者ふりがな', '連絡者住所', '連絡者電話番号'];
+
+  function currentTradeType(record) {
+    var type = fieldText(record, '取引区分');
+    if (type === 'BtoB' || type === 'BtoC') return type;
+    var radio = fieldControl('取引区分');
+    var checked = radio && radio.querySelector('input[type="radio"]:checked');
+    if (checked && String(checked.value).indexOf('BtoC') !== -1) return 'BtoC';
+    return 'BtoB';
+  }
+
+  function tradeShell(code) {
+    if (code === 'BtoB') return groupControl(['工務店名', '工務店担当者']) || tradeLayoutRow(['工務店名', '工務店担当者']);
+    if (code === 'BtoC') return groupControl(['連絡者氏名', '連絡者住所']) || tradeLayoutRow(['連絡者氏名', '連絡者住所']);
+    var el = null;
+    try { el = kintone.app.record.getFieldElement(code); } catch (e) { return null; }
+    if (!el) return null;
+    return el.closest('.control-group-gaia') || el.closest('.row-gaia') || el.closest('.control-gaia') || el;
+  }
+
+  function updateTradeGroups(record) {
+    var type = currentTradeType(record);
+    var showB = type === 'BtoB';
+    var showC = type === 'BtoC';
+    if (!currentEditable) {
+      if (!showB && type !== 'BtoC') {
+        showB = TRADE_BTOB_FIELDS.some(function (code) { return code !== 'BtoB' && fieldText(record, code); });
+      }
+      if (!showC && type !== 'BtoB') {
+        showC = TRADE_BTOC_FIELDS.some(function (code) { return code !== 'BtoC' && fieldText(record, code); });
+      }
+    }
+    function apply(codes, on) {
+      codes.forEach(function (code) {
+        try { kintone.app.record.setFieldShown(code, true); } catch (e) {}
+        var shell = code === 'BtoB' || code === 'BtoC' ? tradeShell(code) : null;
+        if (!shell) return;
+        shell.classList.toggle('survey-trade-hide', !on);
+        var row = shell.closest('.survey-trade-row');
+        if (row) row.classList.toggle('survey-trade-hide', !on);
+      });
+    }
+    apply(TRADE_BTOB_FIELDS, showB);
+    apply(TRADE_BTOC_FIELDS, showC);
+  }
+
   function render(editable) {
     if (floorPopupHome) setMarkEditing(false);
     currentEditable = editable;
     hideNative();
+    if (screenRecord) updateTradeGroups(screenRecord);
     var space = kintone.app.record.getSpaceElement(PAPER_SPACE);
     if (!space) return Promise.resolve();
     loosenSpace(space);
@@ -3198,6 +3690,8 @@
       setTimeout(hideLabeledChrome, 800);
       setTimeout(placeFieldsBelowPaper, 0);
       setTimeout(placeFieldsBelowPaper, 300);
+      setTimeout(function () { if (screenRecord) updateTradeGroups(screenRecord); }, 0);
+      setTimeout(function () { if (screenRecord) updateTradeGroups(screenRecord); }, 350);
       if (editable) {
         if (!watchSheetNav.bound) {
           watchSheetNav.bound = true;
@@ -4553,25 +5047,63 @@
     location.href = url;
   }
 
+  function isSurveyBtoB(record) {
+    return currentTradeType(record) !== 'BtoC';
+  }
+
+  function withHonorific(name, suffix) {
+    if (!name) return '';
+    if (name.slice(-suffix.length) === suffix) return name;
+    return name + suffix;
+  }
+
+  function estimateTitle(channel, builderName, personName) {
+    var site = withHonorific(personName, '様');
+    var head = channel === 'NET'
+      ? [withHonorific(builderName, '御中'), site].filter(Boolean).join('_')
+      : site;
+    if (!head) return '御見積書';
+    return head + '_御見積書';
+  }
+
+  function shownOrSaved(record, code) {
+    var input = controlInput(code);
+    if (input) return String(input.value || '').trim();
+    return fieldText(record, code).trim();
+  }
+
   function createEstimate(surveyId, contactId, record, customerId) {
-    var name = fieldText(record, '顧客名').trim();
-    var address = fieldText(record, '顧客住所').trim();
-    var phone = fieldText(record, '電話番号').trim();
+    var name = shownOrSaved(record, '顧客名');
+    var address = shownOrSaved(record, '顧客住所') || shownOrSaved(record, '現場住所');
+    var phone = shownOrSaved(record, '電話番号');
     var titleName = name || phone || address.split(/\r?\n/)[0];
+    var btob = isSurveyBtoB(record);
+    var channel = btob ? 'NET' : '直接';
+    var builder = btob ? shownOrSaved(record, '工務店名') : '';
+    var person = btob
+      ? shownOrSaved(record, '工務店担当者')
+      : (shownOrSaved(record, '連絡者氏名') || name || titleName);
+    var siteName = shownOrSaved(record, '現場名');
+    var customerName = btob ? siteName : person;
     var rec = {
-      見積り名: { value: titleName },
-      現場名: { value: name },
+      見積り名: { value: estimateTitle(channel, btob ? builder : '', customerName) },
+      現場名: { value: siteName },
       現場場所: { value: address },
-      顧客名_様: { value: name },
       顧客名: { value: name },
       顧客ID: { value: customerId },
       見積ステータス: { value: '見積中' },
       丸め区分_見積用: { value: '四捨五入' },
-      BtoB_BtoC: { value: '直接' },
+      BtoB_BtoC: { value: channel },
       現地調査レコード番号: { value: String(surveyId) }
     };
+    rec['顧客名_様'] = { value: person };
+    rec['様'] = { value: person ? '様' : '' };
+    if (btob && builder) {
+      rec['顧客名_御中'] = { value: builder };
+      rec['御中'] = { value: '御中' };
+    }
     if (contactId) rec[CONTACT_RECORD_FIELD] = { value: String(contactId) };
-    var area = fieldText(record, '面積').trim();
+    var area = measureText('面積', fieldText(record, '面積'), false).trim();
     if (area) rec['面積'] = { value: area };
     return apiRecord('POST', '/k/v1/record', { app: ESTIMATE_APP_ID, record: rec }).then(function (res) {
       return String(res.id);
@@ -4662,6 +5194,10 @@
       phraseDraft[BODY_FIELD] = '';
       createDefaultBody = '';
     }
+    if (event.record['現場住所'] && !String(event.record['現場住所'].value || '').trim()) {
+      var seededAddress = event.record['顧客住所'] && event.record['顧客住所'].value;
+      if (seededAddress) event.record['現場住所'].value = seededAddress;
+    }
     scrollRecordToTop();
     render(true);
     return event;
@@ -4673,6 +5209,39 @@
 
   kintone.events.on('app.record.edit.show', function (event) {
     return showEditor(event, false);
+  });
+
+  kintone.events.on([
+    'app.record.create.change.取引区分',
+    'app.record.edit.change.取引区分'
+  ], function (event) {
+    updateTradeGroups(event.record);
+    setTimeout(function () {
+      placeCopyButton();
+      placeSiteDetailsBelowName();
+      bindSiteNameMirror();
+    }, 0);
+    return event;
+  });
+
+  kintone.events.on([
+    'app.record.create.change.現場住所',
+    'app.record.edit.change.現場住所'
+  ], function (event) {
+    var address = fieldText(event.record, '現場住所');
+    if (event.record['顧客住所']) event.record['顧客住所'].value = address;
+    syncPaperField('顧客住所', address);
+    return event;
+  });
+
+  kintone.events.on([
+    'app.record.create.change.現場名',
+    'app.record.edit.change.現場名'
+  ], function (event) {
+    var name = fieldText(event.record, '現場名');
+    if (event.record['顧客名']) event.record['顧客名'].value = name;
+    syncSiteNameToPaper(name);
+    return event;
   });
 
   function textForSubmit(code) {
@@ -4726,7 +5295,64 @@
   }
 
   kintone.events.on(['app.record.create.submit', 'app.record.edit.submit'], function (event) {
+    if (event.record['取引区分']) {
+      var radio = fieldControl('取引区分');
+      var checked = radio && radio.querySelector('input[type="radio"]:checked');
+      var trade = '';
+      if (checked && String(checked.value).indexOf('BtoC') !== -1) trade = 'BtoC';
+      else if (checked && String(checked.value).indexOf('BtoB') !== -1) trade = 'BtoB';
+      else trade = fieldText(event.record, '取引区分') === 'BtoC' ? 'BtoC' : 'BtoB';
+      event.record['取引区分'].value = trade;
+    }
+    ['工務店名', '工務店担当者', '連絡者氏名', '現場名'].forEach(function (code) {
+      if (!event.record[code]) return;
+      var input = controlInput(code);
+      if (input) event.record[code].value = input.value;
+    });
+    var siteInput = controlInput('現場名');
+    if (siteInput && event.record['現場名']) event.record['現場名'].value = siteInput.value;
+    if (siteInput && event.record['顧客名']) {
+      event.record['顧客名'].value = siteInput.value;
+      syncSiteNameToPaper(siteInput.value);
+    }
+    var addressInput = controlInput('現場住所');
+    if (addressInput) {
+      var address = addressInput.value;
+      if (event.record['現場住所']) event.record['現場住所'].value = address;
+      if (event.record['顧客住所']) {
+        try { kintone.app.record.setFieldShown('顧客住所', true); } catch (e) {}
+        event.record['顧客住所'].value = address;
+        hideFieldRow('顧客住所');
+        syncPaperField('顧客住所', address);
+        [0, 80, 400].forEach(function (ms) {
+          setTimeout(function () { hideFieldRow('顧客住所'); }, ms);
+        });
+      }
+    }
+    var phoneInput = controlInput('電話番号');
+    if (phoneInput && event.record['電話番号']) {
+      event.record['電話番号'].value = phoneInput.value;
+      syncPaperField('電話番号', phoneInput.value);
+    }
     armEstimatePopup(event.record);
+    (function commitMeasureFields(record) {
+      var root = document.getElementById('survey-root');
+      ['面積', '床高'].forEach(function (code) {
+        if (!record[code]) return;
+        var el = root && root.querySelector('input[data-field="' + code + '"]');
+        var stored = measureText(code, record[code].value, false);
+        var live = el ? measureText(code, el.value, false) : stored;
+        var text = stored;
+        if (el && live !== stored) {
+          var untouchedDefault = code === '床高' && !stored && live === '40';
+          if (!untouchedDefault) text = live;
+        }
+        if (code === '床高' && text) text = '約　' + text;
+        record[code].value = text;
+        if (el && code === '床高') el.value = measureText(code, text, false) || '40';
+        else if (el && text) el.value = text;
+      });
+    })(event.record);
     var revealedChoices = [];
     function revealChoice(code) {
       try { kintone.app.record.setFieldShown(code, true); } catch (e) {}

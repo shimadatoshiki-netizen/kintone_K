@@ -5,51 +5,86 @@
     "js": [
       {
         "type": "FILE",
+        "name": "kuroshiro.min.js",
+        "file": {
+          "fileKey": "14827074-5a9e-4721-a360-ec5b8c94aad4"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuroshiro-analyzer-kuromoji.min.js",
+        "file": {
+          "fileKey": "4f99dabc-9779-4d3b-a921-156b11edf43d"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-a.js",
+        "file": {
+          "fileKey": "a5ed2b88-11bb-4759-8d99-ca735747ffe8"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "kuromoji-dict-b.js",
+        "file": {
+          "fileKey": "42813d55-27a6-4f4e-bd87-40d65b3466e3"
+        }
+      },
+      {
+        "type": "FILE",
         "name": "fontkit.umd.min.js",
         "file": {
-          "fileKey": "df90ec84-950f-4f35-808c-acde1fab13f2"
+          "fileKey": "26de3e51-3b30-4ce8-baf0-333ecca1bd75"
         }
       },
       {
         "type": "FILE",
         "name": "pdf-lib.min.js",
         "file": {
-          "fileKey": "dd8141ce-57c2-4ca0-9bd2-e82e7e1e024f"
+          "fileKey": "85541f57-f8c4-45ba-9c21-20150a38d43b"
         }
       },
       {
         "type": "FILE",
         "name": "survey-ios-font.js",
         "file": {
-          "fileKey": "ea90efe0-1e75-46d3-8fd5-f06efb01c2cb"
+          "fileKey": "fa0aac8a-70ac-4174-b698-f17f3a5d3187"
         }
       },
       {
         "type": "FILE",
         "name": "survey-ios-pdf.js",
         "file": {
-          "fileKey": "3c2a2263-a122-4f82-af3e-ce82f915a9cf"
+          "fileKey": "3cdf573d-95a6-4920-b2b8-931409151220"
         }
       },
       {
         "type": "FILE",
         "name": "html2canvas.min.js",
         "file": {
-          "fileKey": "71abb385-ef95-42b8-ba35-191d3e2c061e"
+          "fileKey": "88fc2469-1e6e-4f6d-99d8-a2bc0e09328e"
         }
       },
       {
         "type": "FILE",
         "name": "pc-main.js",
         "file": {
-          "fileKey": "90b9f76c-e851-40ed-a612-579b417f0224"
+          "fileKey": "46883727-9ce7-47d5-8f80-8b84825cb285"
+        }
+      },
+      {
+        "type": "FILE",
+        "name": "pc-furigana.js",
+        "file": {
+          "fileKey": "85d30eb5-9586-4a40-ab0a-c77dee30ee58"
         }
       },
       {
         "type": "FILE",
         "name": "pc-list-filter.js",
         "file": {
-          "fileKey": "ce86e28f-055b-41ba-93b4-f8fe0f37a3bf"
+          "fileKey": "05e4a6b1-2f29-4b80-80b5-6ced0facfb45"
         }
       }
     ],
@@ -58,7 +93,7 @@
         "type": "FILE",
         "name": "pc-main.css",
         "file": {
-          "fileKey": "e6291a41-72d8-4fe9-9de2-0f1857e919da"
+          "fileKey": "bc0e2bc3-e032-4633-a608-c3997d7fccd3"
         }
       }
     ]
