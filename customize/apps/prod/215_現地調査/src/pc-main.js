@@ -18,9 +18,9 @@
 
   var HIDE_CODES = [
     '調査日', '顧客名', '電話番号', '顧客住所',
-    '被害有無', '種類', '状況_被害程度',
+    '被害有無', '生息状況', '種類', '状況_被害程度',
     '面積', '床高', '築年数', '建物種別', '建物構造',
-    '消毒歴', '他社_年前', '井戸', '床下', '池',
+    '消毒歴', '他社_年前', '井戸', '床下', '床下種別', '池',
     '動物', '動物種類', '動物その他', 'はつり', 'はつり箇所', 'ねがらみ',
     '害虫', '害虫内容', '換気', 'カビ', '土壌の湿気', '水漏れ',
     '会社名', '担当者名', '調査担当',
@@ -80,6 +80,7 @@
   var floorMarkDrag = null;
   var floorMarkRange = false;
   var floorMarkShape = false;
+  var floorMarkStamp = '';
   var floorMarkEditing = false;
   var floorMarkHistory = [];
   var floorMarkBefore = null;
@@ -100,7 +101,7 @@
   }
 
   var choiceState = {};
-  var INITIAL_CHOICE_CODES = ['被害有無', '消毒歴', '井戸', '床下', '池', '動物', 'はつり', 'ねがらみ', '害虫', '換気', 'カビ', '土壌の湿気', '水漏れ'];
+  var INITIAL_CHOICE_CODES = ['被害有無', '生息状況', '消毒歴', '井戸', '池', '動物', 'はつり', 'ねがらみ', '害虫', '換気', 'カビ', '土壌の湿気', '水漏れ'];
 
   function beginChoiceState(record, isCreate) {
     choiceState = { 種類: [], 動物種類: [] };
@@ -115,12 +116,54 @@
     if (!isCreate && record && record['種類'] && Array.isArray(record['種類'].value)) {
       choiceState['種類'] = record['種類'].value.slice();
     }
+    var floorPicked = [];
+    if (!isCreate && record && record['床下種別'] && Array.isArray(record['床下種別'].value) && record['床下種別'].value.length) {
+      floorPicked = record['床下種別'].value.slice();
+    } else if (!isCreate && record && record['床下'] && record['床下'].value) {
+      floorPicked = [record['床下'].value];
+    }
+    choiceState['床下'] = floorPicked;
     if (!isCreate && record && record['動物種類'] && Array.isArray(record['動物種類'].value)) {
       choiceState['動物種類'] = record['動物種類'].value.slice();
     }
   }
 
+  function creatorStaffName(record) {
+    var current = record && record['担当者名'] && record['担当者名'].value;
+    if (current && String(current).trim()) return String(current).trim();
+    var creator = record && record['作成者'] && record['作成者'].value;
+    if (creator && creator.name) return String(creator.name);
+    try {
+      var login = kintone.getLoginUser();
+      if (login && login.name) return String(login.name);
+    } catch (e) {}
+    return '';
+  }
+
+  function fillCreatorStaff(record) {
+    if (!record || !record['担当者名']) return;
+    if (String(record['担当者名'].value || '').trim()) return;
+    var name = creatorStaffName(record);
+    if (name) record['担当者名'].value = name;
+  }
+
   function val(code) {
+    if (code === '担当者名') {
+      var liveField = rec()['担当者名'];
+      var liveText = liveField && liveField.value != null ? String(liveField.value) : '';
+      if (liveText.trim()) return liveText;
+      var shown = screenRecord && screenRecord['担当者名'] && screenRecord['担当者名'].value;
+      if (shown && String(shown).trim()) return String(shown);
+      return liveText;
+    }
+    if (code === '床下') {
+      if (currentEditable && Array.isArray(choiceState['床下'])) return choiceState['床下'].slice();
+      var stored = rec();
+      var many = stored['床下種別'] && Array.isArray(stored['床下種別'].value) ? stored['床下種別'].value : [];
+      if (many.length) return many.slice();
+      var one = stored['床下'] && stored['床下'].value;
+      return one ? [one] : [];
+    }
     if (currentEditable && Object.prototype.hasOwnProperty.call(choiceState, code)) {
       var chosen = choiceState[code];
       return chosen == null ? '' : chosen;
@@ -433,6 +476,7 @@
   function detailChoiceClass(editable, value) {
     if (editable) return '';
     if (value === '未') return ' is-detail-hidden';
+    if (Array.isArray(value) && value.length === 1 && value[0] === '未') return ' is-detail-hidden';
     return '';
   }
 
@@ -514,7 +558,7 @@
             (editable
               ? '<button type="button" class="floor-mark-pencil survey-no-print" aria-label="記号を編集" aria-pressed="false" title="矢印と番号を編集"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"></path></svg></button>' +
                 '<button type="button" id="paper-floor-replace" class="survey-no-print" title="間取図を差し替え">差し替え</button>' +
-                '<div class="floor-mark-tools survey-no-print"><button type="button" class="floor-mark-help" aria-label="操作説明" aria-expanded="false" title="操作説明">?</button><div class="floor-mark-help-panel" hidden><p>タップで番号、ドラッグで矢印を追加します。</p><p>斜線のボタンを押してドラッグすると、被害箇所の四角形を追加します。選んだあと、上の丸で回転、角で大きさを変えられます。</p><p>大きさは番号と矢印のサイズです。範囲選択はドラッグで複数選べます。戻るで取り消し、削除で消せます。</p></div><span class="floor-mark-actions"><button type="button" class="floor-mark-shape" aria-label="斜線の四角形" aria-pressed="false" title="斜線の四角形を追加"></button><label class="floor-mark-size">大きさ<select class="floor-mark-size-select"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><button type="button" class="floor-mark-range">範囲選択</button><button type="button" class="floor-mark-undo" disabled>戻る</button><button type="button" class="floor-mark-delete" hidden>削除</button></span></div>'
+                '<div class="floor-mark-tools survey-no-print"><button type="button" class="floor-mark-help" aria-label="操作説明" aria-expanded="false" title="操作説明">?</button><div class="floor-mark-help-panel" hidden><p>タップで番号、ドラッグで矢印を追加します。</p><p>斜線のボタンを押してドラッグすると、被害箇所の四角形を追加します。選んだあと、上の丸で回転、角で大きさを変えられます。</p><p>スタンプを選んで図をタップすると配置します。ドラッグで移動、上の丸で回転、角で拡大・縮小できます。同じスタンプをもう一度選ぶと解除します。</p><p>大きさは番号と矢印のサイズです。範囲選択はドラッグで複数選べます。戻るで取り消し、削除で消せます。</p></div><span class="floor-mark-actions"><span class="floor-mark-stamp-wrap"><button type="button" class="floor-mark-stamp" aria-label="スタンプ" aria-pressed="false" aria-expanded="false" title="スタンプを配置"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 2h10v4H7zm-2 6h14v3H5zm3 5h8v7H8z"/></svg></button><div class="floor-mark-stamp-panel" hidden></div></span><button type="button" class="floor-mark-shape" aria-label="斜線の四角形" aria-pressed="false" title="斜線の四角形を追加"></button><label class="floor-mark-size">大きさ<select class="floor-mark-size-select"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><button type="button" class="floor-mark-range">範囲選択</button><button type="button" class="floor-mark-undo" disabled>戻る</button><button type="button" class="floor-mark-delete" hidden>削除</button></span></div>'
               : '') +
             (editable
               ? '<label class="floor-marked-hit survey-no-print"><input type="file" accept="image/*" data-floor-role="plain"></label>'
@@ -525,6 +569,9 @@
               '<h3>白蟻被害</h3>' +
               '<div class="survey-paper-row"><span class="k">被害</span><span class="survey-paper-choices">' +
                 choiceHtml('被害有無', ['有', '無'], val('被害有無')) +
+              '</span></div>' +
+              '<div class="survey-paper-row"><span class="k is-long">生息状況</span><span class="survey-paper-choices">' +
+                choiceHtml('生息状況', ['現在生息', '過去の被害'], val('生息状況')) +
               '</span></div>' +
               '<div class="survey-paper-row"><span class="k">種類</span><span class="survey-paper-choices">' +
                 checkHtml('種類', kindOpts, val('種類')) +
@@ -564,7 +611,7 @@
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('井戸')) + '"><span class="k">井戸</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('井戸', ['有', '無', '未'], val('井戸')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('床下')) + '"><span class="k">床下</span>' +
-              '<span class="survey-paper-choices">' + choiceHtml('床下', ['コンクリート', '土', '未'], val('床下')) + '</span></div>' +
+              '<span class="survey-paper-choices">' + checkHtml('床下', ['コンクリート', '土', '未'], val('床下')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('池')) + '"><span class="k">池</span>' +
               '<span class="survey-paper-choices">' + choiceHtml('池', ['有', '無', '未'], val('池')) + '</span></div>' +
             '<div class="survey-paper-item' + detailChoiceClass(editable, val('動物')) + '"><span class="k">動物</span>' +
@@ -894,8 +941,8 @@
       el.classList.remove('is-required-missing');
     });
     (codes || []).forEach(function (code) {
-      if (code === '動物種類') {
-        root.querySelectorAll('input[data-check="動物種類"]').forEach(function (el) {
+      if (code === '動物種類' || code === '床下') {
+        root.querySelectorAll('input[data-check="' + code + '"]').forEach(function (el) {
           if (el.parentElement) el.parentElement.classList.add('is-required-missing');
         });
         return;
@@ -963,14 +1010,25 @@
           return;
         }
         var name = el.getAttribute('data-check');
+        if (name === '床下') {
+          if (el.value === '未' && el.checked) {
+            scope.querySelectorAll('input[data-check="床下"]').forEach(function (box) {
+              if (box !== el) box.checked = false;
+            });
+          } else if (el.checked) {
+            scope.querySelectorAll('input[data-check="床下"][value="未"]').forEach(function (box) {
+              box.checked = false;
+            });
+          }
+        }
         var selected = [];
         scope.querySelectorAll('input[data-check="' + name + '"]:checked').forEach(function (c) {
           selected.push(c.value);
         });
         rememberChoice(name, selected);
         if (name === '動物種類') syncAnimalOther(scope, true);
-        if (name === '動物種類' && selected.length) {
-          scope.querySelectorAll('input[data-check="動物種類"]').forEach(function (box) {
+        if ((name === '動物種類' || name === '床下') && selected.length) {
+          scope.querySelectorAll('input[data-check="' + name + '"]').forEach(function (box) {
             if (box.parentElement) box.parentElement.classList.remove('is-required-missing');
           });
         }
@@ -1392,6 +1450,7 @@
       floorMarkDraft = null;
       floorMarkRange = false;
       floorMarkShape = false;
+      floorMarkStamp = '';
       if (!keepPopup) {
         floorMarkEditing = false;
         closeFloorPopup();
@@ -1567,20 +1626,23 @@
       if (mark.kind === 'arrow' && isFinite(mark.x1) && isFinite(mark.y1) && isFinite(mark.x2) && isFinite(mark.y2)) {
         return { id: String(mark.id), kind: 'arrow', x1: clamp01(mark.x1), y1: clamp01(mark.y1), x2: clamp01(mark.x2), y2: clamp01(mark.y2) };
       }
-      if (mark.kind === 'area' && isFinite(mark.cx) && isFinite(mark.cy) && isFinite(mark.hw) && isFinite(mark.hh)) {
+      if ((mark.kind === 'area' || mark.kind === 'stamp') && isFinite(mark.cx) && isFinite(mark.cy) && isFinite(mark.hw) && isFinite(mark.hh)) {
         var hw = Math.abs(Number(mark.hw));
         var hh = Math.abs(Number(mark.hh));
         if (hw > 1) hw = 1;
         if (hh > 1) hh = 1;
-        return {
+        if (mark.kind === 'stamp' && !floorStampSpec(mark.stamp)) return null;
+        var stored = {
           id: String(mark.id),
-          kind: 'area',
+          kind: mark.kind === 'stamp' ? 'stamp' : 'area',
           cx: clamp01(mark.cx),
           cy: clamp01(mark.cy),
           hw: hw,
           hh: hh,
           rot: Number(mark.rot) || 0
         };
+        if (stored.kind === 'stamp') stored.stamp = String(mark.stamp);
+        return stored;
       }
       return null;
     }).filter(Boolean);
@@ -1730,7 +1792,7 @@
       mark.y = clamp01(origin.y + dy);
       return;
     }
-    if (mark.kind === 'area') {
+    if (mark.kind === 'area' || mark.kind === 'stamp') {
       mark.cx = clamp01(origin.cx + dx);
       mark.cy = clamp01(origin.cy + dy);
       return;
@@ -1763,7 +1825,7 @@
     var bottom = Math.max(y1, y2);
     return floorMarks.filter(function (mark) {
       if (mark.kind === 'number') return pointInRect(mark.x, mark.y, left, top, right, bottom);
-      if (mark.kind === 'area') {
+      if (mark.kind === 'area' || mark.kind === 'stamp') {
         if (pointInRect(mark.cx, mark.cy, left, top, right, bottom)) return true;
         var layer = floorMarkBox() && floorMarkBox().querySelector('.floor-mark-layer');
         var width = layer ? layer.clientWidth : 1;
@@ -1891,6 +1953,241 @@
     svg.appendChild(group);
   }
 
+  function floorStampSpec(id) {
+    var list = window.surveyFloorStamps || [];
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function svgStampPainter(root) {
+    var stack = [{ node: root, transform: '' }];
+    function cur() { return stack[stack.length - 1]; }
+    function applyTransform() {
+      if (cur().transform) cur().node.setAttribute('transform', cur().transform);
+      else cur().node.removeAttribute('transform');
+    }
+    return {
+      save: function () {
+        var node = svgNode('g', {});
+        cur().node.appendChild(node);
+        stack.push({ node: node, transform: '' });
+      },
+      restore: function () {
+        if (stack.length > 1) stack.pop();
+      },
+      translate: function (x, y) {
+        cur().transform += ' translate(' + x + ' ' + y + ')';
+        applyTransform();
+      },
+      rotate: function (deg) {
+        cur().transform += ' rotate(' + deg + ')';
+        applyTransform();
+      },
+      clipRect: function (x, y, w, h) {
+        var id = 'sc' + Math.random().toString(36).slice(2, 9);
+        var clip = svgNode('clipPath', { id: id });
+        clip.appendChild(svgNode('rect', { x: x, y: y, width: w, height: h }));
+        var parent = cur().node.parentNode || cur().node;
+        parent.appendChild(clip);
+        cur().node.setAttribute('clip-path', 'url(#' + id + ')');
+      },
+      fillRoundRect: function (x, y, w, h, rx, fill) {
+        cur().node.appendChild(svgNode('rect', { x: x, y: y, width: w, height: h, rx: rx || 0, ry: rx || 0, fill: fill }));
+      },
+      strokeRoundRect: function (x, y, w, h, rx, color, sw) {
+        cur().node.appendChild(svgNode('rect', {
+          x: x, y: y, width: w, height: h, rx: rx || 0, ry: rx || 0,
+          fill: 'none', stroke: color, 'stroke-width': sw
+        }));
+      },
+      fillCircle: function (cx, cy, r, fill) {
+        cur().node.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r, fill: fill }));
+      },
+      strokeCircle: function (cx, cy, r, color, sw) {
+        cur().node.appendChild(svgNode('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: color, 'stroke-width': sw }));
+      },
+      fillEllipse: function (cx, cy, rx, ry, fill) {
+        cur().node.appendChild(svgNode('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, fill: fill }));
+      },
+      line: function (x1, y1, x2, y2, color, sw) {
+        cur().node.appendChild(svgNode('line', {
+          x1: x1, y1: y1, x2: x2, y2: y2,
+          stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round'
+        }));
+      },
+      fillPoly: function (pts, fill) {
+        cur().node.appendChild(svgNode('polygon', {
+          points: pts.map(function (pt) { return pt[0] + ',' + pt[1]; }).join(' '),
+          fill: fill
+        }));
+      },
+      caption: function (text, x, y, size, fill, halo) {
+        var attrs = {
+          x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+          'font-size': size, 'font-weight': '700', 'font-family': '"Yu Gothic", Meiryo, sans-serif',
+          text: text
+        };
+        if (halo !== false) {
+          cur().node.appendChild(svgNode('text', {
+            x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+            'font-size': size, 'font-weight': '700', 'font-family': '"Yu Gothic", Meiryo, sans-serif',
+            fill: '#fff', stroke: '#fff', 'stroke-width': size * 0.28, 'stroke-linejoin': 'round',
+            text: text
+          }));
+        }
+        attrs.fill = fill;
+        cur().node.appendChild(svgNode('text', attrs));
+      }
+    };
+  }
+
+  function canvasStampPainter(ctx) {
+    return {
+      save: function () { ctx.save(); },
+      restore: function () { ctx.restore(); },
+      translate: function (x, y) { ctx.translate(x, y); },
+      rotate: function (deg) { ctx.rotate(deg * Math.PI / 180); },
+      clipRect: function (x, y, w, h) {
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+      },
+      fillRoundRect: function (x, y, w, h, rx, fill) {
+        traceRoundRect(ctx, x, y, w, h, rx || 0);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      },
+      strokeRoundRect: function (x, y, w, h, rx, color, sw) {
+        traceRoundRect(ctx, x, y, w, h, rx || 0);
+        ctx.lineWidth = sw;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      },
+      fillCircle: function (cx, cy, r, fill) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      },
+      strokeCircle: function (cx, cy, r, color, sw) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.lineWidth = sw;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      },
+      fillEllipse: function (cx, cy, rx, ry, fill) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
+        ctx.fillStyle = fill;
+        ctx.fill();
+      },
+      line: function (x1, y1, x2, y2, color, sw) {
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineWidth = sw;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      },
+      fillPoly: function (pts, fill) {
+        if (!pts || !pts.length) return;
+        ctx.beginPath();
+        pts.forEach(function (pt, index) {
+          if (index === 0) ctx.moveTo(pt[0], pt[1]);
+          else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      },
+      caption: function (text, x, y, size, fill, halo) {
+        ctx.save();
+        ctx.font = '700 ' + size + 'px "Yu Gothic", Meiryo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        if (halo !== false) {
+          ctx.lineWidth = size * 0.22;
+          ctx.strokeStyle = '#fff';
+          ctx.strokeText(text, x, y);
+        }
+        ctx.fillStyle = fill;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+    };
+  }
+
+  function appendStampHandles(group, hw, hh, color, metrics) {
+    var knob = Math.max(6 * (metrics.scale || 1), metrics.radius * 0.45);
+    var stem = 18 * (metrics.scale || 1);
+    var dash = (4 * (metrics.scale || 1)) + ' ' + (3 * (metrics.scale || 1));
+    group.appendChild(svgNode('rect', {
+      x: -hw, y: -hh, width: hw * 2, height: hh * 2,
+      fill: 'none', stroke: color, 'stroke-width': String(1.25 * (metrics.scale || 1)),
+      'stroke-dasharray': dash
+    }));
+    group.appendChild(svgNode('line', {
+      x1: 0, y1: -hh, x2: 0, y2: -(hh + stem - 2 * (metrics.scale || 1)),
+      stroke: color, 'stroke-width': String(1.5 * (metrics.scale || 1))
+    }));
+    group.appendChild(svgNode('circle', {
+      cx: 0, cy: -(hh + stem), r: knob,
+      fill: '#fff', stroke: color, 'stroke-width': '2'
+    }));
+    [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].forEach(function (corner) {
+      group.appendChild(svgNode('rect', {
+        x: corner[0] - knob * 0.7, y: corner[1] - knob * 0.7,
+        width: knob * 1.4, height: knob * 1.4,
+        fill: '#fff', stroke: color, 'stroke-width': '2'
+      }));
+    });
+  }
+
+  function appendStampMark(svg, mark, width, height, metrics, handles) {
+    var spec = floorStampSpec(mark.stamp);
+    if (!spec || typeof surveyPaintFloorStamp !== 'function') return;
+    var hw = Math.abs(mark.hw) * width;
+    var hh = Math.abs(mark.hh) * height;
+    if (hw < 1 || hh < 1) return;
+    var cx = mark.cx * width;
+    var cy = mark.cy * height;
+    var deg = ((mark.rot || 0) * 180) / Math.PI;
+    var group = svgNode('g', { transform: 'translate(' + cx + ' ' + cy + ') rotate(' + deg + ')' });
+    var scaled = svgNode('g', { transform: 'scale(' + ((hw * 2) / spec.w) + ' ' + ((hh * 2) / spec.h) + ')' });
+    surveyPaintFloorStamp(svgStampPainter(scaled), spec.id, spec.w, spec.h);
+    group.appendChild(scaled);
+    if (handles) appendStampHandles(group, hw, hh, '#c0392b', metrics);
+    svg.appendChild(group);
+  }
+
+  function makeStamp(id, cx, cy, layer) {
+    var spec = floorStampSpec(id);
+    if (!spec) return null;
+    var rect = layer.getBoundingClientRect();
+    var pw = Math.max(88, rect.width * 0.22);
+    var ph = pw * spec.h / spec.w;
+    if (ph > rect.height * 0.55) {
+      ph = Math.max(36, rect.height * 0.55);
+      pw = ph * spec.w / spec.h;
+    }
+    return {
+      id: markId(),
+      kind: 'stamp',
+      stamp: spec.id,
+      cx: clamp01(cx),
+      cy: clamp01(cy),
+      hw: Math.min(0.95, (pw / 2) / Math.max(1, rect.width)),
+      hh: Math.min(0.95, (ph / 2) / Math.max(1, rect.height)),
+      rot: 0
+    };
+  }
+
   function pointInArea(point, mark, layer) {
     var rect = layer.getBoundingClientRect();
     var local = areaWorldToLocal(mark, point.x * rect.width, point.y * rect.height, rect.width, rect.height);
@@ -1943,6 +2240,14 @@
       shapeBtn.classList.toggle('is-on', floorMarkShape);
       shapeBtn.setAttribute('aria-pressed', floorMarkShape ? 'true' : 'false');
     }
+    var stampBtn = box.querySelector('.floor-mark-stamp');
+    if (stampBtn) {
+      stampBtn.classList.toggle('is-on', !!floorMarkStamp);
+      stampBtn.setAttribute('aria-pressed', floorMarkStamp ? 'true' : 'false');
+    }
+    box.querySelectorAll('.floor-mark-stamp-choice').forEach(function (choice) {
+      choice.classList.toggle('is-on', choice.getAttribute('data-stamp') === floorMarkStamp);
+    });
     var layer = box.querySelector('.floor-mark-layer');
     var lw = layer ? layer.clientWidth : 0;
     var lh = layer ? layer.clientHeight : 0;
@@ -1989,6 +2294,8 @@
         }
       } else if (mark.kind === 'area') {
         appendAreaMark(svg, mark, lw, lh, color, metrics, on && mark.id === singleId);
+      } else if (mark.kind === 'stamp') {
+        appendStampMark(svg, mark, lw, lh, metrics, on && mark.id === singleId);
       }
     });
     if (floorMarkDraft && floorMarkDraft.kind === 'range') {
@@ -2051,7 +2358,7 @@
     if (selectedMarkIds.length === 1) {
       for (i = 0; i < floorMarks.length; i++) {
         mark = floorMarks[i];
-        if (mark.kind !== 'area' || mark.id !== selectedMarkIds[0]) continue;
+        if ((mark.kind !== 'area' && mark.kind !== 'stamp') || mark.id !== selectedMarkIds[0]) continue;
         var knob = Math.max(6 * pad, metrics.radius * 0.45) + 6 * pad;
         var spin = areaLocalToWorld(mark, 0, -(Math.abs(mark.hh) * rect.height + 18 * pad), rect.width, rect.height);
         if (pointDistance(point.x, point.y, spin.x / rect.width, spin.y / rect.height, layer) <= knob) {
@@ -2075,7 +2382,7 @@
     }
     for (i = floorMarks.length - 1; i >= 0; i--) {
       mark = floorMarks[i];
-      if (mark.kind === 'area' && pointInArea(point, mark, layer)) return { mark: mark, part: 'body' };
+      if ((mark.kind === 'area' || mark.kind === 'stamp') && pointInArea(point, mark, layer)) return { mark: mark, part: 'body' };
       if (mark.kind === 'number' && pointDistance(point.x, point.y, mark.x, mark.y, layer) <= numberGrab) return { mark: mark, part: 'body' };
       if (mark.kind === 'arrow' && segmentDistance(point.x, point.y, mark.x1, mark.y1, mark.x2, mark.y2, layer) <= lineGrab) return { mark: mark, part: 'body' };
     }
@@ -2091,9 +2398,36 @@
     var help = box && box.querySelector('.floor-mark-help');
     var panel = box && box.querySelector('.floor-mark-help-panel');
     if (!help || !panel) return;
+    if (open) setStampPanel(false);
     panel.hidden = !open;
     help.classList.toggle('is-on', !!open);
     help.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function setStampPanel(open) {
+    var box = floorMarkBox();
+    var btn = box && box.querySelector('.floor-mark-stamp');
+    var panel = box && box.querySelector('.floor-mark-stamp-panel');
+    if (!btn || !panel) return;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function fillStampPanel(panel) {
+    if (!panel || panel.childElementCount || typeof surveyPaintFloorStamp !== 'function') return;
+    (window.surveyFloorStamps || []).forEach(function (spec) {
+      var choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'floor-mark-stamp-choice';
+      choice.title = spec.label;
+      choice.setAttribute('data-stamp', spec.id);
+      var svg = svgNode('svg', {
+        viewBox: (-spec.w / 2) + ' ' + (-spec.h / 2) + ' ' + spec.w + ' ' + spec.h
+      });
+      surveyPaintFloorStamp(svgStampPainter(svg), spec.id, spec.w, spec.h);
+      choice.appendChild(svg);
+      panel.appendChild(choice);
+    });
   }
 
   var floorPopupHome = null;
@@ -2149,6 +2483,8 @@
     if (!floorMarkEditing) {
       floorMarkRange = false;
       floorMarkShape = false;
+      floorMarkStamp = '';
+      setStampPanel(false);
       selectedMarkIds = [];
       floorMarkDraft = null;
       floorMarkDrag = null;
@@ -2194,7 +2530,11 @@
             event.preventDefault();
             event.stopPropagation();
             floorMarkRange = !floorMarkRange;
-            if (floorMarkRange) floorMarkShape = false;
+            if (floorMarkRange) {
+              floorMarkShape = false;
+              floorMarkStamp = '';
+              setStampPanel(false);
+            }
             paintFloorMarks();
           });
         }
@@ -2223,8 +2563,56 @@
             event.preventDefault();
             event.stopPropagation();
             floorMarkShape = !floorMarkShape;
-            if (floorMarkShape) floorMarkRange = false;
+            if (floorMarkShape) {
+              floorMarkRange = false;
+              floorMarkStamp = '';
+              setStampPanel(false);
+            }
             paintFloorMarks();
+          });
+        }
+        var stampBtn = box.querySelector('.floor-mark-stamp');
+        var stampPanel = box.querySelector('.floor-mark-stamp-panel');
+        if (stampBtn && stampPanel) {
+          fillStampPanel(stampPanel);
+          stampBtn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            setFloorHelp(false);
+            fillStampPanel(stampPanel);
+            setStampPanel(stampPanel.hidden);
+          });
+          stampPanel.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var node = event.target;
+            var choice = null;
+            while (node && node !== stampPanel) {
+              if (node.getAttribute && node.getAttribute('data-stamp')) {
+                choice = node;
+                break;
+              }
+              node = node.parentNode;
+            }
+            if (!choice) return;
+            var id = choice.getAttribute('data-stamp');
+            floorMarkStamp = floorMarkStamp === id ? '' : id;
+            if (floorMarkStamp) {
+              floorMarkShape = false;
+              floorMarkRange = false;
+            }
+            setStampPanel(false);
+            paintFloorMarks();
+          });
+        }
+        if (!window.__floorStampPanel) {
+          window.__floorStampPanel = true;
+          document.addEventListener('click', function (event) {
+            var wrap = document.querySelector('#paper-floorplan .floor-mark-stamp-wrap');
+            var panel = document.querySelector('#paper-floorplan .floor-mark-stamp-panel');
+            if (!wrap || !panel || panel.hidden) return;
+            if (wrap.contains(event.target)) return;
+            setStampPanel(false);
           });
         }
         var pencilBtn = box.querySelector('.floor-mark-pencil');
@@ -2289,6 +2677,9 @@
           } else if (floorMarkRange) {
             floorMarkDrag = { part: 'range', sx: point.x, sy: point.y };
             floorMarkDraft = { kind: 'range', x1: point.x, y1: point.y, x2: point.x, y2: point.y };
+          } else if (floorMarkStamp) {
+            selectedMarkIds = [];
+            floorMarkDrag = { part: 'stamp', sx: point.x, sy: point.y, stamp: floorMarkStamp };
           } else {
             selectedMarkIds = [];
             floorMarkDrag = { part: 'create', sx: point.x, sy: point.y };
@@ -2300,6 +2691,7 @@
         });
         layer.addEventListener('pointermove', function (event) {
           if (!floorMarkDrag) return;
+          if (floorMarkDrag.part === 'stamp') return;
           var point = markPoint(event, layer);
           if (floorMarkDrag.part === 'create' || floorMarkDrag.part === 'range') {
             floorMarkDraft = {
@@ -2344,7 +2736,13 @@
         function finishMark(event) {
           if (!floorMarkDrag) return;
           var point = markPoint(event, layer);
-          if (floorMarkDrag.part === 'create') {
+          if (floorMarkDrag.part === 'stamp') {
+            var stamped = makeStamp(floorMarkDrag.stamp, floorMarkDrag.sx, floorMarkDrag.sy, layer);
+            if (stamped) {
+              floorMarks.push(stamped);
+              selectedMarkIds = [stamped.id];
+            }
+          } else if (floorMarkDrag.part === 'create') {
             var moved = pointDistance(floorMarkDrag.sx, floorMarkDrag.sy, point.x, point.y, layer);
             var made = null;
             if (floorMarkShape) {
@@ -2907,6 +3305,20 @@
     ctx.restore();
   }
 
+  function drawStampOnCanvas(ctx, mark, w, h) {
+    var spec = floorStampSpec(mark.stamp);
+    if (!spec || typeof surveyPaintFloorStamp !== 'function') return;
+    var hw = Math.abs(mark.hw) * w;
+    var hh = Math.abs(mark.hh) * h;
+    if (hw < 1 || hh < 1) return;
+    ctx.save();
+    ctx.translate(mark.cx * w, mark.cy * h);
+    ctx.rotate(mark.rot || 0);
+    ctx.scale((hw * 2) / spec.w, (hh * 2) / spec.h);
+    surveyPaintFloorStamp(canvasStampPainter(ctx), spec.id, spec.w, spec.h);
+    ctx.restore();
+  }
+
   function drawMarksOnCanvas(ctx, w, h) {
     var unit = markImageScale(w, h);
     var metrics = markMetrics();
@@ -2939,6 +3351,10 @@
       }
       if (mark.kind === 'area') {
         drawAreaOnCanvas(ctx, mark, w, h, unit, metrics);
+        return;
+      }
+      if (mark.kind === 'stamp') {
+        drawStampOnCanvas(ctx, mark, w, h);
         return;
       }
       if (mark.kind !== 'arrow') return;
@@ -4111,6 +4527,8 @@
       丸め区分_見積用: { value: '四捨五入' },
       BtoB_BtoC: { value: '直接' }
     };
+    var area = fieldText(record, '面積').trim();
+    if (area) rec['面積'] = { value: area };
     return apiRecord('POST', '/k/v1/record', { app: ESTIMATE_APP_ID, record: rec }).then(function (res) {
       return String(res.id);
     });
@@ -4175,12 +4593,14 @@
       floorMarkHistory = [];
       floorMarkRange = false;
       floorMarkShape = false;
+      floorMarkStamp = '';
       floorMarkEditing = false;
       closeFloorPopup();
       shownRecordKey = key;
     } else if (settingRecord) {
       shownRecordKey = key;
     }
+    fillCreatorStaff(event.record);
     screenRecord = event.record;
     floorRecordKey = key;
     rememberSavedFloor(event.record);
@@ -4273,6 +4693,19 @@
         setTimeout(concealRevealedChoices, ms);
       });
     }
+    if (event.record['担当者名']) {
+      var staffInputs = document.querySelectorAll('#survey-root input[data-field="担当者名"]');
+      var staffText = event.record['担当者名'].value || '';
+      if (staffInputs.length) {
+        staffText = staffInputs[0].value;
+        staffInputs.forEach(function (el) {
+          if (el === document.activeElement) staffText = el.value;
+        });
+      }
+      if (!String(staffText || '').trim()) staffText = creatorStaffName(event.record);
+      revealChoice('担当者名');
+      event.record['担当者名'].value = staffText || '';
+    }
     [BODY_FIELD, PHOTO_BODY_FIELD, STAFF_FIELD].forEach(function (code) {
       if (!event.record[code]) return;
       var text = null;
@@ -4320,7 +4753,6 @@
         ['被害有無', '被害'],
         ['消毒歴', '消毒歴'],
         ['井戸', '井戸'],
-        ['床下', '床下'],
         ['池', '池'],
         ['動物', '動物'],
         ['はつり', 'はつり'],
@@ -4391,6 +4823,49 @@
         var otherEl = choiceRoot && choiceRoot.querySelector('input[data-field="動物その他"]');
         revealChoice('動物その他');
         event.record['動物その他'].value = animal === '有' && types.indexOf('その他') >= 0 && otherEl ? (otherEl.value || '') : '';
+      }
+      if (event.record['生息状況']) {
+        var habitatBoxes = choiceRoot ? choiceRoot.querySelectorAll('input[data-choice="生息状況"]') : [];
+        var habitat = '';
+        if (habitatBoxes.length) {
+          habitatBoxes.forEach(function (box) {
+            if (box.checked) habitat = box.value;
+          });
+        } else if (Object.prototype.hasOwnProperty.call(choiceState, '生息状況')) {
+          habitat = choiceState['生息状況'] || '';
+        } else {
+          habitat = event.record['生息状況'].value == null ? '' : String(event.record['生息状況'].value);
+        }
+        revealChoice('生息状況');
+        event.record['生息状況'].value = habitat;
+      }
+      var floorBoxes = choiceRoot ? choiceRoot.querySelectorAll('input[data-check="床下"]') : [];
+      var floors = null;
+      if (floorBoxes.length) {
+        floors = [];
+        floorBoxes.forEach(function (box) {
+          if (box.checked) floors.push(box.value);
+        });
+      } else if (Array.isArray(choiceState['床下'])) {
+        floors = choiceState['床下'].slice();
+      }
+      if (floors) {
+        if (!floors.length) {
+          missing.push('床下');
+          missingCodes.push('床下');
+        }
+        if (event.record['床下種別']) {
+          revealChoice('床下種別');
+          event.record['床下種別'].value = floors;
+        }
+        if (event.record['床下']) {
+          revealChoice('床下');
+          var floorMirror = '';
+          if (floors.length === 1) floorMirror = floors[0];
+          else if (floors.indexOf('コンクリート') >= 0) floorMirror = 'コンクリート';
+          else if (floors.indexOf('土') >= 0) floorMirror = '土';
+          event.record['床下'].value = floorMirror;
+        }
       }
       if (event.record['種類']) {
         var kindBoxes = choiceRoot ? choiceRoot.querySelectorAll('input[data-check="種類"]') : [];
@@ -4483,6 +4958,7 @@
     消毒歴: '無',
     現場詳細記載: '記載する',
     床下: 'コンクリート',
+    床下種別: ['コンクリート'],
     井戸: '無',
     池: '無',
     ねがらみ: '無',
@@ -4506,6 +4982,9 @@
     Object.keys(PAST_FLOOR_DEFAULTS).forEach(function (code) {
       data[code] = { value: PAST_FLOOR_DEFAULTS[code] };
     });
+    var pastLogin = null;
+    try { pastLogin = kintone.getLoginUser(); } catch (e) {}
+    if (pastLogin && pastLogin.name) data['担当者名'] = { value: pastLogin.name };
     ['顧客名', '電話番号', '顧客住所'].forEach(function (code) {
       if (!record[code]) return;
       data[code] = { value: fieldText(record, code) };
@@ -4536,6 +5015,7 @@
     floorMarkHistory = [];
     floorMarkRange = false;
     floorMarkShape = false;
+    floorMarkStamp = '';
     floorMarkEditing = false;
     closeFloorPopup();
     floorMarkDraft = null;
@@ -4544,6 +5024,7 @@
     floorDraft = { plain: null, marked: null };
     floorMarks = readFloorMarks(event.record);
     floorRecordKey = key;
+    fillCreatorStaff(event.record);
     screenRecord = event.record;
     rememberSavedFloor(event.record);
     seedPhotoSlots(event.record);

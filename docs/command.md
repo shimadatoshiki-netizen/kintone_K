@@ -1,4 +1,6 @@
 
+接続と反映の引継ぎ: `docs/handover.md`（`.env.dev` / `.env.prod`。パスワードと API トークンの値は書かない）
+
 ■ 1. Git保存
 git status
 git add .

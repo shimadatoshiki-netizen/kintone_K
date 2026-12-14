@@ -54,13 +54,6 @@
     return null;
   }
 
-  function ensureSuffix(value) {
-    var body = String(value || '').replace(/_+$/g, '');
-    if (!body) return FIXED;
-    if (body.slice(-FIXED.length) === FIXED) return body;
-    return body + '_' + FIXED;
-  }
-
   function paint(value) {
     var input = document.getElementById(BOX_ID);
     if (!input || document.activeElement === input) return;
@@ -84,9 +77,9 @@
   }
 
   function valueToApply(record, raw) {
-    if (!record) return ensureSuffix(raw);
-    if (manual) return ensureSuffix(raw);
-    return build(record, work);
+    var value = String(raw || '').trim();
+    if (!value) return FIXED;
+    return value;
   }
 
   function applyToField() {
@@ -129,6 +122,12 @@
       'box-sizing:border-box',
       'font-size:14px'
     ].join(';');
+    input.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.keyCode !== 13) return;
+      event.preventDefault();
+      event.stopPropagation();
+      applyToField();
+    });
     input.addEventListener('input', function () {
       var got = kintone.app.record.get();
       var record = got && got.record;

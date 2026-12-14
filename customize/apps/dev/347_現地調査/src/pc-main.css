@@ -214,6 +214,10 @@
   width: 3.2em;
   flex-shrink: 0;
 }
+.survey-paper-row .k.is-long {
+  width: 5.5em;
+  white-space: nowrap;
+}
 .survey-paper-situation h3 {
   position: relative;
 }
@@ -1234,6 +1238,69 @@ body.floor-mark-popup-open {
   background-color: #2471a3;
   background-image: repeating-linear-gradient(-45deg, transparent, transparent 2px, #fff 2px, #fff 3.5px);
   color: #fff;
+}
+.floor-mark-stamp-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  pointer-events: auto;
+}
+.floor-mark-actions button.floor-mark-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: 0 0 28px;
+}
+.floor-mark-actions button.floor-mark-stamp svg {
+  display: block;
+  pointer-events: none;
+}
+.floor-mark-actions button.floor-mark-stamp.is-on {
+  background: #2471a3;
+  color: #fff;
+}
+.floor-mark-stamp-panel {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 9;
+  display: grid;
+  grid-template-columns: repeat(3, 78px);
+  gap: 6px;
+  width: max-content;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #2471a3;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  pointer-events: auto;
+}
+.floor-mark-stamp-panel[hidden] {
+  display: none !important;
+}
+.floor-mark-stamp-panel button.floor-mark-stamp-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 78px;
+  height: 60px;
+  padding: 4px;
+  border: 1px solid #d0d7de;
+  background: #fff;
+  cursor: pointer;
+}
+.floor-mark-stamp-panel button.floor-mark-stamp-choice.is-on {
+  border-color: #2471a3;
+  box-shadow: inset 0 0 0 1px #2471a3;
+}
+.floor-mark-stamp-panel button.floor-mark-stamp-choice svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .floor-mark-range.is-on {
   background: #2471a3;

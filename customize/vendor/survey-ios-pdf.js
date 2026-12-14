@@ -359,6 +359,461 @@
     return { x: box.x + nx * box.w, y: box.y + (1 - ny) * box.h };
   }
 
+  var FLOOR_STAMPS = [
+    { id: 'higai', label: '被害', w: 240, h: 86 },
+    { id: 'chisel', label: 'ハツリ', w: 132, h: 156 },
+    { id: 'fan-out', label: '換気扇(排気)', w: 176, h: 142 },
+    { id: 'fan-mix', label: '換気扇(撹拌)', w: 156, h: 168 },
+    { id: 'timer', label: 'タイマー', w: 132, h: 156 },
+    { id: 'foundation', label: '基礎補強', w: 240, h: 84 },
+    { id: 'doma', label: '土間', w: 136, h: 136 },
+    { id: 'blow', label: '吹き込み', w: 300, h: 78 },
+    { id: 'entry', label: '進入口', w: 136, h: 160 }
+  ];
+
+  function floorStampById(id) {
+    var i;
+    for (i = 0; i < FLOOR_STAMPS.length; i++) {
+      if (FLOOR_STAMPS[i].id === id) return FLOOR_STAMPS[i];
+    }
+    return null;
+  }
+
+  function paintArrowShape(p, x1, y1, x2, y2, color, sw) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / len;
+    var uy = dy / len;
+    var head = Math.min(sw * 3.1, len * 0.55);
+    var spread = head * 0.62;
+    var bx = x2 - ux * head;
+    var by = y2 - uy * head;
+    p.line(x1, y1, bx, by, color, sw);
+    p.fillPoly([
+      [x2, y2],
+      [bx - uy * spread, by + ux * spread],
+      [bx + uy * spread, by - ux * spread]
+    ], color);
+  }
+
+  function paintFanShape(p, cx, cy, r, color) {
+    var i;
+    for (i = 0; i < 3; i++) {
+      p.save();
+      p.translate(cx, cy);
+      p.rotate(i * 120);
+      p.fillEllipse(0, -r * 0.46, r * 0.3, r * 0.5, color);
+      p.restore();
+    }
+    p.fillCircle(cx, cy, r * 0.2, '#ffffff');
+    p.strokeCircle(cx, cy, r * 0.2, color, Math.max(1.6, r * 0.08));
+  }
+
+  function paintArcArrow(p, cx, cy, radius, a0, a1, color, sw, hx, hy) {
+    var steps = 14;
+    var i;
+    var prev = null;
+    var end = null;
+    for (i = 0; i <= steps; i++) {
+      var rad = (a0 + (a1 - a0) * (i / steps)) * Math.PI / 180;
+      var x = cx + Math.cos(rad) * radius;
+      var y = cy + Math.sin(rad) * radius;
+      if (prev) p.line(prev.x, prev.y, x, y, color, sw);
+      prev = { x: x, y: y };
+      end = prev;
+    }
+    var norm = Math.sqrt(hx * hx + hy * hy) || 1;
+    var ux = hx / norm;
+    var uy = hy / norm;
+    var head = sw * 3.2;
+    var px = -uy;
+    var py = ux;
+    p.fillPoly([
+      [end.x + ux * head, end.y + uy * head],
+      [end.x - ux * head * 0.2 + px * head * 0.7, end.y - uy * head * 0.2 + py * head * 0.7],
+      [end.x - ux * head * 0.2 - px * head * 0.7, end.y - uy * head * 0.2 - py * head * 0.7]
+    ], color);
+  }
+
+  function paintCrossShape(p, s, fill) {
+    function bars(half, color) {
+      [-45, 45].forEach(function (deg) {
+        p.save();
+        p.rotate(deg);
+        p.fillRoundRect(-half, -s * 0.46, half * 2, s * 0.92, half, color);
+        p.restore();
+      });
+    }
+    bars(s * 0.14, '#ffffff');
+    bars(s * 0.085, fill);
+  }
+
+  function paintFloorStamp(p, id, W, H) {
+    var RED = '#e10600';
+    var BLUE = '#1568c0';
+    var ORANGE = '#f08a12';
+    var GREEN = '#1f9d4a';
+    var GREEN_DARK = '#146b32';
+    var NAVY = '#1a2a8a';
+    var PURPLE = '#9b2d8b';
+    var GRAY = '#444444';
+    var top = -H / 2;
+    var i;
+    if (id === 'higai') {
+      var band = H * 0.58;
+      var sw = Math.max(5, W * 0.034);
+      p.save();
+      p.clipRect(-W / 2, top, W, band);
+      for (i = 0; i < 16; i++) {
+        var x = -W / 2 + (i + 0.5) * (W / 16);
+        var lean = band * 0.42;
+        p.line(x - lean, top + band - sw * 0.2, x + lean, top + sw * 0.2, RED, sw);
+      }
+      p.restore();
+      p.caption('被害', 0, top + band + (H - band) * 0.58, H * 0.3, RED);
+      return;
+    }
+    if (id === 'foundation') {
+      var capH = H * 0.4;
+      var barH = H - capH;
+      var border = Math.max(3, H * 0.07);
+      p.fillRoundRect(-W / 2, top, W, barH, 2, GREEN);
+      p.save();
+      p.clipRect(-W / 2 + border * 0.4, top + border * 0.35, W - border * 0.8, barH - border * 0.7);
+      for (i = -2; i < 14; i++) {
+        var fx = -W / 2 + i * (W / 11);
+        p.line(fx, top + barH, fx + barH * 0.72, top, '#ffffff', Math.max(4, W * 0.028));
+      }
+      p.restore();
+      p.strokeRoundRect(-W / 2, top, W, barH, 2, GREEN_DARK, border);
+      p.caption('基礎補強', 0, top + barH + capH * 0.58, Math.min(H * 0.34, W * 0.15), GREEN_DARK);
+      return;
+    }
+    if (id === 'blow') {
+      var shaft = H * 0.34;
+      var x1 = -W * 0.02;
+      var x2 = W / 2 - H * 0.28;
+      paintArrowShape(p, x1, 0, x2, 0, '#ffffff', shaft * 1.55);
+      paintArrowShape(p, x1, 0, x2, 0, PURPLE, shaft);
+      p.caption('吹き込み', -W * 0.22, 1, H * 0.48, PURPLE);
+      return;
+    }
+    if (id === 'doma') {
+      var radius = Math.min(W, H) * 0.46;
+      p.fillCircle(0, 0, radius, '#ffffff');
+      p.strokeCircle(0, 0, radius, GRAY, radius * 0.09);
+      p.caption('土間', 0, radius * 0.04, radius * 0.62, '#333333', false);
+      return;
+    }
+    if (id === 'chisel') {
+      var icon = Math.min(W, H * 0.72);
+      p.save();
+      p.translate(0, top + icon * 0.5);
+      paintCrossShape(p, icon * 0.92, ORANGE);
+      p.restore();
+      p.caption('ハツリ', 0, top + icon + (H / 2 - (top + icon)) * 0.62, H * 0.2, ORANGE);
+      return;
+    }
+    if (id === 'entry') {
+      var side = Math.min(W * 0.96, H * 0.7);
+      var thick = side * 0.055;
+      p.fillRoundRect(-side / 2, top, side, side, 0, '#ffffff');
+      p.strokeRoundRect(-side / 2, top, side, side, 0, NAVY, thick);
+      p.line(-side / 2, top, side / 2, top + side, NAVY, thick * 0.85);
+      p.line(side / 2, top, -side / 2, top + side, NAVY, thick * 0.85);
+      p.caption('進入口', 0, top + side + (H / 2 - top - side) * 0.62, H * 0.18, NAVY);
+      return;
+    }
+    if (id === 'timer') {
+      var box = Math.min(W * 0.96, H * 0.7);
+      var stroke = box * 0.065;
+      p.fillRoundRect(-box / 2, top, box, box, box * 0.08, '#ffffff');
+      p.strokeRoundRect(-box / 2, top, box, box, box * 0.08, BLUE, stroke);
+      var ccx = 0;
+      var ccy = top + box * 0.5;
+      var cr = box * 0.3;
+      p.strokeCircle(ccx, ccy, cr, BLUE, stroke * 0.85);
+      p.line(ccx, ccy, ccx, ccy - cr * 0.72, BLUE, stroke * 0.85);
+      p.line(ccx, ccy, ccx + cr * 0.72, ccy, BLUE, stroke * 0.85);
+      p.caption('タイマー', 0, top + box + (H / 2 - top - box) * 0.62, H * 0.18, BLUE);
+      return;
+    }
+    if (id === 'fan-out') {
+      var capBand = H * 0.28;
+      var iconH = H - capBand;
+      var boxW = W * 0.64;
+      var boxH = iconH * 0.9;
+      var boxTop = top + (iconH - boxH) / 2;
+      var boxLeft = -W / 2;
+      p.fillRoundRect(boxLeft, boxTop, boxW, boxH, boxH * 0.08, '#ffffff');
+      p.strokeRoundRect(boxLeft, boxTop, boxW, boxH, boxH * 0.08, BLUE, Math.max(3, boxH * 0.06));
+      paintFanShape(p, boxLeft + boxW * 0.48, boxTop + boxH * 0.5, Math.min(boxW, boxH) * 0.34, BLUE);
+      paintArrowShape(p, boxLeft + boxW + W * 0.045, boxTop + boxH * 0.5, W / 2 - H * 0.14, boxTop + boxH * 0.5, RED, H * 0.1);
+      p.caption('換気扇(排気)', 0, top + iconH + capBand * 0.55, Math.min(H * 0.16, W * 0.105), BLUE);
+      return;
+    }
+    if (id === 'fan-mix') {
+      var mixCap = H * 0.26;
+      var mixR = Math.min(W, H - mixCap) * 0.4;
+      var mixY = top + mixR + 2;
+      p.fillCircle(0, mixY, mixR, '#ffffff');
+      p.strokeCircle(0, mixY, mixR, BLUE, mixR * 0.08);
+      paintFanShape(p, 0, mixY, mixR * 0.62, BLUE);
+      paintArcArrow(p, 0, mixY, mixR * 1.22, 190, 258, RED, mixR * 0.09, 0.2, -1);
+      paintArcArrow(p, 0, mixY, mixR * 1.22, 12, 72, RED, mixR * 0.09, -0.25, 1);
+      p.caption('換気扇(撹拌)', 0, top + mixR * 2 + 6 + (H / 2 - (top + mixR * 2 + 6)) * 0.62, Math.min(H * 0.15, W * 0.12), BLUE);
+    }
+  }
+
+  function roundPoly(x, y, w, h, rx) {
+    var rr = Math.max(0, Math.min(rx || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+    var pts = [];
+    function arc(cx, cy, a0, a1) {
+      var steps = rr < 0.4 ? 0 : 3;
+      var i;
+      for (i = 0; i <= steps; i++) {
+        var a = a0 + (a1 - a0) * (steps ? i / steps : 0);
+        pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+      }
+    }
+    if (rr < 0.4) return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+    arc(x + w - rr, y + rr, -Math.PI / 2, 0);
+    arc(x + w - rr, y + h - rr, 0, Math.PI / 2);
+    arc(x + rr, y + h - rr, Math.PI / 2, Math.PI);
+    arc(x + rr, y + rr, Math.PI, Math.PI * 1.5);
+    return pts;
+  }
+
+  function pdfHex(hex) {
+    var raw = String(hex || '').replace('#', '');
+    if (raw.length === 3) raw = raw.charAt(0) + raw.charAt(0) + raw.charAt(1) + raw.charAt(1) + raw.charAt(2) + raw.charAt(2);
+    var n = parseInt(raw, 16);
+    if (!isFinite(n)) n = 0;
+    return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  }
+
+  function pdfStampPainter(page, mapPoint) {
+    var stack = [{ m: [1, 0, 0, 1, 0, 0], clip: null }];
+    function cur() { return stack[stack.length - 1]; }
+    function multiply(a, b) {
+      return [
+        a[0] * b[0] + a[2] * b[1],
+        a[1] * b[0] + a[3] * b[1],
+        a[0] * b[2] + a[2] * b[3],
+        a[1] * b[2] + a[3] * b[3],
+        a[0] * b[4] + a[2] * b[5] + a[4],
+        a[1] * b[4] + a[3] * b[5] + a[5]
+      ];
+    }
+    function rootOf(x, y) {
+      var m = cur().m;
+      return { x: m[0] * x + m[2] * y + m[4], y: m[1] * x + m[3] * y + m[5] };
+    }
+    function pageOf(x, y) {
+      var p = rootOf(x, y);
+      return mapPoint(p.x, p.y);
+    }
+    function scaleOf() {
+      var o = pageOf(0, 0);
+      var x = pageOf(1, 0);
+      var y = pageOf(0, 1);
+      var sx = Math.sqrt(Math.pow(x.x - o.x, 2) + Math.pow(x.y - o.y, 2));
+      var sy = Math.sqrt(Math.pow(y.x - o.x, 2) + Math.pow(y.y - o.y, 2));
+      return Math.max(0.05, (sx + sy) / 2);
+    }
+    function clipSeg(x1, y1, x2, y2) {
+      var clip = cur().clip;
+      if (!clip) return [x1, y1, x2, y2];
+      var dx = x2 - x1;
+      var dy = y2 - y1;
+      var limits = [-dx, dx, -dy, dy];
+      var inside = [x1 - clip.l, clip.r - x1, y1 - clip.t, clip.b - y1];
+      var u1 = 0;
+      var u2 = 1;
+      var i;
+      for (i = 0; i < 4; i++) {
+        if (Math.abs(limits[i]) < 1e-8) {
+          if (inside[i] < 0) return null;
+        } else {
+          var t = inside[i] / limits[i];
+          if (limits[i] < 0) {
+            if (t > u2) return null;
+            if (t > u1) u1 = t;
+          } else {
+            if (t < u1) return null;
+            if (t < u2) u2 = t;
+          }
+        }
+      }
+      if (u2 < u1) return null;
+      return [x1 + u1 * dx, y1 + u1 * dy, x1 + u2 * dx, y1 + u2 * dy];
+    }
+    function polyPath(pts) {
+      var height = page.getHeight();
+      var d = '';
+      var i;
+      for (i = 0; i < pts.length; i++) {
+        var at = pageOf(pts[i][0], pts[i][1]);
+        d += (i ? 'L' : 'M') + at.x.toFixed(2) + ' ' + (height - at.y).toFixed(2) + ' ';
+      }
+      return d + 'Z';
+    }
+    var cap = PDFLib.LineCapStyle && PDFLib.LineCapStyle.Round;
+    var painter = {
+      save: function () {
+        stack.push({ m: cur().m.slice(), clip: cur().clip });
+      },
+      restore: function () {
+        if (stack.length > 1) stack.pop();
+      },
+      translate: function (x, y) {
+        cur().m = multiply(cur().m, [1, 0, 0, 1, x, y]);
+      },
+      rotate: function (deg) {
+        var rad = deg * Math.PI / 180;
+        var c = Math.cos(rad);
+        var s = Math.sin(rad);
+        cur().m = multiply(cur().m, [c, s, -s, c, 0, 0]);
+      },
+      clipRect: function (x, y, w, h) {
+        var corners = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+        var l = Infinity;
+        var t = Infinity;
+        var r = -Infinity;
+        var b = -Infinity;
+        corners.forEach(function (corner) {
+          var at = rootOf(corner[0], corner[1]);
+          if (at.x < l) l = at.x;
+          if (at.y < t) t = at.y;
+          if (at.x > r) r = at.x;
+          if (at.y > b) b = at.y;
+        });
+        var prev = cur().clip;
+        if (prev) {
+          l = Math.max(l, prev.l);
+          t = Math.max(t, prev.t);
+          r = Math.min(r, prev.r);
+          b = Math.min(b, prev.b);
+        }
+        cur().clip = { l: l, t: t, r: r, b: b };
+      },
+      fillRoundRect: function (x, y, w, h, rx, fill) {
+        page.drawSvgPath(polyPath(roundPoly(x, y, w, h, rx)), { x: 0, y: page.getHeight(), color: pdfHex(fill) });
+      },
+      strokeRoundRect: function (x, y, w, h, rx, color, sw) {
+        var pts = roundPoly(x, y, w, h, rx);
+        var n;
+        for (n = 0; n < pts.length; n++) {
+          painter.line(pts[n][0], pts[n][1], pts[(n + 1) % pts.length][0], pts[(n + 1) % pts.length][1], color, sw);
+        }
+      },
+      fillCircle: function (cx, cy, r, fill) {
+        painter.fillEllipse(cx, cy, r, r, fill);
+      },
+      strokeCircle: function (cx, cy, r, color, sw) {
+        var steps = 28;
+        var n;
+        for (n = 0; n < steps; n++) {
+          var a0 = (n / steps) * Math.PI * 2;
+          var a1 = ((n + 1) / steps) * Math.PI * 2;
+          painter.line(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r, cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, color, sw);
+        }
+      },
+      fillEllipse: function (cx, cy, rx, ry, fill) {
+        var pts = [];
+        var n;
+        for (n = 0; n < 28; n++) {
+          var a = (n / 28) * Math.PI * 2;
+          pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+        }
+        page.drawSvgPath(polyPath(pts), { x: 0, y: page.getHeight(), color: pdfHex(fill) });
+      },
+      line: function (x1, y1, x2, y2, color, sw) {
+        var a = rootOf(x1, y1);
+        var b = rootOf(x2, y2);
+        var seg = clipSeg(a.x, a.y, b.x, b.y);
+        if (!seg) return;
+        var p1 = mapPoint(seg[0], seg[1]);
+        var p2 = mapPoint(seg[2], seg[3]);
+        rule(page, p1.x, p1.y, p2.x, p2.y, pdfHex(color), Math.max(0.25, (sw || 1) * scaleOf()), null, cap);
+      },
+      fillPoly: function (pts, fill) {
+        if (!pts || pts.length < 3) return;
+        page.drawSvgPath(polyPath(pts), { x: 0, y: page.getHeight(), color: pdfHex(fill) });
+      },
+      caption: function (text, x, y, size, fill, halo) {
+        var value = String(text || '');
+        if (!value || !page.__fonts) return;
+        var font = activeFont(page.__fonts);
+        var pageSize = Math.max(3.5, size * scaleOf());
+        var width = textWidth(page.__fonts, value, pageSize);
+        var origin = pageOf(x, y);
+        var axis = pageOf(x + 1, y);
+        var ang = Math.atan2(axis.y - origin.y, axis.x - origin.x);
+        var cos = Math.cos(ang);
+        var sin = Math.sin(ang);
+        var bx = origin.x + sin * pageSize * 0.35;
+        var by = origin.y - cos * pageSize * 0.35;
+        var sx = bx - cos * width / 2;
+        var sy = by - sin * width / 2;
+        function paint(px, py, col) {
+          var opts = { x: px, y: py, size: pageSize, font: font, color: col };
+          if (PDFLib.degrees) opts.rotate = PDFLib.degrees(ang * 180 / Math.PI);
+          try {
+            page.drawText(value, opts);
+          } catch (e) {
+            var cursorX = px;
+            var cursorY = py;
+            var n;
+            for (n = 0; n < value.length; n++) {
+              var ch = value.charAt(n);
+              var cw = pageSize;
+              try { cw = font.widthOfTextAtSize(ch, pageSize); } catch (err) {}
+              try {
+                page.drawText(ch, { x: cursorX, y: cursorY, size: pageSize, font: font, color: col, rotate: opts.rotate });
+              } catch (err2) {}
+              cursorX += cos * cw;
+              cursorY += sin * cw;
+            }
+          }
+        }
+        if (halo !== false) {
+          var d = Math.max(0.4, pageSize * 0.07);
+          paint(sx + d, sy, PDFLib.rgb(1, 1, 1));
+          paint(sx - d, sy, PDFLib.rgb(1, 1, 1));
+          paint(sx, sy + d, PDFLib.rgb(1, 1, 1));
+          paint(sx, sy - d, PDFLib.rgb(1, 1, 1));
+        }
+        paint(sx, sy, pdfHex(fill));
+      }
+    };
+    return painter;
+  }
+
+  function drawPdfStamp(page, box, mark) {
+    var spec = floorStampById(mark.stamp);
+    if (!spec) return;
+    var hw = Math.abs(mark.hw) * box.w;
+    var hh = Math.abs(mark.hh) * box.h;
+    if (hw < 0.4 || hh < 0.4) return;
+    var cx = box.x + mark.cx * box.w;
+    var cy = box.y + (1 - mark.cy) * box.h;
+    var rot = mark.rot || 0;
+    var cos = Math.cos(rot);
+    var sin = Math.sin(rot);
+    function mapPoint(lx, ly) {
+      var sx = lx * (hw * 2 / spec.w);
+      var sy = ly * (hh * 2 / spec.h);
+      var fy = -sy;
+      return {
+        x: cx + sx * cos - fy * sin,
+        y: cy + sx * sin + fy * cos
+      };
+    }
+    paintFloorStamp(pdfStampPainter(page, mapPoint), spec.id, spec.w, spec.h);
+  }
+
   function drawMarks(page, box, marks, markSize, color, layerWidth) {
     var metrics = markMetrics(markSize, box, layerWidth);
     var cap = PDFLib.LineCapStyle && PDFLib.LineCapStyle.Round;
@@ -389,6 +844,7 @@
         return;
       }
       if (mark.kind === 'area') drawArea(page, box, mark, metrics, color);
+      if (mark.kind === 'stamp') drawPdfStamp(page, box, mark);
     });
     page.__clip = previous;
   }
@@ -541,6 +997,11 @@
     ry -= 18;
     drawText(page, fonts, '被害', rightX, ry, 10, color);
     drawOptionRun(page, fonts, rightX + textWidth(fonts, '被害', 10) + 8, ry, 10, color, data.damageOptions, data.damageSelected);
+    if (data.habitatOptions && data.habitatOptions.length) {
+      ry -= 16;
+      drawText(page, fonts, '生息状況', rightX, ry, 10, color);
+      drawOptionRun(page, fonts, rightX + textWidth(fonts, '生息状況', 10) + 8, ry, 10, color, data.habitatOptions, data.habitatSelected);
+    }
     ry -= 16;
     drawText(page, fonts, '種類', rightX, ry, 10, color);
     drawOptionRun(page, fonts, rightX + textWidth(fonts, '種類', 10) + 8, ry, 10, color, data.kindOptions, data.kindSelected);
@@ -811,7 +1272,23 @@
       row('left', '建物構造', fieldText(root, '建物構造')),
       choiceRow('right', '消毒歴', '消毒歴', '　他社（' + fieldText(root, '他社_年前') + '）年前'),
       choiceRow('right', '井戸', '井戸'),
-      choiceRow('right', '床下', '床下'),
+      (function () {
+        var checks = checkState(root, '床下');
+        if (!checks.options.length) return choiceRow('right', '床下', '床下');
+        var input = root.querySelector('input[data-check="床下"]');
+        var item = input && input.closest && input.closest('.survey-paper-item');
+        var hidden = !!(item && item.classList.contains('is-detail-hidden'));
+        return {
+          col: 'right',
+          label: '床下',
+          value: '',
+          options: checks.options,
+          selected: hidden ? [] : checks.selected,
+          suffix: '',
+          extra: null,
+          hidden: hidden
+        };
+      })(),
       choiceRow('right', '池', '池'),
       choiceRow('right', '動物', '動物', fieldText(root, '動物その他') ? '　' + fieldText(root, '動物その他') : '', '動物種類'),
       choiceRow('right', 'はつり', 'はつり', '　（' + fieldText(root, 'はつり箇所') + '）箇所'),
@@ -843,6 +1320,11 @@
       damageOptions: choiceState(root, '被害有無').options,
       damageSelected: (function () {
         var state = choiceState(root, '被害有無');
+        return state.selected ? [state.selected] : [];
+      })(),
+      habitatOptions: choiceState(root, '生息状況').options,
+      habitatSelected: (function () {
+        var state = choiceState(root, '生息状況');
         return state.selected ? [state.selected] : [];
       })(),
       kindOptions: checkState(root, '種類').options,
@@ -964,4 +1446,6 @@
   }
 
   global.surveyBuildIosPdf = surveyBuildIosPdf;
+  global.surveyFloorStamps = FLOOR_STAMPS;
+  global.surveyPaintFloorStamp = paintFloorStamp;
 })(window);
