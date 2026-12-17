@@ -24,6 +24,7 @@
     "pc-estimate-name.js",
     "pc-tax-live.js",
     "pc-cost-expand-mode.js",
+    "pc-number-input.js",
     "html2canvas.min.js",
     "pdf-lib.min.js",
     "pc-ios-print.js"
@@ -36,7 +37,8 @@
     "src/pc-ios-print.js",
     "src/pc-estimate-name.js",
     "src/pc-tax-live.js",
-    "src/pc-cost-expand-mode.js"
+    "src/pc-cost-expand-mode.js",
+    "src/pc-number-input.js"
   ],
   "addDesktopCssFromSrc": []
 }
